@@ -2,6 +2,7 @@ package br.com.suirifamilia.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.DownloadManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -10,10 +11,12 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
@@ -46,6 +49,7 @@ import java.util.Locale;
 public final class MainActivity extends Activity {
     private static final String SITE = "https://fisaroamazon-arch.github.io/Suirifamilia/";
     private static final String CHANNEL = "agenda";
+    private static final String FORMATO_VERSAO = "[0-9]{1,8}(\\.[0-9]{1,8}){2}";
     private static final int ALERTA_DETALHADO = 2;
     private static final int VOICE = 1, GALLERY = 2, MICROPHONE = 3, CAMERA = 4, NOTIFICATIONS = 5, SAVE_PDF = 6;
     private static final int PDF_CHUNK = 65536, MAX_PDF_BASE64 = 16000000;
@@ -58,6 +62,7 @@ public final class MainActivity extends Activity {
     private StringBuilder pdfInProgress;
     private byte[] pdfToSave;
     private int consultaAlertas;
+    private long downloadAtualizacao = -1;
     private boolean exportandoImagem;
     private TextToSpeech vozTour;
     private boolean vozTourPronta;
@@ -70,7 +75,11 @@ public final class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
-        web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + " SuiriFamiliaAndroid/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1");
+        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1";
+        String versao = versaoInstalada();
+        if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1";
+        web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + recursosAndroid);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 definirTelaInteiraPiano(false);
@@ -82,6 +91,9 @@ public final class MainActivity extends Activity {
                 if (isSite(url)) return false;
                 if ("suiri-native".equals(url.getScheme()) && isSite(Uri.parse(view.getUrl() == null ? "" : view.getUrl()))) {
                     switch (url.getHost() == null ? "" : url.getHost()) {
+                        case "download-update":
+                            if (request.hasGesture()) baixarAtualizacao(url.getQueryParameter("version"));
+                            break;
                         case "voice":
                             if (has(Manifest.permission.RECORD_AUDIO)) startVoice();
                             else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MICROPHONE);
@@ -217,6 +229,60 @@ public final class MainActivity extends Activity {
         String path = url.getPath();
         return "https".equals(url.getScheme()) && "fisaroamazon-arch.github.io".equals(url.getHost())
                 && (url.getPort() == -1 || url.getPort() == 443) && path != null && path.startsWith("/Suirifamilia/");
+    }
+
+    private String versaoInstalada() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException ignored) {
+            return null;
+        }
+    }
+
+    private static boolean versaoMaisNova(String publicada, String instalada) {
+        if (publicada == null || !publicada.matches(FORMATO_VERSAO) || instalada == null || !instalada.matches(FORMATO_VERSAO)) return false;
+        String[] nova = publicada.split("\\.");
+        String[] atual = instalada.split("\\.");
+        for (int i = 0; i < nova.length; i++) {
+            int comparacao = Integer.compare(Integer.parseInt(nova[i]), Integer.parseInt(atual[i]));
+            if (comparacao != 0) return comparacao > 0;
+        }
+        return false;
+    }
+
+    private void baixarAtualizacao(String versao) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !versaoMaisNova(versao, versaoInstalada())) return;
+
+        try {
+            DownloadManager downloads = getSystemService(DownloadManager.class);
+            if (downloads == null) {
+                message("Downloads do Android indisponíveis.");
+                return;
+            }
+            if (downloadAtualizacao != -1) {
+                try (Cursor cursor = downloads.query(new DownloadManager.Query().setFilterById(downloadAtualizacao))) {
+                    if (cursor != null && cursor.moveToFirst()) {
+                        int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                        if (status == DownloadManager.STATUS_PENDING || status == DownloadManager.STATUS_RUNNING || status == DownloadManager.STATUS_PAUSED) {
+                            message("Uma atualização já está sendo baixada.");
+                            return;
+                        }
+                    }
+                }
+            }
+            Uri arquivo = Uri.parse(SITE + "downloads/suiri-familia.apk").buildUpon().appendQueryParameter("v", versao).build();
+            String nome = "suiri-familia-" + versao + "-" + System.currentTimeMillis() + ".apk";
+            DownloadManager.Request pedido = new DownloadManager.Request(arquivo)
+                    .setTitle("Suiri Família " + versao)
+                    .setDescription("Atualização do aplicativo")
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, nome);
+            downloadAtualizacao = downloads.enqueue(pedido);
+            message("Download iniciado. Abra o APK em Downloads quando terminar.");
+        } catch (IllegalArgumentException | IllegalStateException | SecurityException ignored) {
+            message("Não foi possível iniciar o download da atualização.");
+        }
     }
 
     private boolean has(String permission) {

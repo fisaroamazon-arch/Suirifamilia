@@ -1,28 +1,169 @@
-(async function () {
-    if (window.SuiriAndroid || typeof fetch !== 'function') return;
-
+(() => {
     const blocos = document.querySelectorAll('[data-suiri-download-android]');
-    try {
-        const metadados = new URL('./downloads/android.json', document.baseURI);
-        const resposta = await fetch(metadados, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-        if (!resposta.ok) throw new Error('Download indisponível');
-        const { versao } = await resposta.json();
-        if (typeof versao !== 'string' || !/^\d+\.\d+\.\d+$/.test(versao)) throw new Error('Versão inválida');
+    const verificar = document.getElementById('suiri-verificar-atualizacoes');
+    const aplicar = document.getElementById('suiri-aplicar-atualizacao');
+    const statusSite = document.getElementById('suiri-status-atualizacao');
+    if (!verificar || !aplicar || !statusSite) return;
 
-        const arquivo = new URL('./suiri-familia.apk', metadados);
-        arquivo.searchParams.set('v', versao);
+    const versaoValida = /^\d{1,8}\.\d{1,8}\.\d{1,8}$/;
+    const instalado = navigator.userAgent.match(/\bSuiriFamiliaVersao\/(\d+\.\d+\.\d+)\b/)?.[1];
+    const android = Boolean(window.SuiriAndroid);
+    const suportaDownloadNativo = android && navigator.userAgent.includes('SuiriFamiliaAtualizacoes/1');
+    const serviceWorker = navigator.serviceWorker;
+    const metadados = new URL('./downloads/android.json', document.baseURI);
+    let atualizacaoSite = null;
+    let pedidoApk = null;
+
+    const versaoInterface = document.getElementById('suiri-versao-interface');
+    if (versaoInterface && window.Suiri?.version) {
+        versaoInterface.textContent = `Suiri Família ${window.Suiri.version}`;
+    }
+
+    function compararVersoes(a, b) {
+        const atual = a.split('.').map(Number);
+        const outra = b.split('.').map(Number);
+        return atual[0] - outra[0] || atual[1] - outra[1] || atual[2] - outra[2];
+    }
+
+    function mostrarApk(versao) {
+        const atual = instalado ? `Versão instalada ${instalado}.` : '';
+        const disponivel = versao && (!instalado || compararVersoes(versao, instalado) > 0);
         for (const bloco of blocos) {
+            if (android && bloco.closest('#tela-login')) continue;
             const link = bloco.querySelector('[data-apk-link]');
-            link.href = arquivo.href;
-            link.download = 'suiri-familia.apk';
-            link.hidden = false;
-            bloco.querySelector('[data-apk-status]').textContent = `Versão ${versao}`;
+            const status = bloco.querySelector('[data-apk-status]');
             bloco.hidden = false;
-        }
-    } catch {
-        for (const bloco of blocos) {
-            bloco.querySelector('[data-apk-status]').textContent = 'Download para Android temporariamente indisponível.';
-            bloco.hidden = false;
+            link.hidden = !disponivel;
+            if (!versao) {
+                link.removeAttribute('href');
+                status.textContent = [atual, 'Não foi possível consultar o APK agora.'].filter(Boolean).join(' ');
+                continue;
+            }
+            if (!disponivel) {
+                link.removeAttribute('href');
+                status.textContent = `${atual} O APK está atualizado.`;
+                continue;
+            }
+
+            if (suportaDownloadNativo) {
+                link.href = `suiri-native://download-update?version=${encodeURIComponent(versao)}`;
+                link.removeAttribute('download');
+            } else if (android) {
+                // Os APKs anteriores já enviam links HTTPS de outros sites ao navegador.
+                link.href = 'https://raw.githubusercontent.com/fisaroamazon-arch/Suirifamilia/main/downloads/suiri-familia.apk?v=' + encodeURIComponent(versao);
+                link.removeAttribute('download');
+            } else {
+                const arquivo = new URL('./suiri-familia.apk', metadados);
+                arquivo.searchParams.set('v', versao);
+                link.href = arquivo.href;
+                link.download = `suiri-familia-${versao}.apk`;
+            }
+
+            link.textContent = android && instalado ? `Baixar atualização Android ${versao}` : `Baixar APK Android ${versao}`;
+            status.textContent = android
+                ? [atual, suportaDownloadNativo ? 'Abra o APK em Downloads para instalar.' : 'O link abre o download no navegador.'].filter(Boolean).join(' ')
+                : `Versão Android ${versao}`;
         }
     }
+
+    function consultarApk() {
+        if (!pedidoApk) {
+            pedidoApk = (async () => {
+                try {
+                    const resposta = await fetch(metadados, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+                    if (!resposta.ok) throw new Error('APK indisponível');
+                    const { versao } = await resposta.json();
+                    if (typeof versao !== 'string' || !versaoValida.test(versao)) throw new Error('Versão inválida');
+                    mostrarApk(versao);
+                } catch {
+                    mostrarApk(null);
+                }
+            })().finally(() => { pedidoApk = null; });
+        }
+        return pedidoApk;
+    }
+
+    function aguardarInstalacao(worker) {
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => terminar(new Error('Tempo de atualização excedido')), 20000);
+            function terminar(erro) {
+                clearTimeout(timer);
+                worker.removeEventListener('statechange', acompanhar);
+                if (erro) reject(erro);
+                else resolve();
+            }
+            function acompanhar() {
+                if (worker.state === 'redundant') terminar(new Error('Instalação interrompida'));
+                if (['installed', 'activating', 'activated'].includes(worker.state)) terminar();
+            }
+            worker.addEventListener('statechange', acompanhar);
+            acompanhar();
+        });
+    }
+
+    async function consultarSite() {
+        atualizacaoSite = null;
+        aplicar.hidden = true;
+        if (!navigator.onLine) {
+            statusSite.textContent = 'Sem internet para verificar atualizações.';
+            return;
+        }
+        try {
+            const registro = await serviceWorker?.getRegistration();
+            if (!registro) {
+                statusSite.textContent = 'Recarregue o Suíri para buscar a versão mais recente.';
+                aplicar.textContent = 'Recarregar Suíri';
+                aplicar.hidden = false;
+                return;
+            }
+            if (!registro.waiting && !registro.installing) await registro.update();
+            if (registro.installing) await aguardarInstalacao(registro.installing);
+
+            atualizacaoSite = registro.waiting;
+            statusSite.textContent = atualizacaoSite ? 'Uma atualização do Suíri está pronta.' : 'A interface do Suíri está atualizada.';
+            aplicar.textContent = atualizacaoSite ? 'Aplicar e recarregar' : 'Recarregar Suíri';
+            aplicar.hidden = false;
+        } catch {
+            statusSite.textContent = 'Não foi possível verificar a interface agora. Tente novamente.';
+        }
+    }
+
+    verificar.addEventListener('click', async () => {
+        verificar.disabled = true;
+        statusSite.textContent = 'Verificando atualizações…';
+        try {
+            await Promise.all([consultarSite(), consultarApk()]);
+        } finally {
+            verificar.disabled = false;
+        }
+    });
+
+    aplicar.addEventListener('click', async () => {
+        if (!navigator.onLine) {
+            statusSite.textContent = 'Conecte-se à internet para aplicar a atualização.';
+            return;
+        }
+        if (!atualizacaoSite || atualizacaoSite.state !== 'installed') {
+            location.reload();
+            return;
+        }
+
+        aplicar.disabled = true;
+        verificar.disabled = true;
+        statusSite.textContent = 'Aplicando atualização…';
+        const timer = setTimeout(() => {
+            serviceWorker.removeEventListener('controllerchange', recarregar);
+            aplicar.disabled = false;
+            verificar.disabled = false;
+            statusSite.textContent = 'A atualização ainda não foi aplicada. Tente novamente.';
+        }, 15000);
+        function recarregar() {
+            clearTimeout(timer);
+            location.reload();
+        }
+        serviceWorker.addEventListener('controllerchange', recarregar, { once: true });
+        atualizacaoSite.postMessage({ type: 'SKIP_WAITING' });
+    });
+
+    consultarApk();
 })();

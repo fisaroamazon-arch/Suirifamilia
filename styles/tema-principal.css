@@ -21,6 +21,27 @@ html[data-theme="dark"] :is([style*="color: #065f46"], [style*="color: #9f1239"]
     color: var(--texto-principal) !important;
 }
 
+.suiri-atualizacoes {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--suiri-outline, #dce7e2);
+}
+
+.suiri-atualizacoes :is(h4, .suiri-hint) {
+    margin: 0;
+}
+
+.suiri-atualizacoes button[hidden],
+.suiri-atualizacoes .suiri-hint:empty {
+    display: none;
+}
+
+.suiri-atualizacoes .suiri-download-android:not([hidden]) {
+    margin: 0;
+}
+
 .suiri-download-android:not([hidden]) {
     display: grid;
     gap: 6px;

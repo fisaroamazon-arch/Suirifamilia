@@ -5,7 +5,7 @@
 <script src="src/core/foundation.js?v=134013abdc96"></script>
 <script src="src/ui/tema-principal.js?v=9ab0f9a5813c"></script>
     <meta charset="UTF-8">
-    <script src="src/ui/download-android.js?v=1048b2414956" defer></script>
+    <script src="src/ui/download-android.js?v=32b3b933e3fc" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Suiri Gestão Familiar</title>
     
@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="styles/espaco-kids.css?v=09f2b2a80a07">
     <link rel="stylesheet" href="styles/financas.css?v=b9aae4ac282a">
     <link rel="stylesheet" href="styles/ajustes-v76.css?v=d488e32f795c">
-    <link rel="stylesheet" href="styles/tema-principal.css?v=3cff723f6417">
+    <link rel="stylesheet" href="styles/tema-principal.css?v=a32c2df44bb3">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
 </head>
 <body>
@@ -736,10 +736,17 @@
 
 <div id="modal-suiri-config" class="modal-overlay oculto"><div class="modal-conteudo modal-bottom-sheet">
  <div class="modal-header"><h3>Configurações</h3><button type="button" aria-label="Fechar configurações" onclick="Suiri.closeModal('modal-suiri-config')">✕</button></div>
- <div class="suiri-download-android" data-suiri-download-android hidden>
-    <a id="link-apk-android-config" class="suiri-download-android-link" data-apk-link hidden>Baixar APK para Android</a>
-    <span data-apk-status aria-live="polite"></span>
- </div>
+ <section class="suiri-atualizacoes" aria-labelledby="suiri-atualizacoes-titulo">
+    <h4 id="suiri-atualizacoes-titulo">Atualizações</h4>
+    <p id="suiri-versao-interface" class="suiri-hint"></p>
+    <button id="suiri-verificar-atualizacoes" class="btn-secundario" type="button">Verificar atualizações</button>
+    <p id="suiri-status-atualizacao" class="suiri-hint" role="status"></p>
+    <button id="suiri-aplicar-atualizacao" class="btn-principal" type="button" hidden>Aplicar e recarregar</button>
+    <div class="suiri-download-android" data-suiri-download-android hidden>
+        <a id="link-apk-android-config" class="suiri-download-android-link" data-apk-link hidden>Baixar APK para Android</a>
+        <span data-apk-status role="status"></span>
+    </div>
+ </section>
  <p id="suiri-offline-status" role="status"></p><button type="button" class="btn-secundario" onclick="window.processarFilaOffline().catch(Suiri.notifyError)">Sincronizar pendências</button>
  <p class="suiri-hint">As alterações de foto e as demais gravações exigem conexão. Notificações em segundo plano dependem de configuração do serviço de envio.</p>
  <p class="suiri-hint">Dados pessoais antigos sem identificação foram preservados neste aparelho. Eles não são associados automaticamente a outra pessoa.</p>
@@ -751,7 +758,7 @@
  </select>
  <button type="button" class="btn-secundario" onclick="Suiri.closeModal('modal-suiri-config'); window.abrirAvisoPrivacidade()">Privacidade dos dados</button>
  <button type="button" class="btn-secundario" onclick="window.exportarDadosLocaisSuiri()">Exportar dados locais antigos</button>
- <button type="button" class="btn-secundario" onclick="window.importarDadosLocaisSuiri()">Importar meus dados antigos</button><p class="suiri-hint">Suiri Família 7.7 · <a href="docs/LEIA_PRIMEIRO.html" target="_blank" rel="noopener">Guia desta versão</a></p>
+ <button type="button" class="btn-secundario" onclick="window.importarDadosLocaisSuiri()">Importar meus dados antigos</button><p class="suiri-hint"><a href="docs/LEIA_PRIMEIRO.html" target="_blank" rel="noopener">Guia desta versão</a></p>
 </div></div>
 <div id="modal-suiri-nova-senha" class="modal-overlay oculto"><div class="modal-conteudo"><h3>Definir nova senha</h3><label for="suiri-nova-senha">Nova senha</label><input id="suiri-nova-senha" type="password" autocomplete="new-password" minlength="8"><button type="button" class="btn-principal" onclick="window.salvarNovaSenhaSuiri()">Salvar senha</button></div></div>
 

@@ -2,6 +2,67 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 
+async function testarAtualizacoes() {
+    const script = fs.readFileSync('src/ui/download-android.js', 'utf8');
+    const html = fs.readFileSync('index.html', 'utf8');
+    const tick = () => new Promise(resolve => setImmediate(resolve));
+    const casos = [
+        { ua: '', disponivel: '1.2.10', link: 'https://suiri.test/downloads/suiri-familia.apk?v=1.2.10' },
+        { ua: 'SuiriFamiliaAndroid/1', disponivel: '1.2.10', link: 'https://raw.githubusercontent.com/' },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.2.9 SuiriFamiliaAtualizacoes/1', disponivel: '1.2.10', link: 'suiri-native://download-update?version=1.2.10' },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.2.10 SuiriFamiliaAtualizacoes/1', disponivel: '1.2.9', link: null },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.2.10 SuiriFamiliaAtualizacoes/1', disponivel: '1.2.10', link: null },
+        { ua: '', disponivel: '../../outro.apk', link: null }
+    ];
+
+    for (const { ua, disponivel, link } of casos) {
+        const { window } = new JSDOM(html, { runScripts: 'outside-only', url: 'https://suiri.test/' });
+        try {
+            window.Suiri = { version: '7.10.0' };
+            Object.defineProperty(window.navigator, 'userAgent', { value: ua });
+            if (ua) window.SuiriAndroid = () => {};
+            let consultada = '';
+            window.fetch = async url => {
+                consultada = url.href;
+                return { ok: true, json: async () => ({ versao: disponivel }) };
+            };
+            window.eval(script);
+            await tick();
+
+            assert.equal(consultada, 'https://suiri.test/downloads/android.json');
+            assert.equal(window.document.getElementById('suiri-versao-interface').textContent, 'Suiri Família 7.10.0');
+            const botao = window.document.getElementById('link-apk-android-config');
+            assert.equal(botao.hidden, !link);
+            if (link) assert(botao.href.startsWith(link));
+            else assert(!botao.hasAttribute('href'));
+        } finally {
+            window.close();
+        }
+    }
+
+    const { window } = new JSDOM(html, { runScripts: 'outside-only', url: 'https://suiri.test/' });
+    try {
+        const workers = new window.EventTarget();
+        const registro = { waiting: null, async update() { this.waiting = candidato; } };
+        let ativacao = '';
+        const candidato = { state: 'installed', postMessage: dados => { ativacao = dados.type; } };
+        workers.getRegistration = async () => registro;
+        Object.defineProperty(window.navigator, 'serviceWorker', { value: workers });
+        window.fetch = async () => ({ ok: true, json: async () => ({ versao: '1.0.3' }) });
+        window.eval(script);
+        const aplicar = window.document.getElementById('suiri-aplicar-atualizacao');
+        assert(aplicar.hidden);
+        window.document.getElementById('suiri-verificar-atualizacoes').click();
+        await tick();
+        assert(!aplicar.hidden);
+        assert.match(window.document.getElementById('suiri-status-atualizacao').textContent, /atualização.*pronta/);
+        aplicar.click();
+        assert.equal(ativacao, 'SKIP_WAITING');
+    } finally {
+        window.close();
+    }
+}
+
 async function testarMercado(window, field) {
     const casos = {
         'Sabão em pó OMO 2 kg': 'Limpeza doméstica',
@@ -124,6 +185,7 @@ async function testarMercado(window, field) {
 }
 
 async function main() {
+    await testarAtualizacoes();
     const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { runScripts: 'outside-only', url: 'https://suiri.test/' });
     const { window } = dom;
     const field = id => window.document.getElementById(id);
@@ -391,7 +453,7 @@ async function main() {
     assert.deepEqual(ler(), {perfil: ''});
 
     dom.window.close();
-    console.log('Ditado, filtros do mercado, cupom, receitas, categorias aprendidas, edição Kids, relatórios e notificações verificados.');
+    console.log('Atualizações, ditado, filtros do mercado, cupom, receitas, categorias aprendidas, edição Kids, relatórios e notificações verificados.');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
