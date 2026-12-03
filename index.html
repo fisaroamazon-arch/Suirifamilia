@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="styles/espaco-kids.css?v=09f2b2a80a07">
     <link rel="stylesheet" href="styles/financas.css?v=b9aae4ac282a">
     <link rel="stylesheet" href="styles/ajustes-v76.css?v=d488e32f795c">
-    <link rel="stylesheet" href="styles/tema-principal.css?v=2748698233be">
+    <link rel="stylesheet" href="styles/tema-principal.css?v=3cff723f6417">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
 </head>
 <body>
@@ -271,21 +271,27 @@
                         <div id="dropdown-autocomplete-mercado" class="autocomplete-dropdown oculto"></div>
 
                         <div style="display: grid; grid-template-columns: 1.2fr 0.8fr 1fr; gap: 6px; margin-bottom: 8px;">
-                            <select id="select-novo-item-categoria">
-                                <option value="auto">Categoria</option>
-                                <option value="Açougue">Açougue</option>
-                                <option value="Hortifrúti">Hortifrúti</option>
-                                <option value="Mercearia">Mercearia</option>
-                                <option value="Limpeza">Limpeza</option>
-                                <option value="Higiene">Higiene</option>
-                                <option value="Laticínios">Laticínios</option>
-                                <option value="Padaria">Padaria</option>
-                                <option value="Bebidas">Bebidas</option>
+                            <select id="select-novo-item-categoria" aria-label="Categoria do novo produto">
+                                <option value="auto">Automática</option>
                             </select>
                             <input type="number" id="input-novo-item-qtd" value="1" min="0.1" step="0.1" placeholder="Qtd">
                             <input type="number" id="input-novo-item-unit" step="0.01" placeholder="R$ Unit.">
                         </div>
                         <button type="button" class="btn-principal" style="width: 100%; padding: 12px; border-radius: 12px;" onclick="window.adicionarItemMercado()">+ Adicionar Produto</button>
+                    </div>
+
+                    <div class="mercado-filtros" role="group" aria-label="Filtros de produtos">
+                        <input type="search" id="busca-mercado" aria-label="Buscar produto na lista" placeholder="Buscar produto na lista" autocomplete="off"
+                            oninput="window.renderizarItensMercado()">
+                        <select id="filtro-categoria-mercado" aria-label="Filtrar por categoria" onchange="window.renderizarItensMercado()">
+                            <option value="">Todas as categorias</option>
+                        </select>
+                        <select id="ordem-mercado" aria-label="Ordenar produtos" onchange="window.renderizarItensMercado()">
+                            <option value="recentes">Mais recentes</option>
+                            <option value="az">Nome A–Z</option>
+                            <option value="za">Nome Z–A</option>
+                            <option value="corredor">Por corredor</option>
+                        </select>
                     </div>
 
                     <div id="bloco-lista-planejamento-mercado" class="oculto">
@@ -1483,15 +1489,8 @@
             <div style="display: flex; flex-direction: column; gap: 10px;">
                 <input type="hidden" id="edit-mercado-id">
                 <input type="text" id="edit-mercado-nome" placeholder="Nome do Produto">
-                <select id="edit-mercado-categoria">
-                    <option value="Açougue">Açougue</option>
-                    <option value="Hortifrúti">Hortifrúti</option>
-                    <option value="Mercearia">Mercearia</option>
-                    <option value="Limpeza">Limpeza</option>
-                    <option value="Higiene">Higiene</option>
-                    <option value="Laticínios">Laticínios</option>
-                    <option value="Padaria">Padaria</option>
-                    <option value="Bebidas">Bebidas</option>
+                <select id="edit-mercado-categoria" aria-label="Categoria do produto">
+                    <option value="auto">Automática</option>
                 </select>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                     <input type="number" id="edit-mercado-qtd" step="0.1" placeholder="Quantidade">
@@ -1713,10 +1712,11 @@
     <script src="src/ui/icons.js?v=8be3e6f08036"></script>
     <script src="src/features/rewards/gamificacao.js?v=916057bb2471"></script>
     <script src="src/services/transactions.js?v=ddea1b071483"></script>
-    <script src="src/core/feature-state.js?v=02738c6f45eb"></script>
+    <script src="src/core/feature-state.js?v=26c990da5517"></script>
     <script src="src/services/transfers.js?v=9c22817f6ea7"></script>
-<script src="src/features/finances/extrato.js?v=72954ee31d19"></script>
-<script src="src/features/shopping/mercado.js?v=a3c4483fe5f0"></script>
+<script src="src/features/finances/extrato.js?v=8187a62a7152"></script>
+<script src="src/features/shopping/categorias.js?v=dca19b90e847"></script>
+<script src="src/features/shopping/mercado.js?v=e985356818e6"></script>
 <script src="src/features/agenda/recorrencia.js?v=bbe9de936651"></script>
     <script src="src/features/missions/state-and-ui.js?v=4570e0e54391"></script>
 <script src="src/features/missions/kids.js?v=c5f55c894ec8"></script>

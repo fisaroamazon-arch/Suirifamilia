@@ -1,5 +1,5 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-v7189';
+const CACHE='suiri-family-v7190';
 const SHELL=[
   "./src/features/finances/graficos.js?v=954c9ad9ad28",
   "./src/features/finances/planejamento.js?v=b2ebd625fb1a",
@@ -8,7 +8,7 @@ const SHELL=[
   "./",
   "./index.html",
   "./src/ui/download-android.js?v=1048b2414956",
-  "./styles/tema-principal.css?v=2748698233be",
+  "./styles/tema-principal.css?v=3cff723f6417",
   "./src/ui/tema-principal.js?v=9ab0f9a5813c",
   "./styles/espaco-kids.css?v=09f2b2a80a07",
   "./manifest.json",
@@ -97,10 +97,11 @@ const SHELL=[
   "./src/ui/icons.js?v=8be3e6f08036",
   "./src/features/rewards/gamificacao.js?v=916057bb2471",
   "./src/services/transactions.js?v=ddea1b071483",
-  "./src/core/feature-state.js?v=02738c6f45eb",
+  "./src/core/feature-state.js?v=26c990da5517",
   "./src/services/transfers.js?v=9c22817f6ea7",
-  "./src/features/finances/extrato.js?v=72954ee31d19",
-  "./src/features/shopping/mercado.js?v=a3c4483fe5f0",
+  "./src/features/finances/extrato.js?v=8187a62a7152",
+  "./src/features/shopping/categorias.js?v=dca19b90e847",
+  "./src/features/shopping/mercado.js?v=e985356818e6",
   "./src/features/agenda/recorrencia.js?v=bbe9de936651",
   "./src/features/missions/state-and-ui.js?v=4570e0e54391",
   "./src/features/missions/kids.js?v=c5f55c894ec8",

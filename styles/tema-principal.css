@@ -121,6 +121,44 @@ html[data-theme="dark"] body #barra-navegacao-principal .bottom-nav-item img {
     filter: brightness(0) invert(.9) !important;
 }
 
+#secao-mercado .mercado-filtros {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+#secao-mercado .mercado-filtros input {
+    grid-column: 1 / -1;
+}
+
+#secao-mercado .mercado-filtros :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+}
+
+#secao-mercado .mercado-acoes-item {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+}
+
+#secao-mercado .mercado-acoes-item button {
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    min-height: 30px;
+    padding: 4px;
+    border-radius: 8px;
+}
+
+#secao-mercado .mercado-acoes-item img {
+    width: 13px;
+    height: 13px;
+}
+
 /* Separação por espaço e contraste de superfícies nas duas vistas do Mercado. */
 #secao-mercado :is(.tabela-mercado-container, #container-itens-lista-mes) {
     border: 0 !important;
