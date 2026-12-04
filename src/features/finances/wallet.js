@@ -4,17 +4,16 @@ window.carregarCarteiraIndividual = async function() {
     const familia = window.familiaAtualId;
     const membro = window.perfilAtual.id;
     try{
-        const [personalResult,familyResult]=await Promise.all([
-            Suiri.transactionQuery().select('tipo,valor').eq('membro_id',membro),
-            Suiri.transactionQuery().select('tipo,valor,membro_id').eq('familia_id',familia)
-        ]);
+        const todos = Suiri.check(await Suiri.transactionQuery()
+            .select('tipo,valor,membro_id,categoria,transferencia_interna').eq('familia_id', familia)) || [];
         if (familia !== window.familiaAtualId || membro !== obterUsuarioId()) return;
-        const personal=Suiri.check(personalResult)||[],all=Suiri.check(familyResult)||[];
-        const sum=rows=>rows.reduce((total,t)=>total+(t.tipo==='entrada'?1:-1)*Math.round(Number(t.valor||0)*100),0)/100;
-        window.saldoCarteiraNumerico=window.perfilAtual.possui_cartao===false?null:sum(personal);
-        const balance=document.getElementById('lbl-saldo-carteira-membro');if(balance)balance.textContent=window.saldoCarteiraNumerico===null?'Sem Cartão':Suiri.money(window.saldoCarteiraNumerico);
-        const valid=(window.listaMembrosFamilia||[]).filter(m=>m.possui_cartao!==false).map(m=>m.id);
-        const total=document.getElementById('lbl-saldo-total-familia-montante');if(total)total.textContent=Suiri.money(sum(all.filter(t=>!valid.length||valid.includes(t.membro_id))));
+        const pessoal = todos.filter(t => t.membro_id === membro);
+        const soma = movimentos => movimentos.reduce((total, t) => total + Suiri.centavosMovimento(t), 0) / 100;
+        window.saldoCarteiraNumerico = soma(pessoal);
+        const balance = document.getElementById('lbl-saldo-carteira-membro');
+        if (balance) balance.textContent = Suiri.money(window.saldoCarteiraNumerico);
+        const total = document.getElementById('lbl-saldo-total-familia-montante');
+        if (total) total.textContent = Suiri.money(soma(todos.filter(t => !Suiri.ehTransferenciaInterna(t))));
         await Promise.allSettled([window.carregarCofresCompartilhados(),window.atualizarVisualizacaoMetaEconomia(),window.renderizarGraficoBarrasMesAnterior(), Suiri.planejamentoFinanceiro.atualizar()]);
     }catch(error){if (familia !== window.familiaAtualId || membro !== obterUsuarioId()) return;window.saldoCarteiraNumerico=null;const balance=document.getElementById('lbl-saldo-carteira-membro');if(balance)balance.textContent='Saldo indisponível';Suiri.notifyError(error);}
 };
@@ -55,7 +54,7 @@ window.renderizarGraficoBarrasMesAnterior = async function() {
     }
     const totais = new Map();
     for (const t of data || []) {
-        if (t.transferencia_interna || t.categoria === 'Transferência') continue;
+        if (Suiri.ehTransferenciaInterna(t)) continue;
         const nome = t.categoria || 'Geral';
         const centavos = Math.round(Number(t.valor) * 100);
         if (Number.isFinite(centavos) && centavos > 0) totais.set(nome, (totais.get(nome) || 0) + centavos);

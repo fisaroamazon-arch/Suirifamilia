@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="styles/visual-v74.css?v=b3d44e521ae0">
 <link rel="stylesheet" href="styles/visual-v75.css?v=43775077c5a9">
 <link rel="stylesheet" href="styles/espaco-kids.css?v=09f2b2a80a07">
-    <link rel="stylesheet" href="styles/financas.css?v=b9aae4ac282a">
+    <link rel="stylesheet" href="styles/financas.css?v=61fc75219cc0">
     <link rel="stylesheet" href="styles/ajustes-v76.css?v=d488e32f795c">
     <link rel="stylesheet" href="styles/tema-principal.css?v=821dc84ce744">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
@@ -294,6 +294,9 @@
                         </select>
                     </div>
 
+                    <p id="mercado-status-offline" class="suiri-hint" role="status" hidden></p>
+                    <button type="button" id="mercado-descartar-pendencias" class="btn-secundario" onclick="window.descartarPendenciasMercado()" hidden>Recarregar lista e descartar pendências</button>
+
                     <div id="bloco-lista-planejamento-mercado" class="oculto">
                         <div id="container-itens-lista-mes"></div>
                     </div>
@@ -319,6 +322,7 @@
                             <strong id="valor-total-carrinho-mercado" style="color: #10b981; font-size: 16px;">R$ 0,00</strong>
                         </div>
                         <button type="button" class="btn-sucesso" style="width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px;" onclick="window.finalizarCompraMercado()">Confirmar Compra</button>
+                        <button type="button" class="btn-secundario nfce-atalho-mercado" onclick="window.abrirNotaFiscal()">Ler QR Code da nota fiscal</button>
                         <details id="painel-totais-segmentos-mercado" hidden>
                             <summary>Subtotais por categoria</summary>
                             <dl id="subtotais-segmentos-mercado"></dl>
@@ -334,9 +338,10 @@
                                 <div class="carteira-titulo"><span>Saldo atual</span></div>
                                 <h2 id="lbl-saldo-carteira-membro">R$ 0,00</h2>
                             </div>
-                            <span class="carteira-icone" aria-hidden="true">
+                            <button type="button" class="btn-secundario carteira-correcao" onclick="window.abrirModalCorrecaoCarteira()" aria-label="Corrigir saldo da minha carteira">
                                 <img src="assets/icons-modern/icone-carteira.svg" alt="">
-                            </span>
+                                <span>Correção</span>
+                            </button>
                         </div>
                         <div id="bloco-card-montante-familia" class="carteira-montante">
                             <span id="lbl-titulo-montante-coletivo">Montante da Família</span>
@@ -369,7 +374,7 @@
                                     <path d="M15.5 11.5h6l1 1v8.7l-1.6-.9-1.6.9-1.6-.9-1.6.9v-7.8zM17 15h3m-3 2.5h3"/>
                                 </svg>
                             </span>
-                            <span>Cupom IA</span>
+                            <span>Cupom fiscal</span>
                         </button>
                     </div>
 
@@ -434,7 +439,6 @@
                     <details class="cartao-geral fin-painel">
                         <summary class="fin-resumo"><span>Extrato Nominal</span></summary>
                         <div class="fin-painel-corpo">
-                            <button type="button" class="btn-secundario" onclick="window.abrirModalCorrecaoCarteira()">Ajuste Bancário</button>
                             <div class="filtros-data-extrato">
                                 <input type="date" id="extrato-filtro-inicio" aria-label="Data inicial do extrato">
                                 <input type="date" id="extrato-filtro-fim" aria-label="Data final do extrato">
@@ -1052,7 +1056,7 @@
             </div>
 
             <p style="font-size: 13px; color: #64748b; line-height: 1.45; margin: 12px 0 16px 0;">
-                O valor sairá da sua carteira e entrará imediatamente na carteira do destinatário.
+                O valor sai da sua carteira e entra na carteira do destinatário. O total da família permanece igual.
             </p>
 
             <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -1083,10 +1087,11 @@
             <div style="width: 46px; height: 46px; border-radius: 50%; background: #fff7ed; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; box-shadow: 0 4px 10px rgba(249,115,22,0.12);">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
             </div>
-            <h3 style="margin: 0 0 4px 0; font-size: 18px; color: #0f172a; font-weight: 800;">Ler Cupom com IA</h3>
+            <h3 style="margin: 0 0 4px 0; font-size: 18px; color: #0f172a; font-weight: 800;">Ler cupom ou nota fiscal</h3>
             <p style="font-size: 13px; color: #64748b; margin: 0 0 16px 0;">Como deseja capturar o cupom fiscal?</p>
 
             <div style="display: flex; flex-direction: column; gap: 9px;">
+                <button type="button" class="btn-secundario" onclick="window.abrirNotaFiscal()">Ler QR Code da nota fiscal</button>
                 <button type="button" class="btn-principal" style="width: 100%; padding: 14px; font-size: 14px; font-weight: 800; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;" onclick="window.acionarOrigemCupom('camera')">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                     Tirar Foto Agora (Câmera)
@@ -1097,6 +1102,59 @@
                 </button>
                 <button type="button" class="btn-secundario" style="width: 100%; padding: 12px; font-size: 13px; border-radius: 12px; margin-top: 4px;" onclick="window.fecharModalOpcoesCupomIA()">Cancelar</button>
             </div>
+        </div>
+    </div>
+
+    <div id="modal-nota-fiscal" class="modal-overlay modal-overlay-bottom oculto">
+        <div class="modal-conteudo modal-bottom-sheet nfce-conteudo">
+            <div class="modal-header">
+                <h3>Importar nota fiscal</h3>
+                <button type="button" class="btn-secundario" aria-label="Fechar nota fiscal" onclick="window.fecharNotaFiscal()">✕</button>
+            </div>
+            <div class="nfce-acoes">
+                <button type="button" class="btn-principal" onclick="window.capturarQrNotaFiscal()">Fotografar QR Code</button>
+                <button type="button" class="btn-secundario" onclick="document.getElementById('nfce-galeria').click()">Imagem do QR Code</button>
+                <button type="button" id="nfce-abrir-xml" class="btn-secundario" onclick="document.getElementById('nfce-xml').click()">Abrir XML</button>
+            </div>
+            <input type="file" id="nfce-camera" accept="image/*" capture="environment" hidden onchange="window.lerImagemNotaFiscal(event)">
+            <input type="file" id="nfce-galeria" accept="image/*" hidden onchange="window.lerImagemNotaFiscal(event)">
+            <input type="file" id="nfce-xml" accept=".xml,text/xml,application/xml" hidden onchange="window.lerImagemNotaFiscal(event, true)">
+            <input type="file" id="nfce-foto-nota" accept="image/*" capture="environment" hidden onchange="window.enviarFotoCompletaNotaFiscal(event)">
+            <label for="nfce-codigo">Link, chave de acesso ou conteúdo do XML</label>
+            <textarea id="nfce-codigo" rows="2" spellcheck="false" autocapitalize="off"></textarea>
+            <button type="button" class="btn-secundario" onclick="window.lerCodigoNotaFiscal()">Usar código ou XML</button>
+            <div id="nfce-revisao" class="nfce-revisao" hidden>
+                <p class="suiri-hint nfce-chave" id="nfce-chave"></p>
+                <div class="nfce-acoes">
+                    <a id="nfce-consulta" class="btn-secundario" target="_blank" rel="noopener noreferrer" hidden>Consultar na Sefaz</a>
+                    <button type="button" class="btn-secundario" onclick="window.escolherFotoCompletaNotaFiscal()">Ler foto completa da nota</button>
+                    <button type="button" id="nfce-ler-foto" class="btn-secundario" onclick="window.lerFotoCompletaNotaFiscal()" hidden>Extrair dados desta foto</button>
+                </div>
+                <form class="nfce-form" id="nfce-form">
+                    <label for="nfce-loja">Estabelecimento</label>
+                    <input id="nfce-loja" required maxlength="170" autocomplete="off">
+                    <div class="nfce-campos">
+                        <label>Data da compra <input type="date" id="nfce-data" required></label>
+                        <label>Total pago (R$) <input type="text" inputmode="decimal" id="nfce-total" placeholder="0,00" required autocomplete="off"></label>
+                    </div>
+                    <ul class="nfce-itens" id="nfce-itens" aria-label="Produtos da nota" hidden></ul>
+                    <p class="suiri-hint">Confirme se a compra ainda não foi lançada. A nota e os produtos ficam no extrato da família.</p>
+                    <button type="submit" class="btn-sucesso" id="nfce-confirmar">Registrar débito</button>
+                </form>
+            </div>
+            <p class="suiri-hint" id="nfce-status" role="status"></p>
+        </div>
+    </div>
+
+    <div id="modal-itens-nota-fiscal" class="modal-overlay modal-overlay-bottom oculto">
+        <div class="modal-conteudo modal-bottom-sheet nfce-conteudo">
+            <div class="modal-header">
+                <h3>Produtos da nota fiscal</h3>
+                <button type="button" class="btn-secundario" aria-label="Fechar produtos da nota" onclick="Suiri.closeModal('modal-itens-nota-fiscal')">✕</button>
+            </div>
+            <p id="nfce-historico-loja"></p>
+            <p class="suiri-hint" id="nfce-historico-vazio" hidden>O débito foi registrado sem lista de produtos.</p>
+            <ul class="nfce-itens" id="nfce-historico-itens"></ul>
         </div>
     </div>
 
@@ -1714,16 +1772,19 @@
     <script src="src/features/help/tour-roteiro.js?v=f1b6afa2d666"></script>
     <script src="src/features/help/tour.js?v=cbafcc604d1a"></script>
     <!-- Scripts Modulares -->
-    <script src="src/core/session.js?v=2285cad23e3a"></script>
+    <script src="src/core/session.js?v=fa871de7b992"></script>
 <script src="src/core/offline.js?v=63b990511789"></script>
     <script src="src/ui/icons.js?v=8be3e6f08036"></script>
     <script src="src/features/rewards/gamificacao.js?v=916057bb2471"></script>
-    <script src="src/services/transactions.js?v=ddea1b071483"></script>
+    <script src="src/services/transactions.js?v=2f4ba097446c"></script>
     <script src="src/core/feature-state.js?v=26c990da5517"></script>
     <script src="src/services/transfers.js?v=9c22817f6ea7"></script>
-<script src="src/features/finances/extrato.js?v=8187a62a7152"></script>
+<script src="src/features/finances/extrato.js?v=b6022ebe5434"></script>
 <script src="src/features/shopping/categorias.js?v=dca19b90e847"></script>
-<script src="src/features/shopping/mercado.js?v=26176bc9bc6d"></script>
+<script src="src/features/shopping/mercado-offline.js?v=69779579e42f"></script>
+<script src="src/features/shopping/mercado.js?v=4aa86e8a1802"></script>
+<script src="vendor/jsqr-1.4.0.js?v=41fdad3e08b3"></script>
+<script src="src/features/shopping/nota-fiscal.js?v=7afb14f98c4f"></script>
 <script src="src/features/agenda/recorrencia.js?v=bbe9de936651"></script>
     <script src="src/features/missions/state-and-ui.js?v=4570e0e54391"></script>
 <script src="src/features/missions/kids.js?v=c5f55c894ec8"></script>
@@ -1732,9 +1793,9 @@
 <script src="src/ui/emoji-selector.js?v=51099e79ed38"></script>
 <script src="src/features/finances/voice-and-entry.js?v=09167114112c"></script>
 <script src="src/features/finances/graficos.js?v=954c9ad9ad28"></script>
-<script src="src/features/finances/planejamento.js?v=b2ebd625fb1a"></script>
-<script src="src/features/finances/wallet.js?v=aec77e9028d2"></script>
-<script src="src/features/savings/cofres.js?v=476f0fdddf3a"></script>
+<script src="src/features/finances/planejamento.js?v=a3c6addcc380"></script>
+<script src="src/features/finances/wallet.js?v=99cb8ceab1bb"></script>
+<script src="src/features/savings/cofres.js?v=58eba1d200e0"></script>
 <script src="src/features/notices/recados.js?v=7da866d472eb"></script>
 <script src="src/features/goals/metas-anuais.js?v=f93c6ad566c2"></script>
 <script src="src/core/lifecycle.js?v=12926c4649b5"></script>
@@ -1743,11 +1804,11 @@
 <script src="src/features/notifications/android.js?v=ce4b671fa373"></script>
 <script src="src/features/notifications/painel.js?v=a1c8e18342ce"></script>
 <script src="src/core/realtime.js?v=f81ce057c2e0"></script>
-    <script src="src/features/reports/relatorios.js?v=969de5e1ecb5"></script>
+    <script src="src/features/reports/relatorios.js?v=570fc633037d"></script>
     <script src="src/features/kids/mascote.js?v=eca949f7df4d"></script>
     <script src="src/features/personal/meu-espaco.js?v=737570a89a4b"></script>
     <script src="src/features/missions/sugestoes.js?v=633f2cd129e1"></script>
-<script src="src/services/operations.js?v=d81ab58c7d00"></script>
+<script src="src/services/operations.js?v=67e1729a6412"></script>
 <script src="src/core/personal-state.js?v=b042ebb3c4b6"></script>
 <script src="src/core/navigation.js?v=00e19b0801d4"></script>
 

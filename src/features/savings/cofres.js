@@ -43,13 +43,13 @@ window.atualizarVisualizacaoMetaEconomia = async function() {
     const hoje = new Date();
     const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().split('T')[0];
 
-    let { data: transacoesMes } = await Suiri.transactionQuery().select('tipo, valor')
+    let { data: transacoesMes } = await Suiri.transactionQuery().select('tipo, valor, categoria, transferencia_interna')
         .eq('membro_id', usuarioId)
         .gte('data_transacao', primeiroDia);
 
     if (!transacoesMes) {
         const res = await supabase.from('transacoes_financeiras')
-            .select('tipo, valor')
+            .select('tipo, valor, categoria')
             .eq('membro_id', usuarioId)
             .gte('data_transacao', primeiroDia);
         transacoesMes = res.data || [];
@@ -59,6 +59,7 @@ window.atualizarVisualizacaoMetaEconomia = async function() {
     let saidasMes = 0;
 
     (transacoesMes || []).forEach(t => {
+        if (Suiri.ehTransferenciaInterna(t)) return;
         if (t.tipo === 'entrada') entradasMes += Number(t.valor || 0);
         else saidasMes += Number(t.valor || 0);
     });
