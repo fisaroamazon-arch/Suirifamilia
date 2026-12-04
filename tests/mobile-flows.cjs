@@ -12,10 +12,15 @@ async function testarAtualizacoes() {
         { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.2.9 SuiriFamiliaAtualizacoes/1', disponivel: '1.2.10', link: 'suiri-native://download-update?version=1.2.10' },
         { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.2.10 SuiriFamiliaAtualizacoes/1', disponivel: '1.2.9', link: null },
         { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.2.10 SuiriFamiliaAtualizacoes/1', disponivel: '1.2.10', link: null },
-        { ua: '', disponivel: '../../outro.apk', link: null }
+        { ua: '', disponivel: '../../outro.apk', link: null },
+        { ua: '', disponivel: '1.0.4', reinstalar: '1.0.3', link: 'https://suiri.test/downloads/suiri-familia.apk?v=1.0.4', aviso: true },
+        { ua: 'SuiriFamiliaAndroid/1', disponivel: '1.0.4', reinstalar: '1.0.3', link: 'https://raw.githubusercontent.com/', aviso: true },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.3 SuiriFamiliaAtualizacoes/1', disponivel: '1.0.4', reinstalar: '1.0.3', link: 'https://raw.githubusercontent.com/', aviso: true },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.4 SuiriFamiliaAtualizacoes/1', disponivel: '1.0.4', reinstalar: '1.0.3', link: null },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.4 SuiriFamiliaAtualizacoes/1', disponivel: '1.0.5', reinstalar: '1.0.3', link: 'suiri-native://download-update?version=1.0.5' }
     ];
 
-    for (const { ua, disponivel, link } of casos) {
+    for (const { ua, disponivel, reinstalar, link, aviso = false } of casos) {
         const { window } = new JSDOM(html, { runScripts: 'outside-only', url: 'https://suiri.test/' });
         try {
             window.Suiri = { version: '7.10.0' };
@@ -24,7 +29,7 @@ async function testarAtualizacoes() {
             let consultada = '';
             window.fetch = async url => {
                 consultada = url.href;
-                return { ok: true, json: async () => ({ versao: disponivel }) };
+                return { ok: true, json: async () => ({ versao: disponivel, reinstalar_ate: reinstalar }) };
             };
             window.eval(script);
             await tick();
@@ -35,6 +40,8 @@ async function testarAtualizacoes() {
             assert.equal(botao.hidden, !link);
             if (link) assert(botao.href.startsWith(link));
             else assert(!botao.hasAttribute('href'));
+            const status = botao.parentElement.querySelector('[data-apk-status]').textContent;
+            assert.equal(status.includes('desinstale'), aviso);
         } finally {
             window.close();
         }
