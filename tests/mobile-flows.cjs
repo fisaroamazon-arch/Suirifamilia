@@ -105,6 +105,11 @@ async function testarMercado(window, field) {
                 select() { return this; },
                 eq(coluna, valor) {
                     if (coluna === 'familia_id') assert.equal(valor, 'mercado-familia');
+                    if (coluna === 'id') this.id = valor;
+                    return this;
+                },
+                update(dados) {
+                    this.edicao = dados;
                     return this;
                 },
                 order() { return this; },
@@ -115,7 +120,9 @@ async function testarMercado(window, field) {
                 limit() { return this; },
                 then(fim) {
                     consultas++;
-                    return Promise.resolve({ data: resposta.filter(i => !this.nome || i.nome_produto === this.nome) }).then(fim);
+                    const selecionados = resposta.filter(i => (!this.nome || i.nome_produto === this.nome) && (!this.id || i.id === this.id));
+                    if (this.edicao) selecionados.forEach(item => Object.assign(item, this.edicao));
+                    return Promise.resolve({ data: selecionados }).then(fim);
                 },
                 async insert([item]) {
                     registros.unshift({ ...item, id: 'novo' });
@@ -126,7 +133,9 @@ async function testarMercado(window, field) {
     };
     window.familiaAtualId = 'mercado-familia';
     window.obterClienteSupabase = () => banco;
+    window.cliente = banco;
     window.Suiri.number = Number;
+    window.Suiri.check = ({ data }, count) => assert.equal(data.length, count);
 
     const busca = field('busca-mercado');
     const categoria = field('filtro-categoria-mercado');
@@ -182,6 +191,44 @@ async function testarMercado(window, field) {
     await window.adicionarItemMercado();
     assert.equal(registros[0].segmento_categoria, 'Hortifrúti e feira');
     assert.equal(field('select-novo-item-categoria').value, 'auto');
+
+    busca.value = '';
+    categoria.value = '';
+    window.renderizarItensMercado();
+    window.abrirModalEditarMercado('molho');
+    for (const id of ['input-novo-item-qtd', 'edit-mercado-qtd', 'quantidade-mercado-oleo']) {
+        const campo = field(id);
+        assert.equal(campo.inputMode, 'decimal');
+        campo.focus();
+        assert.deepEqual([campo.selectionStart, campo.selectionEnd], [0, campo.value.length]);
+        campo.setSelectionRange(campo.value.length, campo.value.length);
+        campo.click();
+        assert.deepEqual([campo.selectionStart, campo.selectionEnd], [0, campo.value.length]);
+    }
+    field('edit-mercado-qtd').value = '0,5';
+    await window.salvarEdicaoItemMercado();
+    assert.equal(registros.find(item => item.id === 'molho').quantidade, 0.5);
+    await window.carregarItensMercado();
+
+    let quantidadeOleo = field('quantidade-mercado-oleo');
+    const proximoCampo = field('quantidade-mercado-filtro');
+    quantidadeOleo.value = '1,5';
+    proximoCampo.focus();
+    await window.atualizarQtdOuValorMercado('oleo', 'quantidade', quantidadeOleo.value);
+    assert.equal(registros.find(item => item.id === 'oleo').quantidade, 1.5);
+    assert.equal(field('valor-total-carrinho-mercado').textContent, '16.25');
+    assert.equal(window.document.activeElement, proximoCampo);
+
+    quantidadeOleo = field('quantidade-mercado-oleo');
+    quantidadeOleo.value = '2 caixas';
+    await window.atualizarQtdOuValorMercado('oleo', 'quantidade', quantidadeOleo.value);
+    assert.equal(quantidadeOleo.value, '1.5');
+    assert.equal(registros.find(item => item.id === 'oleo').quantidade, 1.5);
+
+    field('input-novo-item-mercado').value = 'Uva';
+    field('input-novo-item-qtd').value = '2,75';
+    await window.adicionarItemMercado();
+    assert.equal(registros[0].quantidade, 2.75);
 }
 
 async function main() {
@@ -229,6 +276,7 @@ async function main() {
     window.eval(fs.readFileSync('src/features/shopping/mercado.js', 'utf8'));
     await testarMercado(window, field);
     delete window.familiaAtualId;
+    delete window.cliente;
     window.obterClienteSupabase = () => client;
     const image = new window.File(['imagem simulada'], 'cupom.jpg', { type: 'image/jpeg' });
     window.confirmarAcaoSuiri = async () => false;

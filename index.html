@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="styles/espaco-kids.css?v=09f2b2a80a07">
     <link rel="stylesheet" href="styles/financas.css?v=b9aae4ac282a">
     <link rel="stylesheet" href="styles/ajustes-v76.css?v=d488e32f795c">
-    <link rel="stylesheet" href="styles/tema-principal.css?v=769fbc7e1c34">
+    <link rel="stylesheet" href="styles/tema-principal.css?v=821dc84ce744">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
 </head>
 <body>
@@ -274,7 +274,7 @@
                             <select id="select-novo-item-categoria" aria-label="Categoria do novo produto">
                                 <option value="auto">Automática</option>
                             </select>
-                            <input type="number" id="input-novo-item-qtd" value="1" min="0.1" step="0.1" placeholder="Qtd">
+                            <input type="text" inputmode="decimal" id="input-novo-item-qtd" data-quantidade-mercado autocomplete="off" value="1" aria-label="Quantidade do novo produto" placeholder="Qtd">
                             <input type="number" id="input-novo-item-unit" step="0.01" placeholder="R$ Unit.">
                         </div>
                         <button type="button" class="btn-principal" style="width: 100%; padding: 12px; border-radius: 12px;" onclick="window.adicionarItemMercado()">+ Adicionar Produto</button>
@@ -1500,7 +1500,7 @@
                     <option value="auto">Automática</option>
                 </select>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <input type="number" id="edit-mercado-qtd" step="0.1" placeholder="Quantidade">
+                    <input type="text" inputmode="decimal" id="edit-mercado-qtd" data-quantidade-mercado autocomplete="off" aria-label="Quantidade do produto" placeholder="Quantidade">
                     <input type="number" id="edit-mercado-unit" step="0.01" placeholder="R$ Unitário">
                 </div>
                 <button type="button" class="btn-sucesso" style="width:100%; padding:14px; font-size:15px; border-radius:14px; margin-top:10px;" onclick="window.salvarEdicaoItemMercado()">Confirmar</button>
@@ -1723,7 +1723,7 @@
     <script src="src/services/transfers.js?v=9c22817f6ea7"></script>
 <script src="src/features/finances/extrato.js?v=8187a62a7152"></script>
 <script src="src/features/shopping/categorias.js?v=dca19b90e847"></script>
-<script src="src/features/shopping/mercado.js?v=68bcc2ce9c65"></script>
+<script src="src/features/shopping/mercado.js?v=26176bc9bc6d"></script>
 <script src="src/features/agenda/recorrencia.js?v=bbe9de936651"></script>
     <script src="src/features/missions/state-and-ui.js?v=4570e0e54391"></script>
 <script src="src/features/missions/kids.js?v=c5f55c894ec8"></script>
