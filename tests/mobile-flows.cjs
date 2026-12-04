@@ -313,8 +313,67 @@ async function testarMercadoOffline() {
     window.close();
 }
 
+async function testarExtracaoDoCupom() {
+    const { runInNewContext } = require('node:vm');
+    const { stripTypeScriptTypes } = require('node:module');
+    const fonte = stripTypeScriptTypes(fs.readFileSync('supabase/functions/suiri-ia/index.ts', 'utf8'), { mode: 'strip' })
+        .replace(/^import .*supabase-js.*;$/m, '');
+    let receber;
+    let respostaDoGemini;
+    let chamadas = 0;
+    let avisos = [];
+    const carregar = configurada => runInNewContext(fonte, {
+        Deno: { env: { get: nome => nome === 'GEMINI_API_KEY' && configurada ? 'somente-teste' : undefined },
+            serve: handler => { receber = handler; } },
+        createClient: () => ({
+            auth: { getUser: async () => ({ data: { user: { id: 'teste' } }, error: null }) },
+            rpc: async () => ({ data: true, error: null })
+        }),
+        Response, AbortSignal, TextDecoder,
+        console: { warn: (...args) => avisos.push(args) },
+        fetch: async (_url, opcoes) => {
+            chamadas++;
+            const prompt = JSON.parse(opcoes.body).contents[0].parts[0].text;
+            assert.match(prompt, /valor total final/);
+            assert.match(prompt, /lista de produtos é opcional/);
+            return Response.json({ candidates: [{ content: { parts: [
+                { text: 'orientação interna', thought: true },
+                { text: JSON.stringify(respostaDoGemini) }
+            ] } }] });
+        }
+    });
+    const enviar = (consent = true) => receber(new Request('https://teste.invalid', {
+        method: 'POST',
+        headers: { Origin: 'https://fisaroamazon-arch.github.io', Authorization: 'Bearer teste' },
+        body: JSON.stringify({ action: 'receipt', consent, mimeType: 'image/png', image: 'dGVzdGU=' })
+    }));
+    carregar(false);
+    assert.equal((await enviar()).status, 503);
+    assert(avisos.some(([mensagem]) => mensagem.includes('GEMINI_API_KEY não configurada')));
+    assert.equal(chamadas, 0);
+    carregar(true);
+    assert.equal((await enviar(false)).status, 400);
+    respostaDoGemini = { total: 143.85, estabelecimento: '  Mercado do Bairro  ' };
+    const semProdutos = await enviar();
+    assert.equal(semProdutos.status, 200);
+    assert.deepEqual((await semProdutos.json()).receipt, { total: 143.85, estabelecimento: 'Mercado do Bairro', itens: [] });
+
+    respostaDoGemini = { total: 23.56, estabelecimento: null, itens: [
+        { nome: 'Pão', quantidade: .5, valor_unitario: 10 },
+        null,
+        { nome: 'Café', quantidade: 1, valor_unitario: null }
+    ] };
+    const parcial = await enviar();
+    assert.equal(parcial.status, 200);
+    assert.deepEqual((await parcial.json()).receipt, { total: 23.56, estabelecimento: '',
+        itens: [{ nome: 'Pão', quantidade: .5, valor_unitario: 10 }] });
+    respostaDoGemini = { total: null, estabelecimento: 'Mercado' };
+    assert.equal((await enviar()).status, 422);
+}
+
 async function main() {
     await testarAtualizacoes();
+    await testarExtracaoDoCupom();
     await testarMercadoOffline();
     const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { runScripts: 'outside-only', url: 'https://suiri.test/' });
     const { window } = dom;
