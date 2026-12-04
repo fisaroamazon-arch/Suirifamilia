@@ -3,6 +3,29 @@ const comparadorMercado = new Intl.Collator('pt-BR', { sensitivity: 'base', nume
 let versaoCargaMercado = 0;
 let versaoAutocompleteMercado = 0;
 
+function lerQuantidadeMercado(valor) {
+    const texto = String(valor ?? '').trim();
+    if (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(texto)) return NaN;
+    return Number(texto.replace(',', '.'));
+}
+
+function selecionarQuantidadeMercado(evento) {
+    const campo = evento.target;
+    if (!campo.matches?.('input[data-quantidade-mercado]') || document.activeElement !== campo) return;
+    campo.select();
+
+    if (evento.type === 'click') {
+        const valor = campo.value;
+        window.requestAnimationFrame?.(() => {
+            // O toque pode reposicionar o cursor depois de o campo ganhar foco.
+            if (document.activeElement === campo && campo.value === valor) campo.select();
+        });
+    }
+}
+
+document.addEventListener('focusin', selecionarQuantidadeMercado);
+document.addEventListener('click', selecionarQuantidadeMercado);
+
 function categoriaItemMercado(item) {
     return Suiri.categoriasMercado.resolver(item.nome_item, item.segmento_categoria);
 }
@@ -425,7 +448,7 @@ window.adicionarItemMercado = () => Suiri.once('adicionar-item-mercado', async (
     const inpUnit = document.getElementById('input-novo-item-unit');
     const nome = inpNome?.value?.trim();
     const categoriaSelecionada = selCat?.value || 'auto';
-    const qtd = Suiri.number(inpQtd?.value || '1');
+    const qtd = lerQuantidadeMercado(inpQtd?.value || '1');
     const unit = Suiri.number(inpUnit?.value || '0');
     const cli = obterClienteSupabase();
     const familia = window.familiaAtualId;
@@ -549,11 +572,10 @@ window.renderizarListaMercado = function() {
     }).join('');
 };
 
-window.renderizarPlanilhaMercado = function() {
-    const tbody = document.getElementById('corpo-tabela-planilha-mercado');
+function renderizarTotaisMercado() {
     const lblTotal = document.getElementById('valor-total-carrinho-mercado');
-    if (!tbody || !lblTotal) return;
-    
+    if (!lblTotal) return;
+
     let totalCarrinho = 0;
     const totaisPorSegmento = Object.create(null);
 
@@ -566,6 +588,12 @@ window.renderizarPlanilhaMercado = function() {
     }
     lblTotal.textContent = Suiri.money(totalCarrinho);
     window.renderizarPainelSegmentosMercado(totaisPorSegmento);
+}
+
+window.renderizarPlanilhaMercado = function() {
+    const tbody = document.getElementById('corpo-tabela-planilha-mercado');
+    if (!tbody) return;
+    renderizarTotaisMercado();
 
     const visiveis = itensVisiveisMercado(window.itensMercadoAtual);
     if (!visiveis.length) {
@@ -609,7 +637,7 @@ window.renderizarPlanilhaMercado = function() {
                 </td>
                 <td class="mercado-celula-qtd" role="cell">
                     <span class="mercado-rotulo-celular" aria-hidden="true">Qtd</span>
-                    <input type="number" aria-label="Quantidade de ${esc(i.nome_item)}" step="0.1" value="${i.quantidade ?? 1}" style="width:100%; padding:5px 4px; font-variant-numeric:tabular-nums; border-radius:8px; border:1px solid #cbd5e1; text-align:center;" onchange="window.atualizarQtdOuValorMercado('${i.id}', 'quantidade', this.value)">
+                    <input type="text" inputmode="decimal" id="quantidade-mercado-${esc(i.id)}" data-quantidade-mercado autocomplete="off" aria-label="Quantidade de ${esc(i.nome_item)}" value="${esc(i.quantidade ?? 1)}" style="width:100%; font-variant-numeric:tabular-nums; border-radius:8px; border:1px solid #cbd5e1; text-align:center;" onchange="window.atualizarQtdOuValorMercado('${i.id}', 'quantidade', this.value)">
                 </td>
                 <td class="mercado-celula-preco" role="cell">
                     <span class="mercado-rotulo-celular" aria-hidden="true">Unit.</span>
@@ -646,17 +674,51 @@ window.renderizarPainelSegmentosMercado = function(totaisSegmentos) {
     ).join('');
 };
 
-window.atualizarQtdOuValorMercado = async function(id,campo,valor) {
-    if(!['quantidade','valor_unitario'].includes(campo))return;
-    const item=window.itensMercadoAtual.find(i=>i.id===id);if(!item)return;
-    const numero=Suiri.number(valor);
-    if(!Number.isFinite(numero)||(campo==='quantidade'?numero<=0:numero<0))return window.mostrarToast('Confira o valor informado.','erro');
-    try{
-        const next={...item,[campo]:numero};const total=Math.round(Number(next.quantidade)*Number(next.valor_unitario)*100)/100;
-        Suiri.check(await window.cliente.from('itens_mercado').update({[campo]:numero,valor_total:total}).eq('id',id).eq('familia_id',window.familiaAtualId).select('id'),1);
-        Object.assign(item,{[campo]:numero,valor_total:total});window.renderizarPlanilhaMercado();
-        if(campo==='valor_unitario'&&numero>0)await window.atualizarEstatisticasPrecoCatalogo(item.nome_item,categoriaItemMercado(item),numero);
-    }catch(error){Suiri.notifyError(error);window.renderizarPlanilhaMercado();}
+window.atualizarQtdOuValorMercado = async function(id, campo, valor) {
+    if (!['quantidade', 'valor_unitario'].includes(campo)) return;
+    const item = window.itensMercadoAtual.find(i => i.id === id);
+    if (!item) return;
+    const alterandoQuantidade = campo === 'quantidade';
+    const numero = alterandoQuantidade ? lerQuantidadeMercado(valor) : Suiri.number(valor);
+    const idCampoQuantidade = `quantidade-mercado-${id}`;
+    const quantidadeAnterior = String(item.quantidade ?? 1);
+
+    if (!Number.isFinite(numero) || (alterandoQuantidade ? numero <= 0 : numero < 0)) {
+        if (alterandoQuantidade) {
+            const input = document.getElementById(idCampoQuantidade);
+            if (input?.value === valor) input.value = item.quantidade ?? 1;
+        }
+        return window.mostrarToast('Confira o valor informado.', 'erro');
+    }
+
+    try {
+        const next = { ...item, [campo]: numero };
+        const total = Math.round(Number(next.quantidade) * Number(next.valor_unitario) * 100) / 100;
+        Suiri.check(await window.cliente.from('itens_mercado').update({ [campo]: numero, valor_total: total })
+            .eq('id', id).eq('familia_id', window.familiaAtualId).select('id'), 1);
+        Object.assign(item, { [campo]: numero, valor_total: total });
+
+        if (alterandoQuantidade) {
+            const input = document.getElementById(idCampoQuantidade);
+            const subtotal = input?.closest('tr')?.querySelector('.mercado-valor-subtotal');
+            if (input && input !== document.activeElement && [valor, quantidadeAnterior].includes(input.value)) {
+                input.value = numero;
+            }
+            if (subtotal) subtotal.textContent = Suiri.money(total);
+            renderizarTotaisMercado();
+        } else {
+            window.renderizarPlanilhaMercado();
+            if (numero > 0) await window.atualizarEstatisticasPrecoCatalogo(item.nome_item, categoriaItemMercado(item), numero);
+        }
+    } catch (error) {
+        Suiri.notifyError(error);
+        if (alterandoQuantidade) {
+            const input = document.getElementById(idCampoQuantidade);
+            if (input?.value === valor) input.value = item.quantidade ?? 1;
+        } else {
+            window.renderizarPlanilhaMercado();
+        }
+    }
 };
 
 window.atualizarItemMercado = async function(id,campo,valor) {
@@ -692,12 +754,14 @@ window.salvarEdicaoItemMercado = async function() {
     const id = document.getElementById('edit-mercado-id').value;
     const nome = document.getElementById('edit-mercado-nome').value.trim();
     const categoria = Suiri.categoriasMercado.resolver(nome, document.getElementById('edit-mercado-categoria').value);
-    const qtd = parseFloat(document.getElementById('edit-mercado-qtd').value) || 1;
+    const qtd = lerQuantidadeMercado(document.getElementById('edit-mercado-qtd').value || '1');
     const unit = parseFloat(document.getElementById('edit-mercado-unit').value) || 0;
     const cli = obterClienteSupabase();
 
     if (!nome) return window.mostrarToast("O nome do produto é obrigatório.", "erro");
     if (!cli) return window.mostrarToast("Erro de conexão.", "erro");
+
+    if (!Number.isFinite(qtd) || qtd <= 0) return window.mostrarToast('Confira a quantidade.', 'erro');
 
     const subtotal = qtd * unit;
     const saved=await cli.from('itens_mercado').update({

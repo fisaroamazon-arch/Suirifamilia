@@ -179,6 +179,17 @@ html[data-theme="dark"] body #barra-navegacao-principal .bottom-nav-item img {
     text-overflow: ellipsis;
 }
 
+#secao-mercado input[data-quantidade-mercado],
+#modal-editar-mercado input[data-quantidade-mercado] {
+    font-size: 16px;
+}
+
+#secao-mercado .planilha-mercado input[data-quantidade-mercado] {
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 7px 2px;
+}
+
 #secao-mercado .mercado-coluna-acoes {
     width: 96px;
 }
@@ -355,11 +366,11 @@ html[data-theme="dark"] body #secao-mercado .total-mercado-fixo {
         max-width: 60px;
     }
 
-    #secao-mercado .planilha-mercado .mercado-linha input[type="number"] {
+    #secao-mercado .planilha-mercado .mercado-linha input:is([type="number"], [data-quantidade-mercado]) {
         margin: 0;
     }
 
-    html[data-theme] body #secao-mercado .mercado-linha input[type="number"] {
+    html[data-theme] body #secao-mercado .mercado-linha input:is([type="number"], [data-quantidade-mercado]) {
         padding-block: 2px !important;
     }
 
