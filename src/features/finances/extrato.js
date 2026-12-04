@@ -211,12 +211,21 @@ window.filtrarListaExtratoMemoria = function() {
                 <span>${dataFmt} · ${ehPrivativo ? 'Pessoal' : 'Casa'}</span>
             </div>
         `;
-        if (ehMeuLancamento) {
+        if (t.nota_fiscal) {
+            const produtos = document.createElement('button');
+            produtos.type = 'button';
+            produtos.className = 'btn-secundario fin-ver-produtos';
+            produtos.textContent = 'Ver produtos';
+            produtos.addEventListener('click', () => window.verItensNotaFiscal(t.id));
+            item.querySelector('.fin-extrato-acoes').append(produtos);
+        }
+        if (ehMeuLancamento && !Suiri.ehTransferenciaInterna(t)) {
             const acoes = item.querySelector('.fin-extrato-acoes');
             for (const [rotulo, icone, estilo, acao] of [
                 ['Editar', 'editar', 'btn-secundario', () => window.abrirModalEditarTransacao(t)],
                 ['Excluir', 'lixo', 'btn-erro', () => window.excluirTransacaoCarteira(t.id)]
             ]) {
+                if (t.nota_fiscal && rotulo === 'Editar') continue;
                 const botao = document.createElement('button');
                 botao.type = 'button';
                 botao.className = estilo;
@@ -232,7 +241,7 @@ window.filtrarListaExtratoMemoria = function() {
 
 window.abrirModalEditarTransacao = function(tJson) {
     const t = typeof tJson === 'string' ? JSON.parse(decodeURIComponent(tJson)) : tJson;
-    if (!t) return;
+    if (!t || Suiri.ehTransferenciaInterna(t)) return;
 
     const usuarioConectadoId = obterUsuarioId();
     if (t.membro_id && t.membro_id !== usuarioConectadoId) {
@@ -286,6 +295,9 @@ window.salvarEdicaoTransacao = async function() {
         return window.mostrarToast("Acesso restrito: você só pode alterar os seus próprios lançamentos.", "erro");
     }
 
+    if (Suiri.ehTransferenciaInterna({ categoria }) || (transacaoOriginal && Suiri.ehTransferenciaInterna(transacaoOriginal))) {
+        return window.mostrarToast('Use a opção Transferir para movimentar valores entre carteiras.', 'erro');
+    }
     const payload = {
         descricao: descricao,
         valor: valor,
@@ -328,6 +340,7 @@ window.excluirTransacaoCarteira = async function(id) {
         return window.mostrarToast ? window.mostrarToast("Ação não permitida: você só pode excluir suas próprias transações.", "erro") : alert("Acesso negado.");
     }
 
+    if (transacaoAlvo && Suiri.ehTransferenciaInterna(transacaoAlvo)) return;
     const confirmou = window.confirmarAcaoSuiri
         ? await window.confirmarAcaoSuiri("Deseja realmente remover este lançamento da sua carteira?", "Confirmar Exclusão")
         : confirm("Deseja realmente remover este lançamento da sua carteira?");
@@ -357,11 +370,11 @@ window.excluirTransacaoCarteira = async function(id) {
 };
 
 window.abrirModalCorrecaoCarteira = function() {
-    document.getElementById('modal-correcao-carteira')?.classList.remove('oculto');
+    Suiri.openModal('modal-correcao-carteira');
 };
 
 window.fecharModalCorrecaoCarteira = function() {
-    document.getElementById('modal-correcao-carteira')?.classList.add('oculto');
+    Suiri.closeModal('modal-correcao-carteira');
 };
 
 window.salvarAjusteCarteira = async function() {

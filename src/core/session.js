@@ -739,10 +739,12 @@ window.iniciarAppFamilia = async function() {
         const selected=window.listaMembrosFamilia.find(m=>m.id===cache.id);
         // Apenas o próprio adulto ou um dependente do mesmo lar pode ser restaurado.
         window.perfilAtual=selected&&(selected.id===window.usuarioAtual.id||selected.eh_kids||selected.papel==='dependente')?selected:membroAuth;
-        const minimal=m=>({id:m.id,familia_id:m.familia_id,nome:m.nome,genero:m.genero,sexo:m.sexo,papel:m.papel,eh_kids:m.eh_kids,avatar_url:m.avatar_url});
+        const minimal=m=>({id:m.id,familia_id:m.familia_id,nome:m.nome,genero:m.genero,sexo:m.sexo,papel:m.papel,eh_kids:m.eh_kids,permissoes:{mercado:m.permissoes?.mercado},avatar_url:m.avatar_url});
         localStorage.setItem('suiri_perfil_ativo',JSON.stringify(minimal(window.perfilAtual)));
         localStorage.setItem('suiri_membros_ativos',JSON.stringify(window.listaMembrosFamilia.map(minimal)));
         localStorage.setItem('suiri_familia_ativa',JSON.stringify({id:familiaId,nome_familia:window.dadosFamiliaAtual?.nome_familia}));
+        window.sessaoMercadoOffline = false;
+        document.body.classList.remove('sessao-mercado-offline');
         Suiri.reloadPersonal?.();
         document.getElementById('tela-login')?.classList.add('oculto');
         document.getElementById('tela-app')?.classList.remove('oculto');
@@ -800,6 +802,19 @@ window.verificarSessao = async function() {
             return false;
         }
         window.usuarioAtual=data.session.user;
+        const perfil = Suiri.cachedProfile();
+        if (!navigator.onLine && Suiri.isHome && perfil?.id === window.usuarioAtual.id && perfil.familia_id
+            && !perfil.eh_kids && perfil.papel !== 'dependente' && perfil.permissoes?.mercado !== false
+            && await Suiri.mercadoOffline?.restaurar(perfil.id, perfil.familia_id).catch(() => false)) {
+            window.perfilAtual = perfil;
+            window.familiaAtualId = perfil.familia_id;
+            window.sessaoMercadoOffline = true;
+            document.body.classList.add('sessao-mercado-offline');
+            document.getElementById('tela-login')?.classList.add('oculto');
+            document.getElementById('tela-app')?.classList.remove('oculto');
+            window.navegarParaTela('mercado');
+            return true;
+        }
         return await window.iniciarAppFamilia();
     }catch(error){
         if (!window.document) return false;
@@ -813,6 +828,7 @@ window.verificarSessao = async function() {
 // 9. NAVEGAÇÃO REATIVA ENTRE TELAS (COM DIREÇÃO E SWIPE)
 // =========================================================================
 window.navegarParaTela = function(nomeTela) {
+    if (window.sessaoMercadoOffline && nomeTela !== 'mercado') return;
     if (window.SonsSuiri && typeof window.SonsSuiri.popClique === 'function') {
         window.SonsSuiri.popClique();
     }

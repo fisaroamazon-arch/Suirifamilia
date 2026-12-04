@@ -274,7 +274,7 @@ window.processarCupomFiscalIA = async function(evento) {
     return window.lerFotoCupomFiscal(arquivo);
 };
 
-window.lerFotoCupomFiscal = async function(arquivo) {
+window.lerFotoCupomFiscal = async function(arquivo, aoLer) {
     if (!arquivo) return;
     return Suiri.once('ler-cupom', async () => {
       try {
@@ -315,6 +315,7 @@ window.lerFotoCupomFiscal = async function(arquivo) {
         if (usuario !== obterUsuarioId()) return;
         const cupom=data?.receipt;if(!cupom||!Array.isArray(cupom.itens))throw new Error('Resposta de cupom inválida.');
         const total=Number(cupom.total);if(!Number.isFinite(total)||total<=0)throw new Error('Total inválido no cupom.');
+        if (aoLer) return aoLer(cupom);
         const revisar=await window.confirmarAcaoSuiri(`Revisar o lançamento de ${Suiri.money(total)} em ${cupom.estabelecimento||'estabelecimento'}? A despesa só será gravada quando você confirmar o formulário.`,'Cupom lido');
         if (!revisar || usuario !== obterUsuarioId()) return;
         document.getElementById('input-fin-descricao').value=String(cupom.estabelecimento||'Cupom Fiscal').slice(0,200);
@@ -330,7 +331,7 @@ window.lerFotoCupomFiscal = async function(arquivo) {
     });
 };
 
-window.fotografarCupomAndroid = async function() {
+window.fotografarCupomAndroid = async function(aoCapturar = window.lerFotoCupomFiscal) {
     const dialogo = document.getElementById('camera-cupom-android');
     if (dialogo.open) return;
     return Suiri.once('camera-cupom', async () => {
@@ -355,7 +356,7 @@ window.fotografarCupomAndroid = async function() {
                 quadro.height = video.videoHeight;
                 quadro.getContext('2d').drawImage(video, 0, 0);
                 dialogo.close();
-                quadro.toBlob(foto => window.lerFotoCupomFiscal(foto), 'image/jpeg', 0.9);
+                quadro.toBlob(aoCapturar, 'image/jpeg', 0.9);
             };
             dialogo.showModal();
         } catch {
@@ -441,6 +442,30 @@ window.selecionarAutocomplete = function(nome, ultimoPreco) {
     document.getElementById('dropdown-autocomplete-mercado')?.classList.add('oculto');
 };
 
+async function gravarMudancaMercado(tipo, item, dados, remoto) {
+    const familia = window.familiaAtualId;
+    const usuario = obterUsuarioId();
+    const aindaAtual = () => familia === window.familiaAtualId && usuario === obterUsuarioId();
+    const offline = Suiri.mercadoOffline;
+    const pendente = offline && navigator.onLine && await offline.temPendencias().catch(() => false);
+    if (!aindaAtual()) return false;
+    if (offline && (!navigator.onLine || pendente)) {
+        await offline.mudar(tipo, item, dados);
+        await window.carregarItensMercado();
+        return false;
+    }
+    const resultado = await remoto();
+    if (!aindaAtual()) return false;
+    if (offline && resultado.error && (!navigator.onLine || resultado.status === 0)) {
+        await offline.mudar(tipo, item, dados);
+        await window.carregarItensMercado();
+        return false;
+    }
+    Suiri.check(resultado, 1);
+    await offline?.confirmarLocal(tipo, item, dados).catch(() => {});
+    return true;
+}
+
 window.adicionarItemMercado = () => Suiri.once('adicionar-item-mercado', async () => {
     const inpNome = document.getElementById('input-novo-item-mercado');
     const selCat = document.getElementById('select-novo-item-categoria');
@@ -462,10 +487,13 @@ window.adicionarItemMercado = () => Suiri.once('adicionar-item-mercado', async (
 
     try {
         const categoria = categoriaSelecionada === 'auto'
-            ? await obterCategoriaAutomaticaMercado(cli, nome, familia) : categoriaSelecionada;
+            ? (navigator.onLine ? await obterCategoriaAutomaticaMercado(cli, nome, familia) : Suiri.categoriasMercado.resolver(nome))
+            : categoriaSelecionada;
         if (familia !== window.familiaAtualId || usuario !== obterUsuarioId()) return;
         const foiComprado = unit > 0;
-        const { error } = await cli.from('itens_mercado').insert([{
+        const dados = {
+            id: crypto.randomUUID(),
+            criado_em: new Date().toISOString(),
             familia_id: familia,
             nome_item: nome,
             segmento_categoria: categoria,
@@ -475,11 +503,12 @@ window.adicionarItemMercado = () => Suiri.once('adicionar-item-mercado', async (
             valor_unitario: unit,
             valor_total: qtd * unit,
             comprado: foiComprado,
-            no_carrinho: foiComprado
-        }]);
+            no_carrinho: foiComprado,
+            suiri_finalizada: false
+        };
+        const sincronizado = await gravarMudancaMercado('adicionar', dados, dados, () => cli.from('itens_mercado').insert(dados).select('id'));
 
         if (familia !== window.familiaAtualId || usuario !== obterUsuarioId()) return;
-        if (error) return window.mostrarToast('Erro ao adicionar produto: ' + error.message, 'erro');
         if (inpNome) inpNome.value = '';
         if (selCat) selCat.value = 'auto';
         if (inpQtd) inpQtd.value = '1';
@@ -489,12 +518,12 @@ window.adicionarItemMercado = () => Suiri.once('adicionar-item-mercado', async (
         }
         versaoAutocompleteMercado++;
         document.getElementById('dropdown-autocomplete-mercado')?.classList.add('oculto');
-        window.mostrarToast(foiComprado ? 'Item confirmado no carrinho!' : 'Item confirmado na lista!');
+        window.mostrarToast(sincronizado ? (foiComprado ? 'Item confirmado no carrinho!' : 'Item confirmado na lista!') : 'Produto salvo neste aparelho.');
 
-        if (foiComprado) {
+        if (foiComprado && sincronizado) {
             await window.atualizarEstatisticasPrecoCatalogo(nome, categoria, unit);
         }
-        if (familia === window.familiaAtualId && usuario === obterUsuarioId()) await window.carregarItensMercado();
+        if (sincronizado && familia === window.familiaAtualId && usuario === obterUsuarioId()) await window.carregarItensMercado();
     } catch (error) {
         Suiri.notifyError(error);
     }
@@ -504,30 +533,36 @@ window.carregarItensMercado = async function() {
     const cli = obterClienteSupabase();
     const familia = window.familiaAtualId;
     if (!familia || !cli) return;
+    const usuario = obterUsuarioId();
     const versao = ++versaoCargaMercado;
-
-    const { data: itens, error: erroItens } = await cli.from('itens_mercado')
-        .select('*')
-        .eq('familia_id', familia)
-        .order('criado_em', { ascending: false });
-
-    if (versao !== versaoCargaMercado || familia !== window.familiaAtualId) return;
-    if (erroItens) { Suiri.notifyError(erroItens); return; }
-    const catalogo = await consultarCatalogoMercado((tabela) =>
-        cli.from(tabela).select('nome_produto, ultimo_preco, preco_medio').eq('familia_id', familia)
-    );
-    if (versao !== versaoCargaMercado || familia !== window.familiaAtualId) return;
-    const precos = new Map(catalogo.map(item => [item.nome_produto?.toLowerCase(), item]));
-
-    window.itensMercadoAtual = (itens || []).filter(it => !it.suiri_finalizada).map(it => {
-        const ref = precos.get(it.nome_item?.toLowerCase());
-        return {
-            ...it,
-            ref_ultimo_preco: Number(ref?.ultimo_preco || 0),
-            ref_preco_medio: Number(ref?.preco_medio || 0)
-        };
-    });
-        
+    const atual = () => versao === versaoCargaMercado && familia === window.familiaAtualId && usuario === obterUsuarioId();
+    const offline = Suiri.mercadoOffline;
+    let lista;
+    let snapshot = null;
+    let semConexao = !navigator.onLine;
+    if (!semConexao) {
+        await offline?.sincronizar().catch(() => {});
+        if (!atual()) return;
+        const { data: itens, error, status } = await cli.from('itens_mercado')
+            .select('*').eq('familia_id', familia).order('criado_em', { ascending: false });
+        if (!atual()) return;
+        semConexao = !navigator.onLine || status === 0;
+        if (error && !semConexao) { Suiri.notifyError(error); return; }
+        if (!error) {
+            const catalogo = await consultarCatalogoMercado(tabela =>
+                cli.from(tabela).select('nome_produto, ultimo_preco, preco_medio').eq('familia_id', familia)
+            );
+            if (!atual()) return;
+            const precos = new Map(catalogo.map(item => [item.nome_produto?.toLowerCase(), item]));
+            snapshot = (itens || []).filter(it => !it.suiri_finalizada).map(it => {
+                const ref = precos.get(it.nome_item?.toLowerCase());
+                return { ...it, ref_ultimo_preco: Number(ref?.ultimo_preco || 0), ref_preco_medio: Number(ref?.preco_medio || 0) };
+            });
+        }
+    }
+    lista = offline ? await offline.lista(snapshot, semConexao) : snapshot;
+    if (!atual() || !lista) return;
+    window.itensMercadoAtual = lista;
     const seletor = document.getElementById('filtro-categoria-mercado');
     const categorias = [...new Set(window.itensMercadoAtual.map(categoriaItemMercado))].sort(comparadorMercado.compare);
     preencherCategoriasMercado(seletor, categorias, seletor?.value);
@@ -694,8 +729,9 @@ window.atualizarQtdOuValorMercado = async function(id, campo, valor) {
     try {
         const next = { ...item, [campo]: numero };
         const total = Math.round(Number(next.quantidade) * Number(next.valor_unitario) * 100) / 100;
-        Suiri.check(await window.cliente.from('itens_mercado').update({ [campo]: numero, valor_total: total })
-            .eq('id', id).eq('familia_id', window.familiaAtualId).select('id'), 1);
+        if (!await gravarMudancaMercado('editar', item, { [campo]: numero }, () =>
+            window.cliente.from('itens_mercado').update({ [campo]: numero, valor_total: total })
+                .eq('id', id).eq('familia_id', window.familiaAtualId).eq('suiri_finalizada', false).select('id'))) return;
         Object.assign(item, { [campo]: numero, valor_total: total });
 
         if (alterandoQuantidade) {
@@ -725,7 +761,10 @@ window.atualizarItemMercado = async function(id,campo,valor) {
     if(campo!=='no_carrinho')return;
     const item=window.itensMercadoAtual.find(i=>i.id===id);if(!item)return;
     try{
-        Suiri.check(await window.cliente.from('itens_mercado').update({no_carrinho:!!valor,comprado:!!valor}).eq('id',id).eq('familia_id',window.familiaAtualId).select('id'),1);
+        const dados = { no_carrinho: !!valor, comprado: !!valor };
+        if (!await gravarMudancaMercado('editar', item, dados, () =>
+            window.cliente.from('itens_mercado').update(dados).eq('id',id)
+                .eq('familia_id',window.familiaAtualId).eq('suiri_finalizada', false).select('id'))) return;
         item.no_carrinho=!!valor;item.comprado=!!valor;window.renderizarItensMercado();
     }catch(error){Suiri.notifyError(error);window.renderizarPlanilhaMercado();}
 };
@@ -763,27 +802,29 @@ window.salvarEdicaoItemMercado = async function() {
 
     if (!Number.isFinite(qtd) || qtd <= 0) return window.mostrarToast('Confira a quantidade.', 'erro');
 
-    const subtotal = qtd * unit;
-    const saved=await cli.from('itens_mercado').update({
-        nome_item: nome,
-        segmento_categoria: categoria,
-        quantidade: qtd,
-        valor_unitario: unit,
-        valor_total: subtotal
-    }).eq('id', id).eq('familia_id',window.familiaAtualId).select('id');
-    try{Suiri.check(saved,1);}catch(error){return Suiri.notifyError(error);}
-
-    if (unit > 0) {
-        await window.atualizarEstatisticasPrecoCatalogo(nome, categoria, unit);
-    }
-
-    window.mostrarToast("Produto confirmado e atualizado!");
-    window.fecharModalEditarMercado();
-    window.carregarItensMercado();
+    if (!Number.isFinite(unit) || unit < 0) return window.mostrarToast('Confira o preço.', 'erro');
+    const item = window.itensMercadoAtual.find(i => i.id === id);
+    if (!item) return;
+    const dados = { nome_item: nome, segmento_categoria: categoria, quantidade: qtd, valor_unitario: unit };
+    try {
+        const online = await gravarMudancaMercado('editar', item, dados, () =>
+            cli.from('itens_mercado').update({ ...dados, valor_total: Math.round(qtd * unit * 100) / 100 })
+                .eq('id', id).eq('familia_id', window.familiaAtualId).eq('suiri_finalizada', false).select('id'));
+        if (online && unit > 0) await window.atualizarEstatisticasPrecoCatalogo(nome, categoria, unit);
+        window.mostrarToast(online ? 'Produto confirmado e atualizado!' : 'Produto atualizado neste aparelho.');
+        window.fecharModalEditarMercado();
+        if (online) await window.carregarItensMercado();
+    } catch (error) { Suiri.notifyError(error); }
 };
 
 window.removerItemMercado = async function(id) {
-    try{Suiri.check(await window.cliente.from('itens_mercado').delete().eq('id',id).eq('familia_id',window.familiaAtualId).select('id'),1);await window.carregarItensMercado();}catch(error){Suiri.notifyError(error);}
+    const item = window.itensMercadoAtual.find(i => i.id === id);
+    if (!item) return;
+    try {
+        if (await gravarMudancaMercado('excluir', item, {}, () =>
+            window.cliente.from('itens_mercado').delete().eq('id', id).eq('familia_id', window.familiaAtualId)
+                .eq('suiri_finalizada', false).select('id'))) await window.carregarItensMercado();
+    } catch (error) { Suiri.notifyError(error); }
 };
 
 // =========================================================================

@@ -25,7 +25,7 @@ function compararMembrosRelatorio(transacoes) {
     const membros = new Map((window.listaMembrosFamilia || []).map(membro =>
         [membro.id, { nome: membro.nome, entrada: 0, saida: 0 }]));
     for (const t of transacoes) {
-        if (t.transferencia_interna || t.categoria === 'Transferência' || !['entrada', 'saida'].includes(t.tipo)) continue;
+        if (Suiri.ehTransferenciaInterna(t) || !['entrada', 'saida'].includes(t.tipo)) continue;
         if (!membros.has(t.membro_id)) {
             membros.set(t.membro_id, { nome: obterNomeMembroPorId(t.membro_id), entrada: 0, saida: 0 });
         }
@@ -58,7 +58,7 @@ function agrupamentoCategoriasRelatorio(transacoes, membroId) {
     const movimento = { entrada: new Map(), saida: new Map() };
     const nomes = { entrada: new Map(), saida: new Map() };
     for (const t of transacoes) {
-        if (t.transferencia_interna || chaveFinanceira(t.categoria || '') === 'transferencia' || !Object.hasOwn(movimento, t.tipo)) continue;
+        if (Suiri.ehTransferenciaInterna(t) || !Object.hasOwn(movimento, t.tipo)) continue;
         const privado = (t.escopo === 'pessoal' || t.eh_privado) && t.membro_id !== membroId;
         const categoria = privado ? 'Privativo' : normalizarNomeFinanceiro(t.categoria || '') || 'Geral';
         const subcategoria = privado ? '' : normalizarNomeFinanceiro(t.subcategoria || '');
@@ -141,7 +141,7 @@ window.gerarRelatorio = async function(mostrarGrafico = false) {
     aviso.textContent = 'Carregando o balanço…';
     containerPdf?.classList.add('oculto');
 
-    let queryAnt = Suiri.transactionQuery().select('tipo, valor').eq('familia_id', familia).lt('data_transacao', dtInicio);
+    let queryAnt = Suiri.transactionQuery().select('tipo,valor,categoria,transferencia_interna').eq('familia_id', familia).lt('data_transacao', dtInicio);
     let query = Suiri.transactionQuery().select('*').eq('familia_id', familia)
         .gte('data_transacao', dtInicio).lte('data_transacao', dtFim)
         .order('data_transacao', { ascending: true }).order('criado_em', { ascending: true });
@@ -158,8 +158,9 @@ window.gerarRelatorio = async function(mostrarGrafico = false) {
         return Suiri.notifyError(anterior.error || periodo.error);
     }
 
-    let saldoAcumulado = (anterior.data || []).reduce((saldo, t) =>
-        saldo + (t.tipo === 'entrada' ? 1 : -1) * Number(t.valor || 0), 0);
+    const saldoInclui = t => filtroMembro !== 'todos' || !Suiri.ehTransferenciaInterna(t);
+    let saldoAcumulado = (anterior.data || []).filter(saldoInclui)
+        .reduce((saldo, t) => saldo + Suiri.centavosMovimento(t), 0);
     const transacoes = periodo.data || [];
     const categorias = agrupamentoCategoriasRelatorio(transacoes, meuId);
 
@@ -172,7 +173,7 @@ window.gerarRelatorio = async function(mostrarGrafico = false) {
 
     (transacoes || []).forEach(t => {
         const val = Number(t.valor || 0);
-        const ehTransferencia = t.transferencia_interna || t.categoria === 'Transferência';
+        const ehTransferencia = Suiri.ehTransferenciaInterna(t);
 
         if (ehTransferencia) {
             if (t.tipo === 'saida') {
@@ -218,21 +219,18 @@ window.gerarRelatorio = async function(mostrarGrafico = false) {
     (transacoes || []).forEach(t => {
         const d = t.data_transacao || '--';
         if (!diasAgrupados[d]) {
-            diasAgrupados[d] = { transacoes: [], entradas: 0, saidas: 0, saldoFinal: 0 };
+            diasAgrupados[d] = { transacoes: [], movimento: 0, despesas: 0, saldoFinal: 0 };
             datasOrdem.push(d);
         }
-        diasAgrupados[d].transacoes.push(t);
-        const val = Number(t.valor || 0);
-        if (t.tipo === 'entrada') {
-            diasAgrupados[d].entradas += val;
-        } else {
-            diasAgrupados[d].saidas += val;
-        }
+        const dia = diasAgrupados[d];
+        dia.transacoes.push(t);
+        const valor = Suiri.centavosMovimento(t);
+        if (saldoInclui(t)) dia.movimento += valor;
+        if (!Suiri.ehTransferenciaInterna(t) && t.tipo === 'saida') dia.despesas -= valor;
     });
 
     datasOrdem.forEach(d => {
-        saldoAcumulado += diasAgrupados[d].entradas;
-        saldoAcumulado -= diasAgrupados[d].saidas;
+        saldoAcumulado += diasAgrupados[d].movimento;
         diasAgrupados[d].saldoFinal = saldoAcumulado;
     });
 
@@ -253,8 +251,8 @@ window.gerarRelatorio = async function(mostrarGrafico = false) {
         return `<section class="fin-extrato-dia">
             <h4>${esc(data.split('-').reverse().join('/'))}</h4>
             <ul class="fin-extrato-lista">${linhas}</ul>
-            <p class="fin-extrato-rodape">Débitos do dia <strong>${Suiri.money(dia.saidas)}</strong>
-                <span>Saldo acumulado <strong>${Suiri.money(dia.saldoFinal)}</strong></span></p>
+            <p class="fin-extrato-rodape">Despesas do dia <strong>${Suiri.money(dia.despesas / 100)}</strong>
+                <span>Saldo acumulado <strong>${Suiri.money(dia.saldoFinal / 100)}</strong></span></p>
         </section>`;
     }).join('');
 

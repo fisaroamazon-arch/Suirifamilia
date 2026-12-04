@@ -131,9 +131,11 @@ async function testarMercado(window, field) {
                     if (this.edicao) selecionados.forEach(item => Object.assign(item, this.edicao));
                     return Promise.resolve({ data: selecionados }).then(fim);
                 },
-                async insert([item]) {
-                    registros.unshift({ ...item, id: 'novo' });
-                    return { error: null };
+                insert(item) {
+                    const novo = { ...item };
+                    registros.unshift(novo);
+                    this.id = novo.id;
+                    return this;
                 }
             };
         }
@@ -238,8 +240,82 @@ async function testarMercado(window, field) {
     assert.equal(registros[0].quantidade, 2.75);
 }
 
+async function testarMercadoOffline() {
+    const { IDBFactory } = require('fake-indexeddb');
+    const banco = new IDBFactory();
+    const html = '<p id="mercado-status-offline"></p><button id="mercado-descartar-pendencias"></button>';
+    const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://suiri.test/' });
+    const { window } = dom;
+    Object.defineProperty(window, 'indexedDB', { value: banco });
+    let online = false;
+    Object.defineProperty(window.navigator, 'onLine', { get: () => online });
+    window.usuarioAtual = window.perfilAtual = { id: 'adulto-a' };
+    window.familiaAtualId = 'lar-a';
+    window.Suiri = {
+        once: (_key, fn) => fn(),
+        check({ data, error }, count) {
+            if (error) throw new Error(error.message);
+            if (count !== undefined) assert.equal(data.length, count);
+            return data;
+        }
+    };
+    window.eval(fs.readFileSync('src/features/shopping/mercado-offline.js', 'utf8'));
+    const offline = window.Suiri.mercadoOffline;
+    const inicial = { id: 'arroz', familia_id: 'lar-a', nome_item: 'Arroz', quantidade: 1, valor_unitario: 10, no_carrinho: false, suiri_finalizada: false };
+    const novo = { id: 'feijao', familia_id: 'lar-a', nome_item: 'Feijão', quantidade: 1, valor_unitario: 8, suiri_finalizada: false };
+    await offline.lista([inicial], false);
+    await offline.mudar('editar', inicial, { quantidade: 2.5 });
+    await offline.mudar('editar', inicial, { no_carrinho: true });
+    await offline.mudar('adicionar', novo, novo);
+    assert(await offline.temPendencias());
+    const cache = await offline.lista(null, true);
+    assert.equal(cache[0].valor_total, 25);
+    assert.equal(cache[0].no_carrinho, true);
+    assert.equal(cache[1].nome_item, 'Feijão');
+    assert.match(window.document.getElementById('mercado-status-offline').textContent, /3 alterações pendentes/);
+    window.usuarioAtual = window.perfilAtual = { id: 'adulto-b' };
+    assert.equal((await offline.lista(null, true)).length, 0);
+    assert(!await offline.temPendencias());
+    window.usuarioAtual = window.perfilAtual = { id: 'adulto-a' };
+    assert(await offline.restaurar('adulto-a', 'lar-a'));
+
+    const dados = new Map([[inicial.id, { ...inicial }]]);
+    let alteracoes = 0;
+    window.cliente = {
+        from() {
+            let condicoes = [], alteracao;
+            return {
+                select() { return this; },
+                eq(chave, valor) { condicoes.push(item => item[chave] === valor); return this; },
+                is(chave) { condicoes.push(item => item[chave] == null); return this; },
+                async maybeSingle() { return { data: [...dados.values()].find(item => condicoes.every(verificar => verificar(item))) || null }; },
+                async upsert(item) {
+                    if (!dados.has(item.id)) { dados.set(item.id, item); alteracoes++; }
+                    return { data: null };
+                },
+                update(item) { alteracao = item; return this; },
+                then(resolve) {
+                    const itens = [...dados.values()].filter(item => condicoes.every(verificar => verificar(item)));
+                    itens.forEach(item => { Object.assign(item, alteracao); alteracoes++; });
+                    resolve({ data: itens });
+                }
+            };
+        }
+    };
+    online = true;
+    await offline.sincronizar();
+    await offline.sincronizar();
+    assert(!await offline.temPendencias());
+    assert.equal(alteracoes, 3);
+    assert.equal(dados.get('arroz').valor_total, 25);
+    assert.equal(dados.get('arroz').no_carrinho, true);
+    assert.equal(dados.get('feijao').nome_item, 'Feijão');
+    window.close();
+}
+
 async function main() {
     await testarAtualizacoes();
+    await testarMercadoOffline();
     const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { runScripts: 'outside-only', url: 'https://suiri.test/' });
     const { window } = dom;
     const field = id => window.document.getElementById(id);
@@ -326,6 +402,7 @@ async function main() {
     assert(field('modal-editar-missao').classList.contains('oculto'));
 
     window.matchMedia = () => ({ matches: true });
+    window.eval(fs.readFileSync('src/services/transactions.js', 'utf8'));
     window.eval(fs.readFileSync('src/features/finances/graficos.js', 'utf8'));
     window.eval(fs.readFileSync('src/features/finances/planejamento.js', 'utf8'));
     window.eval(fs.readFileSync('src/features/reports/relatorios.js', 'utf8'));
@@ -366,6 +443,35 @@ async function main() {
     assert.equal(previsao.ritmo, 29000);
     assert.deepEqual(Array.from(previsao.faixa), [19000, 21000]);
     assert.match(previsao.alerta, /podem ultrapassar/);
+
+    assert(field('lbl-saldo-carteira-membro').parentElement.parentElement.querySelector('.carteira-correcao'));
+    window.familiaAtualId = 'family-test';
+    window.usuarioAtual = { id: 'user-test' };
+    window.eval(fs.readFileSync('src/features/shopping/nota-fiscal.js', 'utf8'));
+    window.Suiri.today = () => '2026-11-24';
+    const chave = '422611' + '0'.repeat(14) + '65' + '0'.repeat(22);
+    window.abrirNotaFiscal();
+    field('nfce-codigo').value = 'https://sat.sef.sc.gov.br/nfce/consulta?p=' + chave + '|3|1';
+    window.lerCodigoNotaFiscal();
+    assert.equal(field('nfce-chave').textContent, chave);
+    assert.equal(field('nfce-total').value, '');
+    assert(field('nfce-consulta').href.startsWith('https://sat.sef.sc.gov.br/'));
+    field('nfce-codigo').value = `<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe"><NFe><infNFe Id="NFe${chave}"><ide><mod>65</mod><tpAmb>1</tpAmb><dhEmi>2026-11-20T12:00:00-03:00</dhEmi></ide><emit><xNome>Mercado</xNome></emit><det><prod><xProd>Frango</xProd><qCom>0.375</qCom><vUnCom>33.81</vUnCom><vProd>12.68</vProd></prod></det><total><ICMSTot><vNF>12.50</vNF></ICMSTot></total></infNFe></NFe></nfeProc>`;
+    window.lerCodigoNotaFiscal();
+    assert.equal(field('nfce-total').value, '12,50');
+    assert.equal(field('nfce-data').value, '2026-11-20');
+    assert.match(field('nfce-itens').textContent, /Frango.*Açougue/);
+    let importada;
+    window.cliente = { rpc: async (nome, payload) => {
+        assert.equal(nome, 'suiri_importar_nfce');
+        importada = payload;
+        return { data: { ok: true } };
+    } };
+    window.Suiri.check = result => result.data;
+    field('nfce-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(importada.p_total, 12.5);
+    assert.equal(importada.p_itens[0].quantidade, .375);
 
     // Uma receita com centavos só aparece como concluída depois da confirmação do banco.
     window.familiaAtualId = 'family-test';

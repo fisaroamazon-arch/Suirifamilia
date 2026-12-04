@@ -14,6 +14,11 @@
     });
     window.finalizarCompraMercado=()=>S.once('checkout',async()=>{
         try{
+            if (!navigator.onLine) throw new Error('A lista está disponível neste aparelho. Para lançar o débito, finalize a compra quando a internet voltar.');
+            if (S.mercadoOffline && await S.mercadoOffline.temPendencias().catch(() => false)) {
+                await window.carregarItensMercado();
+                if (await S.mercadoOffline.temPendencias()) throw new Error('Sincronize as alterações do carrinho antes de finalizar a compra.');
+            }
             const items=(window.itensMercadoAtual||[]).filter(i=>(i.no_carrinho||i.comprado)&&i.status!=='finalizado');
             if(!items.length)throw new Error('Marque os produtos da compra.');
             if(items.some(i=>!Number.isFinite(Number(i.quantidade))||Number(i.quantidade)<=0||!Number.isFinite(Number(i.valor_unitario))||Number(i.valor_unitario)<0))throw new Error('Confira os valores e quantidades.');

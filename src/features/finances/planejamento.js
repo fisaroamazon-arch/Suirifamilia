@@ -26,7 +26,7 @@
         const categorias = new Map();
         let atual = 0;
         for (const t of transacoes) {
-            if (t.tipo !== 'saida' || t.transferencia_interna || t.categoria === 'Transferência') continue;
+            if (t.tipo !== 'saida' || Suiri.ehTransferenciaInterna(t)) continue;
             const mes = t.data_transacao?.slice(0, 7);
             const valor = Math.round(Number(t.valor) * 100);
             if (!Number.isFinite(valor) || valor <= 0) continue;

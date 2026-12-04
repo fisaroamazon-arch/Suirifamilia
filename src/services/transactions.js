@@ -1,6 +1,14 @@
 /* Repositório financeiro: o servidor remove detalhes pessoais de terceiros. */
 (function(){
     const S=window.Suiri;
+    S.ehTransferenciaInterna = t => t.transferencia_interna
+        || ['transferência', 'transferencia'].includes((t.categoria || '').trim().toLowerCase());
+    S.centavosMovimento = t => {
+        const centavos = Math.round(Number(t.valor) * 100);
+        if (!Number.isFinite(centavos)) return 0;
+        if (t.tipo === 'entrada') return centavos;
+        return t.tipo === 'saida' ? -centavos : 0;
+    };
     S.transactionQuery=function(){
         const filters=[],orders=[];let columns='*',slice=null;
         const query={
