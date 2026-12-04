@@ -55,7 +55,10 @@ if [[ ! -f "$chave" ]]; then
     pasta_temporaria="$(mktemp -d "$pasta_chave/.geracao-XXXXXX")"
     trap 'rm -f "$pasta_temporaria/chave.p12"; rmdir "$pasta_temporaria"' EXIT
     SUIRI_SENHA_ASSINATURA="$senha" keytool -genkeypair         -keystore "$pasta_temporaria/chave.p12" -storetype PKCS12         -storepass:env SUIRI_SENHA_ASSINATURA -keypass:env SUIRI_SENHA_ASSINATURA         -alias "$alias_chave" -keyalg RSA -keysize 3072 -validity 10000         -dname 'CN=Suiri Familia, O=Suiri, C=BR'
-    ln "$pasta_temporaria/chave.p12" "$chave"
+    if ! mv -n -- "$pasta_temporaria/chave.p12" "$chave" || [[ -e "$pasta_temporaria/chave.p12" ]]; then
+        echo 'Não foi possível salvar a chave. Confira se já existe uma assinatura na pasta do Suíri Família.'
+        exit 1
+    fi
 fi
 
 certificado="$(
