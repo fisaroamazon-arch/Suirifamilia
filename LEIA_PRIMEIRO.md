@@ -116,11 +116,17 @@ O lembrete de agenda aparece no dispositivo durante o uso do app, quando há pen
 do dia e a pessoa concedeu a permissão. A entrega com o app fechado requer um serviço
 de push e o cadastro dos dispositivos.
 
-Para distribuir o APK oficial, mantenha a mesma chave de assinatura nas atualizações.
-Configure os secrets `SUIRI_ANDROID_KEYSTORE_BASE64`, `SUIRI_ANDROID_KEY_ALIAS`,
-`SUIRI_ANDROID_STORE_PASSWORD` e `SUIRI_ANDROID_KEY_PASSWORD` no repositório e execute
-o workflow **Gerar APK do Suiri Família**. Publique o arquivo assinado em `downloads/suiri-familia.apk` e atualize a versão e o SHA-256
-em `downloads/android.json` na mesma publicação. O botão aparece na tela de entrada e em Configurações.
+Em **Configurações → Atualizações**, use **Verificar atualizações** para buscar uma nova versão
+da interface ou do APK. A interface é compartilhada com o site e pode ser aplicada no próprio app.
+Para instalar uma nova versão do APK, abra o arquivo depois do download e confirme no Android.
+Versões anteriores do app e aparelhos com Android 8 ou 9 abrem o download no navegador.
+
+Para publicar uma versão nativa, aumente `android:versionCode` e `android:versionName` no
+`AndroidManifest.xml` e mantenha a mesma chave de assinatura. Configure os secrets
+`SUIRI_ANDROID_KEYSTORE_BASE64`, `SUIRI_ANDROID_KEY_ALIAS`, `SUIRI_ANDROID_STORE_PASSWORD`
+e `SUIRI_ANDROID_KEY_PASSWORD` no repositório. Execute **Gerar APK do Suiri Família** na
+branch da versão e publique o APK assinado e o `android.json` do mesmo artefato juntos em
+`downloads/suiri-familia.apk` e `downloads/android.json`.
 
 Antes de ler um cupom, o site pede autorização para enviar a imagem ao Google Gemini.
 A função usa `https://fisaroamazon-arch.github.io` como origem padrão. Configure

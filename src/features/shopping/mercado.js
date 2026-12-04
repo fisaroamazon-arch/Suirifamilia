@@ -1,4 +1,71 @@
 /* Suiri Família 7.0 · domínio extraído de app-gestao.js. */
+const comparadorMercado = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
+let versaoCargaMercado = 0;
+let versaoAutocompleteMercado = 0;
+
+function categoriaItemMercado(item) {
+    return Suiri.categoriasMercado.resolver(item.nome_item, item.segmento_categoria);
+}
+
+function preencherCategoriasMercado(seletor, categorias, valor) {
+    if (!seletor) return;
+    seletor.options.length = 1;
+    for (const categoria of categorias) seletor.add(new Option(categoria, categoria));
+    seletor.value = valor || seletor.options[0].value;
+    if (seletor.selectedIndex === -1) seletor.selectedIndex = 0;
+}
+
+function itensVisiveisMercado(itens) {
+    const { normalizar, ordem } = Suiri.categoriasMercado;
+    const busca = normalizar(document.getElementById('busca-mercado')?.value);
+    const palavras = busca ? busca.split(' ') : [];
+    const categoria = document.getElementById('filtro-categoria-mercado')?.value;
+    const ordenacao = document.getElementById('ordem-mercado')?.value;
+    const visiveis = itens.filter(item => {
+        if (categoria && categoriaItemMercado(item) !== categoria) return false;
+        if (!palavras.length) return true;
+        const nomeNormalizado = normalizar(item.nome_item);
+        return palavras.every(palavra => nomeNormalizado.includes(palavra));
+    });
+    const compararNomes = (a, b) => comparadorMercado.compare(a.nome_item, b.nome_item);
+    if (ordenacao === 'az') visiveis.sort(compararNomes);
+    if (ordenacao === 'za') visiveis.sort((a, b) => compararNomes(b, a));
+    if (ordenacao === 'corredor') {
+        const posicao = item => ordem.get(categoriaItemMercado(item)) ?? ordem.size;
+        visiveis.sort((a, b) => posicao(a) - posicao(b) ||
+            comparadorMercado.compare(categoriaItemMercado(a), categoriaItemMercado(b)) || compararNomes(a, b));
+    }
+    return visiveis;
+}
+
+window.renderizarItensMercado = function() {
+    window.renderizarListaMercado();
+    window.renderizarPlanilhaMercado();
+};
+
+async function consultarCatalogoMercado(consulta) {
+    const { data, error } = await consulta('catalogo_produtos_compra', 'categoria');
+    if (!error) return data || [];
+    const { data: legado } = await consulta('catalogo_produtos', 'segmento_categoria');
+    return (legado || []).map(item => ({ ...item, categoria: item.segmento_categoria }));
+}
+
+async function obterCategoriaAutomaticaMercado(cli, nome, familia) {
+    const data = await consultarCatalogoMercado((tabela, coluna) =>
+        cli.from(tabela)
+            .select(`nome_produto, ${coluna}`)
+            .eq('familia_id', familia)
+            .ilike('nome_produto', nome)
+            .limit(6)
+    );
+    const exato = data.find(item => item.nome_produto.trim().toLowerCase() === nome.toLowerCase());
+    return Suiri.categoriasMercado.resolver(nome, exato?.categoria);
+}
+
+if (window.Suiri?.categoriasMercado) {
+    preencherCategoriasMercado(document.getElementById('select-novo-item-categoria'), Suiri.categoriasMercado.ordem.keys());
+}
+
 window.atualizarEstatisticasPrecoCatalogo = async function(nomeProduto, categoria, precoPago) {
     const cli = obterClienteSupabase();
     if (!cli || !nomeProduto || !precoPago || precoPago <= 0) return;
@@ -131,8 +198,8 @@ window.processarItemMercadoLocalFallback = async function(fraseOriginal) {
     }
 
     let nomeLimpo = frase
-        .replace(/ (unidades|unidade|pct|pacotes|kg|quilos|latas|garrafas|caixas) /gi, '')
-        .replace(/ (por|custou|de|valor|cada|r\$|reais|real|conto|peguei|comprei|coloquei) /gi, '')
+        .replace(/^\s*(?:unidades?|pct|pacotes?|kg|quilos?|latas?|garrafas?|caixas?)\b|\b(?:unidades?|pct|pacotes?|kg|quilos?|latas?|garrafas?|caixas?)\s*$/gi, ' ')
+        .replace(/^\s*(?:peguei|comprei|coloquei)\b|\b(?:cada|reais?|conto)\s*$/gi, ' ')
         .replace(/[^a-zà-ú\s]/gi, ' ')
         .replace(/\s+/g, ' ')
         .trim();
@@ -145,9 +212,6 @@ window.processarItemMercadoLocalFallback = async function(fraseOriginal) {
         nomeLimpo = 'Arroz';
     } else if (nomeLimpo === 'feijoes' || nomeLimpo === 'feijões' || nomeLimpo === 'feijao') {
         nomeLimpo = 'Feijão';
-    } else if (nomeLimpo.endsWith('s') && nomeLimpo.length > 3) {
-        nomeLimpo = nomeLimpo.slice(0, -1);
-        nomeLimpo = nomeLimpo.charAt(0).toUpperCase() + nomeLimpo.slice(1);
     } else if (nomeLimpo.length >= 2) {
         nomeLimpo = nomeLimpo.charAt(0).toUpperCase() + nomeLimpo.slice(1);
     } else {
@@ -170,19 +234,9 @@ window.aplicarValoresDetectadosMercado = async function(nome, qtd, unit) {
     if (inpQtd) inpQtd.value = qtdFinal.toString();
     if (inpUnit) inpUnit.value = unitFinal > 0 ? unitFinal.toFixed(2) : '';
 
-    const cli = obterClienteSupabase();
-    if (cli && window.familiaAtualId && nome) {
-        const { data: catItem } = await cli.from('catalogo_produtos_compra')
-            .select('categoria')
-            .eq('familia_id', window.familiaAtualId)
-            .ilike('nome_produto', nome)
-            .maybeSingle();
-
-        if (selCat) {
-            if (catItem?.categoria) selCat.value = catItem.categoria;
-            else selCat.value = window.identificarSegmentoItem(nome);
-        }
-    }
+    if (selCat) selCat.value = 'auto';
+    document.getElementById('dropdown-autocomplete-mercado')?.classList.add('oculto');
+    versaoAutocompleteMercado++;
 
     window.mostrarToast(`Produto: ${nome} • Qtd: ${qtdFinal} • Unit: R$ ${unitFinal.toFixed(2)}`);
 };
@@ -312,160 +366,138 @@ window.alternarVisualizacaoMercado = function(modo) {
 };
 
 window.filtrarAutocompleteMercado = async function(termo) {
+    const versao = ++versaoAutocompleteMercado;
     const dropdown = document.getElementById('dropdown-autocomplete-mercado');
+    const familia = window.familiaAtualId;
     const cli = obterClienteSupabase();
-    if (!termo || termo.length < 2 || !cli) {
-        dropdown?.classList.add('oculto');
-        return;
-    }
-    
-    let { data, error } = await cli.from('catalogo_produtos_compra')
-        .select('nome_produto, categoria, ultimo_preco, preco_medio')
-        .eq('familia_id', window.familiaAtualId)
-        .ilike('nome_produto', `%${termo}%`)
-        .limit(6);
+    if (!dropdown) return;
+    dropdown.classList.add('oculto');
+    if (!termo || termo.length < 2 || !cli || !familia) return;
 
-    if (error && error.message && error.message.includes('catalogo_produtos_compra')) {
-        const resFallback = await cli.from('catalogo_produtos')
-            .select('nome_produto, segmento_categoria, ultimo_preco, preco_medio')
-            .eq('familia_id', window.familiaAtualId)
+    const data = await consultarCatalogoMercado((tabela, coluna) =>
+        cli.from(tabela)
+            .select(`nome_produto, ${coluna}, ultimo_preco, preco_medio`)
+            .eq('familia_id', familia)
             .ilike('nome_produto', `%${termo}%`)
-            .limit(6);
-        data = (resFallback.data || []).map(d => ({ ...d, categoria: d.segmento_categoria }));
-    }
-        
-    if (data && data.length > 0) {
-        dropdown.innerHTML = data.map(i => {
-            const uPreco = Number(i.ultimo_preco || 0);
-            const mPreco = Number(i.preco_medio || 0);
-            const tagPreco = uPreco > 0 
-                ? `<span style="font-size:10.5px; color:var(--cor-sucesso, #10b981); font-weight:700; font-variant-numeric:tabular-nums;">Último: R$ ${uPreco.toFixed(2)} | Médio: R$ ${mPreco.toFixed(2)}</span>`
-                : '';
+            .limit(6)
+    );
+    if (versao !== versaoAutocompleteMercado || familia !== window.familiaAtualId) return;
+    if (!data.length) return;
 
-            return `
-                <div style="padding:10px 14px; border-bottom:1px solid #f8fafc; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:background 0.15s ease;" 
-                     onclick="window.selecionarAutocomplete(${Suiri.jsArg(i.nome_produto)}, ${Suiri.jsArg(i.categoria || 'Mercearia')}, ${uPreco})">
-                    <div>
-                        <div style="font-weight:700; font-size:13px; color:var(--texto-principal, #0f172a);">${esc(i.nome_produto)}</div>
-                        ${tagPreco}
-                    </div>
-                    <span style="font-size:10.5px; color:var(--texto-suave); font-weight:800; background:var(--pastel-ouro, #fef3c7); padding:3px 7px; border-radius:6px; border:1px solid rgba(249,115,22,0.18);">${i.categoria || 'Mercearia'}</span>
+    dropdown.innerHTML = data.map(i => {
+        const categoria = Suiri.categoriasMercado.resolver(i.nome_produto, i.categoria);
+        const uPreco = Number(i.ultimo_preco || 0);
+        const mPreco = Number(i.preco_medio || 0);
+        const tagPreco = uPreco > 0
+            ? `<span style="font-size:10.5px; color:var(--cor-sucesso, #10b981); font-weight:700; font-variant-numeric:tabular-nums;">Último: R$ ${uPreco.toFixed(2)} | Médio: R$ ${mPreco.toFixed(2)}</span>`
+            : '';
+
+        return `
+            <div style="padding:10px 14px; border-bottom:1px solid #f8fafc; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:background 0.15s ease;"
+                 onclick="window.selecionarAutocomplete(${Suiri.jsArg(i.nome_produto)}, ${uPreco})">
+                <div>
+                    <div style="font-weight:700; font-size:13px; color:var(--texto-principal, #0f172a);">${esc(i.nome_produto)}</div>
+                    ${tagPreco}
                 </div>
-            `;
-        }).join('');
-        dropdown.classList.remove('oculto');
-    } else {
-        dropdown.classList.add('oculto');
-    }
+                <span style="font-size:10.5px; color:var(--texto-suave); font-weight:800; background:var(--pastel-ouro, #fef3c7); padding:3px 7px; border-radius:6px; border:1px solid rgba(249,115,22,0.18);">${esc(categoria)}</span>
+            </div>
+        `;
+    }).join('');
+    dropdown.classList.remove('oculto');
 };
 
-window.selecionarAutocomplete = function(nome, categoria, ultimoPreco) {
+window.selecionarAutocomplete = function(nome, ultimoPreco) {
     const inp = document.getElementById('input-novo-item-mercado');
     const sel = document.getElementById('select-novo-item-categoria');
     const inpUnit = document.getElementById('input-novo-item-unit');
-    const drop = document.getElementById('dropdown-autocomplete-mercado');
 
     if (inp) inp.value = nome;
-    if (sel && categoria) sel.value = categoria;
-    if (inpUnit && ultimoPreco > 0) {
-        inpUnit.placeholder = `Último: R$ ${ultimoPreco.toFixed(2)}`;
-    }
-    if (drop) drop.classList.add('oculto');
+    if (sel) sel.value = 'auto';
+    if (inpUnit) inpUnit.placeholder = ultimoPreco > 0 ? `Último: R$ ${ultimoPreco.toFixed(2)}` : 'Valor (R$)';
+    versaoAutocompleteMercado++;
+    document.getElementById('dropdown-autocomplete-mercado')?.classList.add('oculto');
 };
 
-window.adicionarItemMercado = async function() {
+window.adicionarItemMercado = () => Suiri.once('adicionar-item-mercado', async () => {
     const inpNome = document.getElementById('input-novo-item-mercado');
     const selCat = document.getElementById('select-novo-item-categoria');
     const inpQtd = document.getElementById('input-novo-item-qtd');
     const inpUnit = document.getElementById('input-novo-item-unit');
-
     const nome = inpNome?.value?.trim();
-    let categoria = selCat?.value || 'auto';
+    const categoriaSelecionada = selCat?.value || 'auto';
     const qtd = Suiri.number(inpQtd?.value || '1');
     const unit = Suiri.number(inpUnit?.value || '0');
     const cli = obterClienteSupabase();
-    
-    if (!nome) return window.mostrarToast("Digite o nome do produto.", "erro");
-    if (!cli) return window.mostrarToast("Erro de conexão.", "erro");
+    const familia = window.familiaAtualId;
+    const usuario = obterUsuarioId();
 
-    if (categoria === 'auto' || !categoria) {
-        const { data: itemCatalogo } = await cli.from('catalogo_produtos_compra')
-            .select('categoria')
-            .eq('familia_id', window.familiaAtualId)
-            .ilike('nome_produto', nome)
-            .maybeSingle();
-
-        if (itemCatalogo && itemCatalogo.categoria) {
-            categoria = itemCatalogo.categoria;
-        } else {
-            categoria = window.identificarSegmentoItem(nome);
-        }
+    if (!nome) return window.mostrarToast('Digite o nome do produto.', 'erro');
+    if (!cli || !familia) return window.mostrarToast('Erro de conexão.', 'erro');
+    if (!Number.isFinite(qtd) || qtd <= 0 || !Number.isFinite(unit) || unit < 0) {
+        return window.mostrarToast('Confira quantidade e preço.', 'erro');
     }
 
-    if(!Number.isFinite(qtd)||qtd<=0||!Number.isFinite(unit)||unit<0)return window.mostrarToast('Confira quantidade e preço.','erro');
-    const foiComprado = unit > 0;
-    const subtotal = qtd * unit;
+    try {
+        const categoria = categoriaSelecionada === 'auto'
+            ? await obterCategoriaAutomaticaMercado(cli, nome, familia) : categoriaSelecionada;
+        if (familia !== window.familiaAtualId || usuario !== obterUsuarioId()) return;
+        const foiComprado = unit > 0;
+        const { error } = await cli.from('itens_mercado').insert([{
+            familia_id: familia,
+            nome_item: nome,
+            segmento_categoria: categoria,
+            criado_por: usuario,
+            status: foiComprado ? 'comprado' : 'pendente',
+            quantidade: qtd,
+            valor_unitario: unit,
+            valor_total: qtd * unit,
+            comprado: foiComprado,
+            no_carrinho: foiComprado
+        }]);
 
-    const payload = {
-        familia_id: window.familiaAtualId,
-        nome_item: nome,
-        segmento_categoria: categoria,
-        criado_por: obterUsuarioId(),
-        status: foiComprado ? 'comprado' : 'pendente',
-        quantidade: qtd,
-        valor_unitario: unit,
-        valor_total: subtotal,
-        comprado: foiComprado,
-        no_carrinho: foiComprado
-    };
-
-    const { error } = await cli.from('itens_mercado').insert([payload]);
-
-    if (!error) {
-        if (foiComprado) {
-            await window.atualizarEstatisticasPrecoCatalogo(nome, categoria, unit);
-        }
-
+        if (familia !== window.familiaAtualId || usuario !== obterUsuarioId()) return;
+        if (error) return window.mostrarToast('Erro ao adicionar produto: ' + error.message, 'erro');
         if (inpNome) inpNome.value = '';
+        if (selCat) selCat.value = 'auto';
         if (inpQtd) inpQtd.value = '1';
         if (inpUnit) {
             inpUnit.value = '';
             inpUnit.placeholder = 'Valor (R$)';
         }
-        
-        window.carregarItensMercado();
-        window.mostrarToast(foiComprado ? "Item confirmado no carrinho!" : "Item confirmado na lista!");
-    } else {
-        window.mostrarToast("Erro ao adicionar produto: " + error.message, "erro");
+        versaoAutocompleteMercado++;
+        document.getElementById('dropdown-autocomplete-mercado')?.classList.add('oculto');
+        window.mostrarToast(foiComprado ? 'Item confirmado no carrinho!' : 'Item confirmado na lista!');
+
+        if (foiComprado) {
+            await window.atualizarEstatisticasPrecoCatalogo(nome, categoria, unit);
+        }
+        if (familia === window.familiaAtualId && usuario === obterUsuarioId()) await window.carregarItensMercado();
+    } catch (error) {
+        Suiri.notifyError(error);
     }
-};
+});
 
 window.carregarItensMercado = async function() {
     const cli = obterClienteSupabase();
-    if (!window.familiaAtualId || !cli) return;
-    
+    const familia = window.familiaAtualId;
+    if (!familia || !cli) return;
+    const versao = ++versaoCargaMercado;
+
     const { data: itens, error: erroItens } = await cli.from('itens_mercado')
         .select('*')
-        .eq('familia_id', window.familiaAtualId)
+        .eq('familia_id', familia)
         .order('criado_em', { ascending: false });
 
-    if(erroItens){Suiri.notifyError(erroItens);return;}
-    let catalogo = [];
-    let { data: catData, error: catErr } = await cli.from('catalogo_produtos_compra')
-        .select('nome_produto, ultimo_preco, preco_medio')
-        .eq('familia_id', window.familiaAtualId);
-
-    if (catErr) {
-        const { data: catDataFallback } = await cli.from('catalogo_produtos')
-            .select('nome_produto, segmento_categoria, ultimo_preco, preco_medio')
-            .eq('familia_id', window.familiaAtualId);
-        catalogo = catDataFallback || [];
-    } else {
-        catalogo = catData || [];
-    }
+    if (versao !== versaoCargaMercado || familia !== window.familiaAtualId) return;
+    if (erroItens) { Suiri.notifyError(erroItens); return; }
+    const catalogo = await consultarCatalogoMercado((tabela) =>
+        cli.from(tabela).select('nome_produto, ultimo_preco, preco_medio').eq('familia_id', familia)
+    );
+    if (versao !== versaoCargaMercado || familia !== window.familiaAtualId) return;
+    const precos = new Map(catalogo.map(item => [item.nome_produto?.toLowerCase(), item]));
 
     window.itensMercadoAtual = (itens || []).filter(it => !it.suiri_finalizada).map(it => {
-        const ref = catalogo.find(c => c.nome_produto?.toLowerCase() === it.nome_item?.toLowerCase());
+        const ref = precos.get(it.nome_item?.toLowerCase());
         return {
             ...it,
             ref_ultimo_preco: Number(ref?.ultimo_preco || 0),
@@ -473,8 +505,10 @@ window.carregarItensMercado = async function() {
         };
     });
         
-    window.renderizarListaMercado();
-    window.renderizarPlanilhaMercado();
+    const seletor = document.getElementById('filtro-categoria-mercado');
+    const categorias = [...new Set(window.itensMercadoAtual.map(categoriaItemMercado))].sort(comparadorMercado.compare);
+    preencherCategoriasMercado(seletor, categorias, seletor?.value);
+    window.renderizarItensMercado();
 };
 
 window.renderizarListaMercado = function() {
@@ -483,12 +517,14 @@ window.renderizarListaMercado = function() {
     
     const pendentes = window.itensMercadoAtual.filter(i => !i.comprado && !i.no_carrinho);
 
-    if (pendentes.length === 0) {
-        container.innerHTML = '<p class="status-texto" style="text-align:center; padding:24px 0;">Sua lista de planejamento está vazia.</p>';
+    const visiveis = itensVisiveisMercado(pendentes);
+    if (!visiveis.length) {
+        const mensagem = pendentes.length ? 'Nenhum produto encontrado com esses filtros.' : 'Sua lista de planejamento está vazia.';
+        container.innerHTML = `<p class="status-texto" style="text-align:center; padding:24px 0;">${mensagem}</p>`;
         return;
     }
 
-    container.innerHTML = pendentes.map(i => {
+    container.innerHTML = visiveis.map(i => {
         const badgePreco = i.ref_preco_medio > 0 
             ? `<div style="font-size:10.5px; color:var(--cor-sucesso, #10b981); margin-top:2px; font-variant-numeric:tabular-nums; font-weight:700;">Preço Médio: R$ ${i.ref_preco_medio.toFixed(2)}</div>`
             : '';
@@ -497,7 +533,7 @@ window.renderizarListaMercado = function() {
             <div class="item-planejamento-mercado">
                 <div>
                     <strong style="font-size:14px; color:var(--texto-principal, #0f172a);">${esc(i.nome_item)}</strong>
-                    <div style="font-size:11.5px; color:var(--texto-suave, #64748b); margin-top:2px;">${esc(i.segmento_categoria || 'Mercearia')}</div>
+                    <div style="font-size:11.5px; color:var(--texto-suave, #64748b); margin-top:2px;">${esc(categoriaItemMercado(i))}</div>
                     ${badgePreco}
                 </div>
                 <div style="display:flex; gap:6px;">
@@ -521,22 +557,26 @@ window.renderizarPlanilhaMercado = function() {
     let totalCarrinho = 0;
     const totaisPorSegmento = Object.create(null);
 
-    if (window.itensMercadoAtual.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--texto-suave);">Nenhum item na lista ou no carrinho</td></tr>';
-        lblTotal.textContent = 'R$ 0,00';
-        window.renderizarPainelSegmentosMercado({});
+    for (const item of window.itensMercadoAtual) {
+        if (!item.no_carrinho && !item.comprado) continue;
+        const subtotal = (Number(item.quantidade) || 0) * (Number(item.valor_unitario) || 0);
+        const categoria = categoriaItemMercado(item);
+        totalCarrinho += subtotal;
+        totaisPorSegmento[categoria] = (totaisPorSegmento[categoria] || 0) + subtotal;
+    }
+    lblTotal.textContent = Suiri.money(totalCarrinho);
+    window.renderizarPainelSegmentosMercado(totaisPorSegmento);
+
+    const visiveis = itensVisiveisMercado(window.itensMercadoAtual);
+    if (!visiveis.length) {
+        const mensagem = window.itensMercadoAtual.length ? 'Nenhum produto encontrado com esses filtros.' : 'Nenhum item na lista ou no carrinho';
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--texto-suave);">${mensagem}</td></tr>`;
         return;
     }
-    
-    tbody.innerHTML = window.itensMercadoAtual.map(i => {
+
+    tbody.innerHTML = visiveis.map(i => {
         const estMarcado = i.no_carrinho || i.comprado;
         const subtotal = (Number(i.quantidade) || 0) * (Number(i.valor_unitario) || 0);
-        
-        if (estMarcado) {
-            totalCarrinho += subtotal;
-            const seg = i.segmento_categoria || 'Mercearia';
-            totaisPorSegmento[seg] = (totaisPorSegmento[seg] || 0) + subtotal;
-        }
 
         const tagHistorico = i.ref_preco_medio > 0 
             ? `<div style="font-size:10px; color:var(--cor-primaria, #f97316); font-weight:700; font-variant-numeric:tabular-nums;">Médio: R$ ${i.ref_preco_medio.toFixed(2)}</div>`
@@ -564,7 +604,7 @@ window.renderizarPlanilhaMercado = function() {
                 </td>
                 <td>
                     <strong class="mercado-item-nome">${esc(i.nome_item)}</strong>
-                    <div class="mercado-item-categoria">${esc(i.segmento_categoria || 'Mercearia')}</div>
+                    <div class="mercado-item-categoria">${esc(categoriaItemMercado(i))}</div>
                     ${tagHistorico}
                 </td>
                 <td>
@@ -577,16 +617,18 @@ window.renderizarPlanilhaMercado = function() {
                     ${Suiri.money(subtotal)}
                 </td>
                 <td style="text-align:center;">
-                    <button type="button" class="btn-erro mercado-remover" aria-label="Excluir ${esc(i.nome_item)}" style="padding:5px 7px; font-size:11px; border-radius:8px; display:inline-flex; align-items:center;" onclick="window.removerItemMercado('${i.id}')">
-                        <img src="assets/icons-modern/icone-lixo.svg" alt="Excluir" style="width:12px; height:12px; object-fit:contain;">
-                    </button>
+                    <div class="mercado-acoes-item">
+                        <button type="button" class="btn-secundario" aria-label="Editar ${esc(i.nome_item)}" onclick="window.abrirModalEditarMercado('${i.id}')">
+                            <img src="assets/icons-modern/icone-editar.svg" alt="">
+                        </button>
+                        <button type="button" class="btn-erro mercado-remover" aria-label="Excluir ${esc(i.nome_item)}" onclick="window.removerItemMercado('${i.id}')">
+                            <img src="assets/icons-modern/icone-lixo.svg" alt="">
+                        </button>
+                    </div>
                 </td>
             </tr>
         `;
     }).join('');
-    
-    lblTotal.textContent = Suiri.money(totalCarrinho);
-    window.renderizarPainelSegmentosMercado(totaisPorSegmento);
 };
 
 window.renderizarPainelSegmentosMercado = function(totaisSegmentos) {
@@ -610,7 +652,7 @@ window.atualizarQtdOuValorMercado = async function(id,campo,valor) {
         const next={...item,[campo]:numero};const total=Math.round(Number(next.quantidade)*Number(next.valor_unitario)*100)/100;
         Suiri.check(await window.cliente.from('itens_mercado').update({[campo]:numero,valor_total:total}).eq('id',id).eq('familia_id',window.familiaAtualId).select('id'),1);
         Object.assign(item,{[campo]:numero,valor_total:total});window.renderizarPlanilhaMercado();
-        if(campo==='valor_unitario'&&numero>0)await window.atualizarEstatisticasPrecoCatalogo(item.nome_item,item.segmento_categoria,numero);
+        if(campo==='valor_unitario'&&numero>0)await window.atualizarEstatisticasPrecoCatalogo(item.nome_item,categoriaItemMercado(item),numero);
     }catch(error){Suiri.notifyError(error);window.renderizarPlanilhaMercado();}
 };
 
@@ -619,7 +661,7 @@ window.atualizarItemMercado = async function(id,campo,valor) {
     const item=window.itensMercadoAtual.find(i=>i.id===id);if(!item)return;
     try{
         Suiri.check(await window.cliente.from('itens_mercado').update({no_carrinho:!!valor,comprado:!!valor}).eq('id',id).eq('familia_id',window.familiaAtualId).select('id'),1);
-        item.no_carrinho=!!valor;item.comprado=!!valor;window.renderizarPlanilhaMercado();
+        item.no_carrinho=!!valor;item.comprado=!!valor;window.renderizarItensMercado();
     }catch(error){Suiri.notifyError(error);window.renderizarPlanilhaMercado();}
 };
 
@@ -629,7 +671,10 @@ window.abrirModalEditarMercado = function(id) {
 
     document.getElementById('edit-mercado-id').value = item.id;
     document.getElementById('edit-mercado-nome').value = item.nome_item;
-    document.getElementById('edit-mercado-categoria').value = item.segmento_categoria || 'Mercearia';
+    const categoria = categoriaItemMercado(item);
+    const categorias = new Set(Suiri.categoriasMercado.ordem.keys());
+    categorias.add(categoria);
+    preencherCategoriasMercado(document.getElementById('edit-mercado-categoria'), categorias, categoria);
     document.getElementById('edit-mercado-qtd').value = item.quantidade || 1;
     document.getElementById('edit-mercado-unit').value = item.valor_unitario || 0;
 
@@ -643,7 +688,7 @@ window.fecharModalEditarMercado = function() {
 window.salvarEdicaoItemMercado = async function() {
     const id = document.getElementById('edit-mercado-id').value;
     const nome = document.getElementById('edit-mercado-nome').value.trim();
-    const categoria = document.getElementById('edit-mercado-categoria').value;
+    const categoria = Suiri.categoriasMercado.resolver(nome, document.getElementById('edit-mercado-categoria').value);
     const qtd = parseFloat(document.getElementById('edit-mercado-qtd').value) || 1;
     const unit = parseFloat(document.getElementById('edit-mercado-unit').value) || 0;
     const cli = obterClienteSupabase();
@@ -716,10 +761,9 @@ window.gerarSugestoesCardapioMesIA = async function() {
         itensComprados = (itensFallback || []).map(i => ({ nome_produto: i.nome_produto, categoria: i.segmento_categoria }));
     }
 
-    const alimentos = (itensComprados || []).filter(i => {
-        const c = (i.categoria || '').toLowerCase();
-        return c.includes('mercearia') || c.includes('açougue') || c.includes('hortifrúti') || c.includes('laticínios') || c.includes('padaria');
-    }).map(i => i.nome_produto);
+    const alimentos = (itensComprados || [])
+        .filter(i => Suiri.categoriasMercado.serveParaCardapio(i.nome_produto, i.categoria))
+        .map(i => i.nome_produto);
 
     if (alimentos.length === 0) {
         container.innerHTML = '<span style="font-size:11.5px; color:var(--texto-suave); text-align:center; display:block; padding:10px;">Registe produtos de alimentação no mercado para gerar sugestões de refeições.</span>';

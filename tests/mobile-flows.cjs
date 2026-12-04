@@ -2,7 +2,190 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 
+async function testarAtualizacoes() {
+    const script = fs.readFileSync('src/ui/download-android.js', 'utf8');
+    const html = fs.readFileSync('index.html', 'utf8');
+    const tick = () => new Promise(resolve => setImmediate(resolve));
+    const casos = [
+        { ua: '', disponivel: '1.2.10', link: 'https://suiri.test/downloads/suiri-familia.apk?v=1.2.10' },
+        { ua: 'SuiriFamiliaAndroid/1', disponivel: '1.2.10', link: 'https://raw.githubusercontent.com/' },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.2.9 SuiriFamiliaAtualizacoes/1', disponivel: '1.2.10', link: 'suiri-native://download-update?version=1.2.10' },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.2.10 SuiriFamiliaAtualizacoes/1', disponivel: '1.2.9', link: null },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.2.10 SuiriFamiliaAtualizacoes/1', disponivel: '1.2.10', link: null },
+        { ua: '', disponivel: '../../outro.apk', link: null }
+    ];
+
+    for (const { ua, disponivel, link } of casos) {
+        const { window } = new JSDOM(html, { runScripts: 'outside-only', url: 'https://suiri.test/' });
+        try {
+            window.Suiri = { version: '7.10.0' };
+            Object.defineProperty(window.navigator, 'userAgent', { value: ua });
+            if (ua) window.SuiriAndroid = () => {};
+            let consultada = '';
+            window.fetch = async url => {
+                consultada = url.href;
+                return { ok: true, json: async () => ({ versao: disponivel }) };
+            };
+            window.eval(script);
+            await tick();
+
+            assert.equal(consultada, 'https://suiri.test/downloads/android.json');
+            assert.equal(window.document.getElementById('suiri-versao-interface').textContent, 'Suiri Família 7.10.0');
+            const botao = window.document.getElementById('link-apk-android-config');
+            assert.equal(botao.hidden, !link);
+            if (link) assert(botao.href.startsWith(link));
+            else assert(!botao.hasAttribute('href'));
+        } finally {
+            window.close();
+        }
+    }
+
+    const { window } = new JSDOM(html, { runScripts: 'outside-only', url: 'https://suiri.test/' });
+    try {
+        const workers = new window.EventTarget();
+        const registro = { waiting: null, async update() { this.waiting = candidato; } };
+        let ativacao = '';
+        const candidato = { state: 'installed', postMessage: dados => { ativacao = dados.type; } };
+        workers.getRegistration = async () => registro;
+        Object.defineProperty(window.navigator, 'serviceWorker', { value: workers });
+        window.fetch = async () => ({ ok: true, json: async () => ({ versao: '1.0.3' }) });
+        window.eval(script);
+        const aplicar = window.document.getElementById('suiri-aplicar-atualizacao');
+        assert(aplicar.hidden);
+        window.document.getElementById('suiri-verificar-atualizacoes').click();
+        await tick();
+        assert(!aplicar.hidden);
+        assert.match(window.document.getElementById('suiri-status-atualizacao').textContent, /atualização.*pronta/);
+        aplicar.click();
+        assert.equal(ativacao, 'SKIP_WAITING');
+    } finally {
+        window.close();
+    }
+}
+
+async function testarMercado(window, field) {
+    const casos = {
+        'Sabão em pó OMO 2 kg': 'Limpeza doméstica',
+        'Água sanitária': 'Limpeza doméstica',
+        'Peito de frango': 'Açougue e aves',
+        'Camarões frescos': 'Peixaria e frutos do mar',
+        'Atum em lata': 'Enlatados e conservas',
+        'Linguiça calabresa': 'Frios e embutidos',
+        'Pães de queijo congelados': 'Congelados e gelo',
+        'Ovos de Páscoa': 'Doces e chocolates',
+        'Iogurte natural': 'Laticínios e ovos',
+        'Molho de tomate': 'Molhos, temperos e condimentos',
+        'MacarRÕES integrais': 'Massas e macarrão',
+        'Cerveja sem álcool': 'Bebidas sem álcool',
+        'Vinho tinto': 'Bebidas alcoólicas',
+        'Óleo de bebê': 'Bebê e infantil',
+        'Sachês para gatos': 'Pet shop',
+        'Papel alumínio': 'Descartáveis e embalagens',
+        'Papel higiênico': 'Higiene pessoal',
+        'Produto XYZ': 'Outros'
+    };
+    for (const [nome, categoria] of Object.entries(casos)) {
+        assert.equal(window.identificarSegmentoItem(nome), categoria, nome);
+    }
+
+    const registros = [
+        { id: 'frango', nome_item: 'Frango', segmento_categoria: 'Açougue', quantidade: 1 },
+        { id: 'molho', nome_item: 'Molho de tomate', segmento_categoria: 'Hortifrúti', quantidade: 1 },
+        { id: 'oleo', nome_item: 'Óleo de soja', segmento_categoria: 'Mercearia', quantidade: 2, valor_unitario: 7.5, no_carrinho: true },
+        { id: 'filtro', nome_item: 'Filtro de papel', segmento_categoria: 'Descartáveis e embalagens', quantidade: 1, valor_unitario: 5, comprado: true },
+        { id: 'arroz', nome_item: 'Arroz', quantidade: 1 },
+        { id: 'finalizado', nome_item: 'Compra anterior', suiri_finalizada: true }
+    ];
+    let consultas = 0;
+    const banco = {
+        from(tabela) {
+            const resposta = tabela === 'itens_mercado' ? registros :
+                [{ nome_produto: 'Molho de tomate', categoria: 'Hortifrúti', preco_medio: 8 }];
+            return {
+                select() { return this; },
+                eq(coluna, valor) {
+                    if (coluna === 'familia_id') assert.equal(valor, 'mercado-familia');
+                    return this;
+                },
+                order() { return this; },
+                ilike(_coluna, nome) {
+                    this.nome = nome;
+                    return this;
+                },
+                limit() { return this; },
+                then(fim) {
+                    consultas++;
+                    return Promise.resolve({ data: resposta.filter(i => !this.nome || i.nome_produto === this.nome) }).then(fim);
+                },
+                async insert([item]) {
+                    registros.unshift({ ...item, id: 'novo' });
+                    return { error: null };
+                }
+            };
+        }
+    };
+    window.familiaAtualId = 'mercado-familia';
+    window.obterClienteSupabase = () => banco;
+    window.Suiri.number = Number;
+
+    const busca = field('busca-mercado');
+    const categoria = field('filtro-categoria-mercado');
+    const ordem = field('ordem-mercado');
+    const lista = field('container-itens-lista-mes');
+    const planilha = field('corpo-tabela-planilha-mercado');
+    const nomes = bloco => [...bloco.querySelectorAll('strong')].map(item => item.textContent);
+    await window.carregarItensMercado();
+    assert.deepEqual(nomes(lista), ['Frango', 'Molho de tomate', 'Arroz']);
+    assert(!nomes(planilha).includes('Compra anterior'));
+    assert([...categoria.options].some(opcao => opcao.value === 'Molhos, temperos e condimentos'));
+    assert.match(lista.textContent, /Preço Médio: R\$ 8.00/);
+
+    const consultasIniciais = consultas;
+    ordem.value = 'az';
+    window.renderizarItensMercado();
+    assert.deepEqual(nomes(lista), ['Arroz', 'Frango', 'Molho de tomate']);
+    assert.deepEqual(nomes(planilha), ['Arroz', 'Filtro de papel', 'Frango', 'Molho de tomate', 'Óleo de soja']);
+    ordem.value = 'za';
+    window.renderizarItensMercado();
+    assert.deepEqual(nomes(lista), ['Molho de tomate', 'Frango', 'Arroz']);
+    ordem.value = 'corredor';
+    window.renderizarItensMercado();
+    assert.deepEqual(nomes(lista), ['Frango', 'Arroz', 'Molho de tomate']);
+
+    busca.value = 'OLEO soja';
+    window.renderizarItensMercado();
+    assert.deepEqual(nomes(planilha), ['Óleo de soja']);
+    assert.match(lista.textContent, /Nenhum produto encontrado/);
+    assert.equal(field('valor-total-carrinho-mercado').textContent, '20');
+    assert.match(field('subtotais-segmentos-mercado').textContent, /Descartáveis e embalagens/);
+    categoria.value = 'Molhos, temperos e condimentos';
+    window.renderizarItensMercado();
+    assert.match(planilha.textContent, /Nenhum produto encontrado/);
+    busca.value = 'tomate';
+    window.renderizarItensMercado();
+    assert.deepEqual(nomes(lista), ['Molho de tomate']);
+    assert.deepEqual(nomes(planilha), ['Molho de tomate']);
+    assert.equal(consultas, consultasIniciais, 'Os filtros só consultam os itens já carregados');
+    window.abrirModalEditarMercado('molho');
+    assert.equal(field('edit-mercado-categoria').value, 'Molhos, temperos e condimentos');
+    window.fecharModalEditarMercado();
+
+    await window.processarItemMercadoLocalFallback('2 molhos de tomate');
+    assert.equal(field('input-novo-item-mercado').value, 'Molhos de tomate');
+    await window.adicionarItemMercado();
+    assert.equal(registros[0].segmento_categoria, 'Molhos, temperos e condimentos');
+    assert.equal(registros[0].quantidade, 2);
+    assert.equal(categoria.value, 'Molhos, temperos e condimentos');
+
+    field('input-novo-item-mercado').value = 'Produto XYZ';
+    field('select-novo-item-categoria').value = 'Hortifrúti e feira';
+    await window.adicionarItemMercado();
+    assert.equal(registros[0].segmento_categoria, 'Hortifrúti e feira');
+    assert.equal(field('select-novo-item-categoria').value, 'auto');
+}
+
 async function main() {
+    await testarAtualizacoes();
     const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { runScripts: 'outside-only', url: 'https://suiri.test/' });
     const { window } = dom;
     const field = id => window.document.getElementById(id);
@@ -40,7 +223,13 @@ async function main() {
         money: value => String(value),
         openModal: id => field(id).classList.remove('oculto')
     };
+    window.esc = value => String(value ?? '').replaceAll('<', '&lt;');
+    window.eval(fs.readFileSync('src/core/feature-state.js', 'utf8'));
+    window.eval(fs.readFileSync('src/features/shopping/categorias.js', 'utf8'));
     window.eval(fs.readFileSync('src/features/shopping/mercado.js', 'utf8'));
+    await testarMercado(window, field);
+    delete window.familiaAtualId;
+    window.obterClienteSupabase = () => client;
     const image = new window.File(['imagem simulada'], 'cupom.jpg', { type: 'image/jpeg' });
     window.confirmarAcaoSuiri = async () => false;
     await window.lerFotoCupomFiscal(image);
@@ -55,7 +244,6 @@ async function main() {
     const filhos = [{ id: 'kid-test', nome: 'Criança', eh_kids: true }];
     window.listaMembrosFamilia = filhos;
     window.perfilAtual = window.usuarioAtual = { id: 'user-test', papel: 'adm' };
-    window.esc = value => String(value ?? '').replaceAll('<', '&lt;');
     window.obterPrimeiroNomeSeguro = nome => nome;
     window.Suiri.check = ({ data, error }, count) => {
         if (error || (count && data?.length !== count)) throw new Error('Atualização não confirmada');
@@ -265,7 +453,7 @@ async function main() {
     assert.deepEqual(ler(), {perfil: ''});
 
     dom.window.close();
-    console.log('Ditado, cupom, receitas, categorias aprendidas, edição Kids, relatórios e notificações verificados.');
+    console.log('Atualizações, ditado, filtros do mercado, cupom, receitas, categorias aprendidas, edição Kids, relatórios e notificações verificados.');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -42,17 +42,6 @@ window.aplicarPreferenciaEscopoFormulario = function() {
     }
 };
 
-window.identificarSegmentoItem = function(nomeItem) {
-    if (!nomeItem) return 'Mercearia';
-    const termo = nomeItem.toLowerCase();
-    for (const [segmento, palavras] of Object.entries(DICIONARIO_SEGMENTOS_MERCADO)) {
-        if (palavras.some(p => termo.includes(p))) {
-            return segmento;
-        }
-    }
-    return 'Mercearia';
-};
-
 // =========================================================================
 // 1. CHECAGEM DE EXTRATO NOMINAL COM PRIVACIDADE E BUSCA INSTANTÂNEA
 // =========================================================================

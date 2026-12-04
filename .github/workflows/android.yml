@@ -27,7 +27,23 @@ jobs:
           trap 'rm -f "$SUIRI_ANDROID_KEYSTORE"' EXIT
           printf '%s' "$SUIRI_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$SUIRI_ANDROID_KEYSTORE"
           android/build.sh
+      - name: Gerar metadados do APK
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib
+          import json
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          apk = Path('android/build/suiri-familia.apk')
+          manifest = ElementTree.parse('android/app/src/main/AndroidManifest.xml').getroot()
+          version = manifest.attrib['{http://schemas.android.com/apk/res/android}versionName']
+          metadata = {'versao': version, 'sha256': hashlib.sha256(apk.read_bytes()).hexdigest()}
+          apk.with_name('android.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
+          PYTHON
       - uses: actions/upload-artifact@v4
         with:
           name: suiri-familia-android
-          path: android/build/suiri-familia.apk
+          path: |
+            android/build/suiri-familia.apk
+            android/build/android.json

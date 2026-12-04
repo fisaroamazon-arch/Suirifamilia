@@ -21,6 +21,27 @@ html[data-theme="dark"] :is([style*="color: #065f46"], [style*="color: #9f1239"]
     color: var(--texto-principal) !important;
 }
 
+.suiri-atualizacoes {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--suiri-outline, #dce7e2);
+}
+
+.suiri-atualizacoes :is(h4, .suiri-hint) {
+    margin: 0;
+}
+
+.suiri-atualizacoes button[hidden],
+.suiri-atualizacoes .suiri-hint:empty {
+    display: none;
+}
+
+.suiri-atualizacoes .suiri-download-android:not([hidden]) {
+    margin: 0;
+}
+
 .suiri-download-android:not([hidden]) {
     display: grid;
     gap: 6px;
@@ -119,6 +140,44 @@ html[data-theme="dark"] body #barra-navegacao-principal .bottom-nav-item.ativo {
 
 html[data-theme="dark"] body #barra-navegacao-principal .bottom-nav-item img {
     filter: brightness(0) invert(.9) !important;
+}
+
+#secao-mercado .mercado-filtros {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+#secao-mercado .mercado-filtros input {
+    grid-column: 1 / -1;
+}
+
+#secao-mercado .mercado-filtros :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+}
+
+#secao-mercado .mercado-acoes-item {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+}
+
+#secao-mercado .mercado-acoes-item button {
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    min-height: 30px;
+    padding: 4px;
+    border-radius: 8px;
+}
+
+#secao-mercado .mercado-acoes-item img {
+    width: 13px;
+    height: 13px;
 }
 
 /* Separação por espaço e contraste de superfícies nas duas vistas do Mercado. */
