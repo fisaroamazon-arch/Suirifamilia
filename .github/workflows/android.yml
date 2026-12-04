@@ -1,6 +1,8 @@
 name: Gerar APK do Suiri Família
 on:
   workflow_dispatch:
+  push:
+    branches: [codex/android-1.0.4-build]
 
 permissions:
   contents: read
