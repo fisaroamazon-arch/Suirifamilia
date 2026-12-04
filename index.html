@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="styles/espaco-kids.css?v=09f2b2a80a07">
     <link rel="stylesheet" href="styles/financas.css?v=b9aae4ac282a">
     <link rel="stylesheet" href="styles/ajustes-v76.css?v=d488e32f795c">
-    <link rel="stylesheet" href="styles/tema-principal.css?v=a32c2df44bb3">
+    <link rel="stylesheet" href="styles/tema-principal.css?v=769fbc7e1c34">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
 </head>
 <body>
@@ -263,14 +263,14 @@
                     <!-- FORMULÁRIO DE ADICIONAR PRODUTO SEMPRE VISÍVEL -->
                     <div class="cartao-geral" style="padding: 12px 14px; margin-bottom: 12px;">
                         <div class="campo-com-voz" style="margin-bottom: 8px;">
-                            <input type="text" id="input-novo-item-mercado" placeholder="Produto ou toque no microfone..." oninput="window.filtrarAutocompleteMercado(this.value)">
+                            <input type="text" id="input-novo-item-mercado" placeholder="Nome do produto" oninput="window.filtrarAutocompleteMercado(this.value)">
                             <button type="button" id="btn-mic-mercado" class="btn-microfone" onclick="window.ouvirComandoVozMercado()" title="Falar Produto">
                                 <img src="assets/icons-modern/icone-microfone.svg" alt="Microfone" style="width: 16px; height: 16px; object-fit: contain;">
                             </button>
                         </div>
                         <div id="dropdown-autocomplete-mercado" class="autocomplete-dropdown oculto"></div>
 
-                        <div style="display: grid; grid-template-columns: 1.2fr 0.8fr 1fr; gap: 6px; margin-bottom: 8px;">
+                        <div class="mercado-novo-detalhes">
                             <select id="select-novo-item-categoria" aria-label="Categoria do novo produto">
                                 <option value="auto">Automática</option>
                             </select>
@@ -284,10 +284,10 @@
                         <input type="search" id="busca-mercado" aria-label="Buscar produto na lista" placeholder="Buscar produto na lista" autocomplete="off"
                             oninput="window.renderizarItensMercado()">
                         <select id="filtro-categoria-mercado" aria-label="Filtrar por categoria" onchange="window.renderizarItensMercado()">
-                            <option value="">Todas as categorias</option>
+                            <option value="">Categorias</option>
                         </select>
                         <select id="ordem-mercado" aria-label="Ordenar produtos" onchange="window.renderizarItensMercado()">
-                            <option value="recentes">Mais recentes</option>
+                            <option value="recentes">Recentes</option>
                             <option value="az">Nome A–Z</option>
                             <option value="za">Nome Z–A</option>
                             <option value="corredor">Por corredor</option>
@@ -300,18 +300,18 @@
 
                     <div id="bloco-planilha-modo-mercado">
                         <div class="tabela-mercado-container">
-                            <table class="planilha-mercado">
-                                <thead>
-                                    <tr>
+                            <table class="planilha-mercado" role="table">
+                                <thead role="rowgroup">
+                                    <tr role="row">
                                         <th scope="col" style="width: 32px; text-align: center;" aria-label="No carrinho">✓</th>
-                                        <th>Produto</th>
-                                        <th style="width: 58px;">Qtd</th>
-                                        <th style="width: 72px;">Unit.</th>
-                                        <th style="text-align: right;">Total</th>
-                                        <th scope="col" style="width: 28px;" aria-label="Ações"></th>
+                                        <th scope="col">Produto</th>
+                                        <th scope="col" style="width: 58px;">Qtd</th>
+                                        <th scope="col" style="width: 72px;">Unit.</th>
+                                        <th scope="col" style="text-align: right;">Total</th>
+                                        <th scope="col" class="mercado-coluna-acoes" aria-label="Ações"></th>
                                     </tr>
                                 </thead>
-                                <tbody id="corpo-tabela-planilha-mercado"></tbody>
+                                <tbody id="corpo-tabela-planilha-mercado" role="rowgroup"></tbody>
                             </table>
                         </div>
                         <div class="total-mercado-fixo">
@@ -1723,7 +1723,7 @@
     <script src="src/services/transfers.js?v=9c22817f6ea7"></script>
 <script src="src/features/finances/extrato.js?v=8187a62a7152"></script>
 <script src="src/features/shopping/categorias.js?v=dca19b90e847"></script>
-<script src="src/features/shopping/mercado.js?v=e985356818e6"></script>
+<script src="src/features/shopping/mercado.js?v=68bcc2ce9c65"></script>
 <script src="src/features/agenda/recorrencia.js?v=bbe9de936651"></script>
     <script src="src/features/missions/state-and-ui.js?v=4570e0e54391"></script>
 <script src="src/features/missions/kids.js?v=c5f55c894ec8"></script>

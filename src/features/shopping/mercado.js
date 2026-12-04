@@ -598,25 +598,28 @@ window.renderizarPlanilhaMercado = function() {
         }
         
         return `
-            <tr ${estMarcado ? "data-no-carrinho" : ""}>
-                <td style="text-align:center;">
+            <tr class="mercado-linha" role="row" ${estMarcado ? "data-no-carrinho" : ""}>
+                <td class="mercado-celula-check" role="cell">
                     <input type="checkbox" aria-label="No carrinho: ${esc(i.nome_item)}" style="accent-color:var(--cor-primaria, #f97316); width:18px; height:18px;" ${estMarcado ? 'checked' : ''} onchange="window.atualizarItemMercado('${i.id}', 'no_carrinho', this.checked)">
                 </td>
-                <td>
+                <td class="mercado-celula-produto" role="cell">
                     <strong class="mercado-item-nome">${esc(i.nome_item)}</strong>
                     <div class="mercado-item-categoria">${esc(categoriaItemMercado(i))}</div>
                     ${tagHistorico}
                 </td>
-                <td>
+                <td class="mercado-celula-qtd" role="cell">
+                    <span class="mercado-rotulo-celular" aria-hidden="true">Qtd</span>
                     <input type="number" aria-label="Quantidade de ${esc(i.nome_item)}" step="0.1" value="${i.quantidade ?? 1}" style="width:100%; padding:5px 4px; font-variant-numeric:tabular-nums; border-radius:8px; border:1px solid #cbd5e1; text-align:center;" onchange="window.atualizarQtdOuValorMercado('${i.id}', 'quantidade', this.value)">
                 </td>
-                <td>
+                <td class="mercado-celula-preco" role="cell">
+                    <span class="mercado-rotulo-celular" aria-hidden="true">Unit.</span>
                     <input type="number" aria-label="Preço unitário de ${esc(i.nome_item)}" step="0.01" value="${i.valor_unitario || 0}" style="${estiloBordaPreco}" ${tooltipPreco} onchange="window.atualizarQtdOuValorMercado('${i.id}', 'valor_unitario', this.value)">
                 </td>
-                <td style="text-align:right; font-weight:800; font-size:12.5px; white-space:nowrap; font-variant-numeric:tabular-nums; color:#0f172a;">
-                    ${Suiri.money(subtotal)}
+                <td class="mercado-celula-total" role="cell">
+                    <span class="mercado-rotulo-celular" aria-hidden="true">Total</span>
+                    <span class="mercado-valor-subtotal">${Suiri.money(subtotal)}</span>
                 </td>
-                <td style="text-align:center;">
+                <td class="mercado-celula-acoes" role="cell">
                     <div class="mercado-acoes-item">
                         <button type="button" class="btn-secundario" aria-label="Editar ${esc(i.nome_item)}" onclick="window.abrirModalEditarMercado('${i.id}')">
                             <img src="assets/icons-modern/icone-editar.svg" alt="">
