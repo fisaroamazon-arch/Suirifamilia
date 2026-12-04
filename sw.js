@@ -1,5 +1,5 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-v7193';
+const CACHE='suiri-family-v7194';
 const SHELL=[
   "./src/features/finances/graficos.js?v=954c9ad9ad28",
   "./src/features/finances/planejamento.js?v=b2ebd625fb1a",
@@ -7,7 +7,7 @@ const SHELL=[
   "./styles/financas.css?v=b9aae4ac282a",
   "./",
   "./index.html",
-  "./src/ui/download-android.js?v=32b3b933e3fc",
+  "./src/ui/download-android.js?v=63cb1e512787",
   "./styles/tema-principal.css?v=821dc84ce744",
   "./src/ui/tema-principal.js?v=9ab0f9a5813c",
   "./styles/espaco-kids.css?v=09f2b2a80a07",

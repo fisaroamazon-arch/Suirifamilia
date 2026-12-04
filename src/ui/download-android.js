@@ -25,9 +25,10 @@
         return atual[0] - outra[0] || atual[1] - outra[1] || atual[2] - outra[2];
     }
 
-    function mostrarApk(versao) {
+    function mostrarApk(versao, reinstalarAte) {
         const atual = instalado ? `Versão instalada ${instalado}.` : '';
         const disponivel = versao && (!instalado || compararVersoes(versao, instalado) > 0);
+        const reinstalacao = reinstalarAte && (!instalado || compararVersoes(instalado, reinstalarAte) <= 0);
         for (const bloco of blocos) {
             if (android && bloco.closest('#tela-login')) continue;
             const link = bloco.querySelector('[data-apk-link]');
@@ -45,7 +46,7 @@
                 continue;
             }
 
-            if (suportaDownloadNativo) {
+            if (suportaDownloadNativo && !reinstalacao) {
                 link.href = `suiri-native://download-update?version=${encodeURIComponent(versao)}`;
                 link.removeAttribute('download');
             } else if (android) {
@@ -59,7 +60,15 @@
                 link.download = `suiri-familia-${versao}.apk`;
             }
 
-            link.textContent = android && instalado ? `Baixar atualização Android ${versao}` : `Baixar APK Android ${versao}`;
+            link.textContent = android && instalado && !reinstalacao
+                ? `Baixar atualização Android ${versao}` : `Baixar APK Android ${versao}`;
+            if (reinstalacao) {
+                const aviso = android
+                    ? 'Baixe o APK pelo navegador. Depois desinstale o Suíri Família antigo, instale o novo e entre com a mesma conta.'
+                    : `Se você já tem a versão ${reinstalarAte} ou anterior, baixe o APK e desinstale a versão antiga antes de instalar.`;
+                status.textContent = [atual, aviso].filter(Boolean).join(' ');
+                continue;
+            }
             status.textContent = android
                 ? [atual, suportaDownloadNativo ? 'Abra o APK em Downloads para instalar.' : 'O link abre o download no navegador.'].filter(Boolean).join(' ')
                 : `Versão Android ${versao}`;
@@ -72,9 +81,9 @@
                 try {
                     const resposta = await fetch(metadados, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
                     if (!resposta.ok) throw new Error('APK indisponível');
-                    const { versao } = await resposta.json();
+                    const { versao, reinstalar_ate: reinstalarAte } = await resposta.json();
                     if (typeof versao !== 'string' || !versaoValida.test(versao)) throw new Error('Versão inválida');
-                    mostrarApk(versao);
+                    mostrarApk(versao, typeof reinstalarAte === 'string' && versaoValida.test(reinstalarAte) ? reinstalarAte : null);
                 } catch {
                     mostrarApk(null);
                 }
