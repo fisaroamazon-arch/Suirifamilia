@@ -460,6 +460,7 @@
                 }
                 TrilhaSonoraArcade.parar(); // Para a música ao voltar para o menu ou sair
                 if (this.telaAtiva === 'menu') {
+                    if (window.ArcadeFases?.voltarDoMapa?.()) return;
                     window.location.href = 'index.html';
                 } else {
                     MotorFlappy.parar();
@@ -474,7 +475,6 @@
                     window.MotorCampo?.parar();
                     document.querySelectorAll('.area-jogo').forEach(el => el.style.display = 'none');
                     document.getElementById('menu-arcade').style.display = 'flex';
-                    document.querySelector(`[data-arcade-jogo="${this.telaAtiva}"]`)?.focus({ preventScroll: true });
                     this.telaAtiva = 'menu';
                     document.body.dataset.arcadeTela = 'menu';
                     document.getElementById('rotulo-voltar-arcade').textContent = 'Vila';
@@ -505,7 +505,8 @@
                     menu.innerHTML = this.menusAntesDaPartida.get(idJogo);
                 }
                 if (this.motorAtivo()) atualizarNivelNoMenu(menu, this.motorAtivo().nivel);
-                document.getElementById('rotulo-voltar-arcade').textContent = 'Mapa';
+                document.getElementById('rotulo-voltar-arcade').textContent =
+                    document.getElementById('arcade-mapa')?.hidden ? 'Jogos' : 'Mapa';
                 document.querySelectorAll(`#tela-${idJogo} [data-arcade-imagem]`).forEach(img => {
                     const parado = matchMedia('(prefers-reduced-motion: reduce)').matches ? '-parado' : '';
                     img.src = `assets/images/kids/${img.dataset.arcadeImagem}${parado}.webp`;
