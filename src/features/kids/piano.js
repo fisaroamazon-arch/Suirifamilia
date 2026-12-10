@@ -359,6 +359,7 @@ window.MotorMusica = {
     passoAcorde: 0,
     tocandoMusica: false,
     fatorVelocidade: 'toque',
+    velocidadePreferida: .75,
     estiloMusica: 'infantil',
     comBanda: false,
     eventosBanda: [],
@@ -401,6 +402,7 @@ window.MotorMusica = {
     indiceAutomatico: 0,
     vozesAutomaticas: new Map(),
     destinoModoToque: null,
+    somNoTrajeto: false,
 
     layoutOitava4: {
         'C4':  { ehPreta: false, xPct: 0.000, wPct: 0.125, cor: '#38bdf8' },
@@ -689,8 +691,17 @@ window.MotorMusica = {
         });
         const livre = this.modo === 'livre';
         const sala = this.modo === 'dueto' ? window.DuetoPiano?.estadoMenu() : null;
+        const ritmado = this.fatorVelocidade !== 'toque' || Boolean(sala?.emSala);
         const toque = dialogo.querySelector('[data-fator="toque"]');
         if (toque) toque.hidden = Boolean(sala?.emSala);
+        dialogo.querySelector('#piano-ritmo').setAttribute('aria-pressed', String(ritmado));
+        dialogo.querySelector('#piano-velocidade-ritmada').hidden = !ritmado;
+        dialogo.querySelectorAll('[data-fator]').forEach(botao => {
+            const fator = botao.dataset.fator;
+            const selecionado = fator === 'toque' ? !ritmado : Number(fator) === this.velocidadePreferida;
+            botao.setAttribute('aria-pressed', String(selecionado));
+        });
+        dialogo.querySelector('[data-nivel-piano]').textContent = this.niveis[this.dificuldade];
         const jogar = document.getElementById('piano-jogar');
         jogar.textContent = livre || sala?.convidado ? 'Voltar às teclas' : this.rotuloPartida === 'Continuar' ? 'Continuar' : 'Jogar';
         document.getElementById('piano-reiniciar').hidden = Boolean(sala?.emSala || (livre && !this.desafioLivre));
@@ -900,47 +911,23 @@ window.MotorMusica = {
         return (60 / (this.partituraAtual?.bpm || 90)) * this.margensPorNivel[this.dificuldade][Number(atraso)];
     },
 
-    desenharFaixaAcerto: function(ctx, largura, altura, pps) {
-        const base = altura - 3;
-        const centro = base - this.tempoParaAcertar() * pps;
-        const topo = centro - this.tempoParaAcertar(false) * pps;
-        ctx.save();
-        const faixa = ctx.createLinearGradient(0, topo, 0, base);
-        faixa.addColorStop(0, '#e895472e');
-        faixa.addColorStop(.42, '#ffb66a60');
-        faixa.addColorStop(1, '#df864d36');
-        ctx.fillStyle = faixa;
-        ctx.fillRect(0, topo, largura, base - topo);
-        ctx.setLineDash([4,5]);
-        ctx.strokeStyle = '#ffcf969c';
-        for (const borda of [topo, base]) {
-            ctx.beginPath();
-            ctx.moveTo(0, borda);
-            ctx.lineTo(largura, borda);
-            ctx.stroke();
-        }
-        ctx.setLineDash([]);
-        const alvo = ctx.createLinearGradient(0, centro, largura, centro);
-        alvo.addColorStop(0, '#d98552');
-        alvo.addColorStop(.5, '#ffcb84');
-        alvo.addColorStop(1, '#d98552');
-        ctx.shadowColor = '#f4aa62';
-        ctx.shadowBlur = 7;
-        ctx.fillStyle = alvo;
-        ctx.fillRect(0, centro - 3, largura, 6);
-        ctx.restore();
-        return centro;
+    tempoDaChegada: function(nota) {
+        return nota.tInicio - (this.fatorVelocidade === 'toque' ? 0 : this.tempoParaAcertar(false));
     },
 
     emFaixa: function(nota) {
-        const diferenca = this.tempoMusicaSegundos - nota.tInicio;
-        return diferenca >= -this.tempoParaAcertar(false) && diferenca <= this.tempoParaAcertar();
+        return this.tempoMusicaSegundos >= nota.tInicio - this.tempoParaAcertar(false) &&
+            this.tempoMusicaSegundos <= nota.tInicio + this.tempoParaAcertar();
     },
 
     notaDisponivel: function(nota) {
         if (this.contagem) return false;
         if (this.fatorVelocidade !== 'toque') return this.emFaixa(nota);
         return this.destinoModoToque === null && Math.abs(this.tempoMusicaSegundos - nota.tInicio) < .001;
+    },
+
+    alvoPronto: function(item) {
+        return Boolean(item && this.tocandoMusica && this.notaDisponivel(item));
     },
 
     alterarBanda: function(ligada) {
@@ -950,6 +937,7 @@ window.MotorMusica = {
         document.querySelectorAll('[data-banda]').forEach(botao => {
             botao.setAttribute('aria-pressed', String(botao.dataset.banda === (ligada ? 'com' : 'sem')));
         });
+        document.querySelector('[data-resumo-banda]')?.replaceChildren(ligada ? 'Com banda' : 'Sem banda');
     },
 
     reposicionarBanda: function(tempoSegundos) {
@@ -1171,6 +1159,7 @@ window.MotorMusica = {
         if (harmonia) {
             if (!item.notas.every(nota => this.notasDoAcorde.has(nota))) {
                 this.atualizarDisplays();
+                this.renderizarTodasEsteiras();
                 return;
             }
             this.notasDoAcorde.clear();
@@ -1180,14 +1169,15 @@ window.MotorMusica = {
             this.tocarBandaAte(item.tInicio);
             this.avancarModoToque();
             if (this.encerrada) return;
-            this.renderizarTodasEsteiras();
         }
         this.atualizarDisplays();
+        this.renderizarTodasEsteiras();
     },
 
     mudarFatorVelocidade: function(fator) {
         const mudandoModo = (fator === 'toque') !== (this.fatorVelocidade === 'toque');
         this.fatorVelocidade = fator;
+        if (fator !== 'toque') this.velocidadePreferida = fator;
         if (mudandoModo) this.destinoModoToque = null;
         if (mudandoModo && fator === 'toque') {
             if (this.animEsteiraId) cancelAnimationFrame(this.animEsteiraId);
@@ -1196,17 +1186,12 @@ window.MotorMusica = {
         }
         if (navigator.vibrate) try { navigator.vibrate(20); } catch(e) {}
 
-        document.querySelectorAll('#botoes-velocidade-solo .btn-velocidade-bichinho').forEach(b => {
-            const ativo = fator === 'toque' ? b.dataset.fator === fator : Number(b.dataset.fator) === fator;
-            b.classList.toggle('ativo', ativo);
-            b.setAttribute('aria-pressed', String(ativo));
-        });
-
         if (this.tocandoMusica) this.iniciarAnimacaoEsteira();
         else this.renderizarTodasEsteiras();
 
         this.sincronizarMetronomoSemRelogio();
         this.atualizarDisplays();
+        this.atualizarMenuPiano();
     },
 
     alternarMetronomo: function() {
@@ -1266,14 +1251,19 @@ window.MotorMusica = {
             if (nota.tInicio >= alvo - .001) break;
             if (pistas[nota.pista]) fimAutomatico = Math.max(fimAutomatico, nota.tFim);
         }
-        if (fimAutomatico > agora + .001 && alvo > agora + .001) {
-            this.destinoModoToque = Number.isFinite(alvo) ? alvo : fimAutomatico;
-            this.iniciarAnimacaoEsteira();
-        } else if (Number.isFinite(alvo)) {
+        if (alvo <= agora + .001) {
             this.tempoMusicaSegundos = alvo;
-        } else {
-            this.concluirMusica();
+            return;
         }
+        this.somNoTrajeto = fimAutomatico > agora + .001;
+        if (!Number.isFinite(alvo) && !this.somNoTrajeto) {
+            this.concluirMusica();
+            return;
+        }
+        this.destinoModoToque = Number.isFinite(alvo) ? alvo : fimAutomatico;
+        // Sem notas automáticas entre os alvos, use uma queda curta sem avançar a banda.
+        if (!this.somNoTrajeto) this.tempoMusicaSegundos = Math.max(agora, alvo - .32);
+        this.iniciarAnimacaoEsteira();
     },
 
     obterBpmEfetivo: function() {
@@ -1310,6 +1300,7 @@ window.MotorMusica = {
         this.tempoMusicaSegundos = destino - (comCompasso ? batidas * 60 / bpm : .5);
         this.ultimoPulso = this.pulsoAtual();
         this.reposicionarBanda(destino);
+        this.atualizarGuiaToque();
         return duracao;
     },
 
@@ -1362,8 +1353,8 @@ window.MotorMusica = {
             this.contagemPendente = null;
             if (this.metronomoLigado || erro) this.prepararContagem(destino, erro, this.metronomoLigado);
             else this.tempoMusicaSegundos = destino;
-        } else if (!local && this.rotuloPartida === 'Jogar' && this.metronomoLigado) {
-            this.prepararContagem(Math.max(0, this.tempoMusicaSegundos), false, true);
+        } else if (!local && this.rotuloPartida === 'Jogar') {
+            this.prepararContagem(Math.max(0, this.tempoMusicaSegundos), false, this.metronomoLigado);
         }
         this.iniciarMusica();
     },
@@ -1390,6 +1381,7 @@ window.MotorMusica = {
         if (this.animEsteiraId) cancelAnimationFrame(this.animEsteiraId);
         this.animEsteiraId = null;
         this.atualizarRotuloPartida('Continuar');
+        this.renderizarTodasEsteiras();
         if (this.efeitosEsteira.length) this.animarEfeitosEsteira();
     },
 
@@ -1411,6 +1403,7 @@ window.MotorMusica = {
         this.pararTodasNotas();
         this.tempoMusicaSegundos = 0;
         this.atualizarRotuloPartida('Jogar');
+        this.atualizarGuiaToque();
     },
 
     reiniciarMusica: function() {
@@ -1554,8 +1547,10 @@ window.MotorMusica = {
                 const chegou = this.tempoMusicaSegundos + deltaSegundos >= destino;
                 this.tempoMusicaSegundos = Math.min(destino, this.tempoMusicaSegundos + deltaSegundos);
                 const terminou = this.partidaCompleta();
-                this.tocarBandaAte(this.tempoMusicaSegundos);
-                this.tocarAutomaticasAte(this.tempoMusicaSegundos, !terminou);
+                if (this.somNoTrajeto) {
+                    this.tocarBandaAte(this.tempoMusicaSegundos);
+                    this.tocarAutomaticasAte(this.tempoMusicaSegundos, !terminou);
+                }
                 if (chegou) {
                     this.destinoModoToque = null;
                     this.animEsteiraId = null;
@@ -1579,7 +1574,10 @@ window.MotorMusica = {
 
                 this.marcarPulso();
                 if (!this.conferirAtrasos()) {
-                    if (this.contagem) this.animEsteiraId = requestAnimationFrame(loop);
+                    if (this.contagem) {
+                        this.renderizarTodasEsteiras();
+                        this.animEsteiraId = requestAnimationFrame(loop);
+                    }
                     return;
                 }
                 this.tocarBandaAte(this.tempoMusicaSegundos);
@@ -1610,7 +1608,7 @@ window.MotorMusica = {
         this.acertosVisuais.add(chave);
         this.efeitosEsteira.push({
             harmonia, nota, ponteiro, inicio: performance.now(), soltura: null,
-            duracao: Math.max(80, duracao), durSegundos: item.durSegundos, reduzido,
+            duracao: Math.max(80, duracao), reduzido,
             faiscas: reduzido ? [] : Array.from({length: 10}, (_, i) => ({
                 vx: (i - 4.5) * 12, vy: -21 - Math.random() * 42, raio: 1 + Math.random() * 2
             }))
@@ -1648,6 +1646,7 @@ window.MotorMusica = {
     },
 
     renderizarTodasEsteiras: function() {
+        this.atualizarGuiaToque();
         const agora = performance.now();
         this.efeitosEsteira = this.efeitosEsteira.filter(efeito => this.progressoDoEfeito(efeito, agora).opacidade > 0);
         if (this.modo === 'livre') return;
@@ -1671,18 +1670,11 @@ window.MotorMusica = {
         ctx.clearRect(0, 0, W, H);
 
         for (const col of Object.values(layout)) {
-            ctx.fillStyle = col.ehPreta ? '#05071948' : '#a3b9ff08';
-            ctx.fillRect(col.xPct * W, 0, col.wPct * W, H);
-            if (!col.ehPreta) {
-                ctx.fillStyle = '#b0bcff25';
-                ctx.fillRect(col.xPct * W, 0, 1, H);
-            }
+            if (col.ehPreta) continue;
+            ctx.fillStyle = '#34574118';
+            ctx.fillRect(col.xPct * W, 0, 1, H);
         }
-        for (let y = 20; y < H; y += 24) {
-            ctx.fillStyle = '#c9cbff12';
-            ctx.fillRect(0, y, W, 1);
-        }
-        const centro = this.desenharFaixaAcerto(ctx, W, H, pps);
+        const centro = H - Math.min(34, Math.max(20, H * .22));
         const regioes = compartilhado ? [true, false] : [harmonia];
         for (const base of regioes) {
             const faixa = coluna => {
@@ -1698,99 +1690,101 @@ window.MotorMusica = {
         const passo = harmonia ? this.passoAcorde : this.passoNota;
         for (const efeito of this.efeitosEsteira) {
             if (efeito.harmonia !== harmonia) continue;
-            const mapeamento = this.mapearNota(efeito.nota, harmonia);
-            const posicao = faixa(layout[mapeamento?.tecla]);
-            const col = mapeamento?.cor && posicao ? { ...posicao, cor: mapeamento.cor } : posicao;
-            if (!col) continue;
-            this.desenharAcerto(ctx, efeito, col, W, centro, pps, agora);
+            const coluna = faixa(layout[this.mapearNota(efeito.nota, harmonia)?.tecla]);
+            if (coluna) this.desenharAcerto(ctx, efeito, this.geometriaBolinha(coluna, W, H), centro, agora);
         }
-        for (let i = Math.max(0, passo - 6); i < notas.length; i++) {
+        for (let i = passo; i < notas.length; i++) {
             const item = notas[i];
-            const base = centro + (this.tempoMusicaSegundos - item.tInicio) * pps;
-            const altura = Math.max(7, item.durSegundos * pps - 2);
-            const topo = base - altura;
-            if (base < -4) break;
-            if (topo > H + 4) continue;
+            const distancia = (this.tempoMusicaSegundos - this.tempoDaChegada(item)) * pps;
+            const atual = i === passo;
+            if (!atual && centro + distancia < -20) break;
+            const pronto = atual && this.alvoPronto(item);
             const codigos = harmonia ? item.notas : [item.nota];
             for (const nota of codigos) {
                 const mapeamento = this.mapearNota(nota, harmonia);
-                const col = faixa(layout[mapeamento?.tecla]);
-                if (!col || this.acertosVisuais.has(this.chaveVisual(harmonia, item, nota))) continue;
+                const coluna = faixa(layout[mapeamento?.tecla]);
+                if (!coluna || this.acertosVisuais.has(this.chaveVisual(harmonia, item, nota))) continue;
+                const {x, raio} = this.geometriaBolinha(coluna, W, H);
+                const raioAlvo = raio + 3;
+                if (atual) this.desenharAlvo(ctx, x, centro, raioAlvo, pronto, harmonia);
+                const y = pronto ? centro : centro - raioAlvo + Math.min(distancia, -1 - (i - passo) * 5);
+                if (y + raio < 0) continue;
                 const figura = this.figuraDaNota(item.durTempos);
-                this.desenharBlocoNota(ctx, col, W, topo, altura, mapeamento, figura.cor, harmonia,
-                    item.idx === passo && this.emFaixa(item));
+                this.desenharBolinha(ctx, x, y, raio, mapeamento, figura.cor, pronto, harmonia);
             }
         }
     },
 
-    desenharBlocoNota: function(ctx, col, largura, topo, altura, nota, cor, harmonia, naFaixa) {
-        const x = col.xPct * largura + 1;
-        const w = Math.max(2, col.wPct * largura - 2);
+    geometriaBolinha: function(coluna, largura, altura) {
+        return {
+            x: (coluna.xPct + coluna.wPct / 2) * largura,
+            raio: Math.max(4, Math.min(16, coluna.wPct * largura * .38, altura * .13))
+        };
+    },
+
+    desenharAlvo: function(ctx, x, y, raio, pronto, harmonia) {
         ctx.save();
-        const grad = ctx.createLinearGradient(x, topo, x, topo + altura);
-        grad.addColorStop(0, cor + '75');
-        grad.addColorStop(.65, cor + 'c8');
-        grad.addColorStop(1, cor);
-        ctx.fillStyle = grad;
-        ctx.strokeStyle = naFaixa || harmonia ? '#fff1cc' : cor;
-        ctx.lineWidth = naFaixa ? 2 : 1;
-        if (harmonia) ctx.setLineDash([3, 2]);
-        if (naFaixa) {
-            ctx.shadowColor = cor;
-            ctx.shadowBlur = 9;
-        }
+        ctx.fillStyle = pronto ? '#e8edbc' : '#fff9e8df';
+        ctx.strokeStyle = pronto ? '#2c6047' : '#587455';
+        ctx.lineWidth = pronto ? 2.4 : 1.7;
+        if (harmonia) ctx.setLineDash([2.5, 2]);
         ctx.beginPath();
-        ctx.roundRect(x, topo, w, altura, 6);
+        ctx.arc(x, y, raio, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.shadowBlur = 0;
-        if (altura >= 13 && w >= 9) {
-            ctx.fillStyle = '#181d30';
-            ctx.font = '800 9px system-ui, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(nota.simbolo || nota.etiqueta, x + w / 2, topo + altura - 3, w - 1);
+        if (pronto) {
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x - 3, y + raio + 3);
+            ctx.lineTo(x, y + raio + 6);
+            ctx.lineTo(x + 3, y + raio + 3);
+            ctx.stroke();
         }
         ctx.restore();
     },
 
-    desenharAcerto: function(ctx, efeito, col, largura, centro, pps, agora) {
+    desenharBolinha: function(ctx, x, y, raio, nota, cor, pronto, harmonia) {
+        ctx.save();
+        ctx.fillStyle = pronto ? '#d9eb9e' : '#fff9ea';
+        ctx.strokeStyle = pronto ? '#2c6047' : '#46644f';
+        ctx.lineWidth = pronto ? 1.5 : 1.2;
+        if (harmonia) ctx.setLineDash([2.5, 2]);
+        ctx.beginPath();
+        ctx.arc(x, y, raio, 0, Math.PI * 2);
+        ctx.fill();
+        if (!pronto) {
+            ctx.fillStyle = cor + 'ab';
+            ctx.fill();
+        }
+        ctx.stroke();
+        if (raio >= 9) {
+            ctx.fillStyle = '#233c30';
+            ctx.font = `700 ${Math.min(11, raio * .76)}px system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(nota.simbolo || nota.etiqueta, x, y + .5, raio * 1.66);
+        }
+        ctx.restore();
+    },
+
+    desenharAcerto: function(ctx, efeito, {x, raio}, centro, agora) {
         const {preenchido, opacidade} = this.progressoDoEfeito(efeito, agora);
-        const x = col.xPct * largura + 3;
-        const w = Math.max(2, col.wPct * largura - 6);
-        const altura = Math.min(centro - 3, Math.max(19, efeito.durSegundos * pps - 3));
-        const alturaTinta = Math.min(altura, Math.max(4, altura * preenchido));
         ctx.save();
         ctx.globalAlpha = opacidade;
+        ctx.strokeStyle = '#377253';
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.roundRect(x, centro - altura, w, altura, 6);
-        ctx.clip();
-        ctx.fillStyle = '#08172edc';
-        ctx.fillRect(x, centro - altura, w, altura);
-        const brilho = ctx.createLinearGradient(x, centro - alturaTinta, x, centro);
-        brilho.addColorStop(0, '#f3fbff');
-        brilho.addColorStop(.16, col.cor);
-        brilho.addColorStop(1, '#233a70');
-        ctx.fillStyle = brilho;
-        ctx.fillRect(x, centro - alturaTinta, w, alturaTinta);
-        ctx.restore();
-
-        const idade = Math.max(0, (agora - efeito.inicio) / 1000);
-        if (idade >= .44 || efeito.reduzido) return;
-        const meio = x + w / 2;
-        ctx.save();
-        ctx.globalAlpha = 1 - idade / .44;
-        ctx.strokeStyle = col.cor;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.ellipse(meio, centro, 3 + idade * 56, 2 + idade * 17, 0, 0, Math.PI * 2);
+        ctx.arc(x, centro, raio + 3, -Math.PI / 2, preenchido * Math.PI * 2 - Math.PI / 2);
         ctx.stroke();
-        for (const faisca of efeito.faiscas) {
-            const px = meio + faisca.vx * idade;
-            const py = centro + faisca.vy * idade - 8;
-            ctx.fillStyle = faisca.raio > 2.2 ? '#fff5dc' : col.cor;
-            ctx.beginPath();
-            ctx.arc(px, py, faisca.raio * (1 - idade), 0, Math.PI * 2);
-            ctx.fill();
+        const idade = Math.max(0, (agora - efeito.inicio) / 1000);
+        if (idade < .44 && !efeito.reduzido) {
+            ctx.globalAlpha = opacidade * (1 - idade / .44);
+            for (const faisca of efeito.faiscas) {
+                ctx.fillStyle = faisca.raio > 2.2 ? '#bd8d44' : '#3f7755';
+                ctx.beginPath();
+                ctx.arc(x + faisca.vx * idade, centro + faisca.vy * idade - 8, faisca.raio * (1 - idade), 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
         ctx.restore();
     },
@@ -2110,22 +2104,10 @@ window.MotorMusica = {
 
     atualizarDisplays: function() {
         if (!this.catalogoMusicas.length) return;
-        const notaItem = this.notasNaEsteira[this.passoNota];
-        const alvo = this.mapearNota(notaItem?.nota);
-        const acordeItem = this.acordesNaEsteira[this.passoAcorde];
-        const rotuloNota = alvo ? [alvo.etiqueta, alvo.simbolo].filter(Boolean).join(' ') : '—';
-        const estado = document.getElementById('piano-estado-partida');
-        const nota = document.getElementById('piano-nota-atual');
-        if (estado && nota) {
-            const livre = this.modo === 'livre';
-            estado.hidden = livre && !this.desafioLivre;
-            if (livre) {
-                nota.textContent = this.encerrada ? 'Fim da tentativa' : (this.tabelaFrequencias[this.proximaNotaLivre]?.nome || '—');
-            } else if (this.tecladoCompartilhado()) {
-                nota.textContent = `Esq. ${acordeItem?.nome || '—'} · Dir. ${rotuloNota}`;
-            } else {
-                nota.textContent = this.pistasAtivas().melodia ? rotuloNota : (acordeItem?.nome || '—');
-            }
+        const titulo = document.querySelector('[data-titulo-piano]');
+        if (titulo) {
+            const musica = this.partituraAtual?.titulo || 'Piano do Chuíri';
+            titulo.textContent = this.modo === 'livre' ? 'Toque livre' : musica;
         }
 
         const progresso = document.getElementById('progresso-piano');
@@ -2146,31 +2128,59 @@ window.MotorMusica = {
             placar.querySelector('.piano-acertos').textContent = `${this.acertosParaVida}/10`;
         });
 
-        this.limparBrilhosTeclas();
+        this.atualizarGuiaToque(true);
+    },
 
-        if (this.modo === 'livre' && this.desafioLivre && !this.encerrada) {
-            document.getElementById('teclado-livre-agudo')
-                ?.querySelector(`[data-nota="${this.proximaNotaLivre}"]`)?.classList.add('alvo-brilhando');
+    atualizarGuiaToque: function(forcar = false) {
+        const guia = document.getElementById('piano-guia-toque');
+        if (!guia) return;
+        const livre = this.modo === 'livre';
+        const {melodia, base} = this.pistasAtivas();
+        const itemNota = this.notasNaEsteira[this.passoNota];
+        const itemAcorde = this.acordesNaEsteira[this.passoAcorde];
+        const duplo = this.usaPainelDuplo();
+        const tecladoNota = duplo ? 'teclado-dueto-melodia' : 'teclado-piano-completo';
+        const tecladoBase = this.tecladoCompartilhado() ? tecladoNota : 'teclado-dueto-harmonia';
+        const alvos = [];
+        if (livre) {
+            if (this.desafioLivre && !this.encerrada && this.proximaNotaLivre) {
+                alvos.push({id: 'teclado-livre-agudo', mapa: {
+                    tecla: this.proximaNotaLivre, etiqueta: this.tabelaFrequencias[this.proximaNotaLivre]?.nome
+                }});
+            }
+        } else {
+            if (melodia && this.alvoPronto(itemNota)) {
+                alvos.push({id: tecladoNota, mapa: this.mapearNota(itemNota.nota)});
+            }
+            if (base && this.alvoPronto(itemAcorde)) {
+                for (const nota of itemAcorde.notas) {
+                    if (!this.notasDoAcorde.has(nota)) alvos.push({id: tecladoBase, mapa: this.mapearNota(nota, true), harmonia: true});
+                }
+            }
         }
 
-        const iluminar = (id, nota, base = false) => {
-            const mapa = this.mapearNota(nota, base);
-            if (!mapa) return;
+        const visivel = livre ? this.desafioLivre && !this.encerrada : this.tocandoMusica;
+        const prontas = alvos.filter(({mapa}) => mapa);
+        const assinatura = JSON.stringify([livre, visivel, prontas]);
+        if (!forcar && this.assinaturaGuia === assinatura) return;
+        this.assinaturaGuia = assinatura;
+        guia.hidden = !visivel;
+        guia.dataset.pronto = String(prontas.length > 0);
+        const mensagem = prontas.length ? (livre ? 'Toque' : 'Toque agora') : 'Espere';
+        const etiqueta = [...new Set(prontas.map(({mapa}) =>
+            [mapa.etiqueta, mapa.simbolo].filter(Boolean).join(' ')))].join(' + ');
+        const texto = document.getElementById('piano-aviso-toque');
+        if (texto.textContent !== mensagem) texto.textContent = mensagem;
+        const nota = document.getElementById('piano-nota-atual');
+        if (nota.textContent !== etiqueta) nota.textContent = etiqueta;
+        document.getElementById('piano-estado-partida').hidden = livre && !this.desafioLivre;
+        this.limparBrilhosTeclas();
+        for (const {id, mapa, harmonia} of prontas) {
             const tecla = document.getElementById(id)?.querySelector(`[data-nota="${mapa.tecla}"]`);
-            if (!tecla) return;
-            tecla.classList.add(base ? 'harmonia-brilhando' : 'alvo-brilhando');
+            if (!tecla) continue;
+            tecla.classList.add(harmonia ? 'harmonia-brilhando' : 'alvo-brilhando');
             const simbolos = (tecla.dataset.oitavaAlvo || '').split(' ').filter(Boolean);
             if (mapa.simbolo && !simbolos.includes(mapa.simbolo)) tecla.dataset.oitavaAlvo = [...simbolos, mapa.simbolo].join(' ');
-        };
-
-        if (this.destinoModoToque !== null) return;
-        if (notaItem && this.pistasAtivas().melodia) {
-            iluminar('teclado-piano-completo', notaItem.nota);
-            iluminar('teclado-dueto-melodia', notaItem.nota);
-        }
-        if (this.pistasAtivas().base) {
-            const id = this.tecladoCompartilhado() ? 'teclado-dueto-melodia' : 'teclado-dueto-harmonia';
-            for (const nota of acordeItem?.notas || []) iluminar(id, nota, true);
         }
     },
 

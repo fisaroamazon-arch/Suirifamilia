@@ -127,6 +127,30 @@ try {
     motor.alterarTreino(true);
     const alvo = motor.notasNaEsteira[motor.passoNota];
     const vidas = motor.vidas;
+    assert.equal(motor.destinoModoToque, alvo.tInicio);
+    assert.equal(motor.alvoPronto(alvo), false, 'No seu toque espera a bolinha chegar ao alvo.');
+    const teclaSeguinte = motor.mapearNota(alvo.nota).tecla;
+    motor.avaliarNota(teclaSeguinte, 'solo', tecla, 2, [alvo.nota]);
+    assert.equal(motor.passoNota, 1, 'A nota ainda em queda não conta como acerto.');
+    assert.equal(motor.vidas, vidas);
+
+    const quadro = window.requestAnimationFrame;
+    const cancelarQuadro = window.cancelAnimationFrame;
+    window.cancelAnimationFrame(motor.animEsteiraId);
+    let proximoQuadro;
+    window.requestAnimationFrame = callback => {
+        proximoQuadro = callback;
+        return 1;
+    };
+    window.cancelAnimationFrame = () => {};
+    motor.iniciarAnimacaoEsteira();
+    const inicioTrajeto = motor.ultimoTimestamp;
+    for (let i = 1; i <= 5 && motor.destinoModoToque !== null; i++) proximoQuadro(inicioTrajeto + i * 80);
+    window.requestAnimationFrame = quadro;
+    window.cancelAnimationFrame = cancelarQuadro;
+    assert.equal(motor.alvoPronto(alvo), true);
+    assert.equal(motor.tempoMusicaSegundos, alvo.tInicio);
+
     motor.avaliarNota('C4', 'solo', tecla, 2, ['C4']);
     assert.equal(motor.passoNota, 1);
     assert.equal(motor.vidas, vidas);
