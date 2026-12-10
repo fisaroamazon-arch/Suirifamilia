@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { JSDOM } = require('jsdom');
 
 const window = { addEventListener() {} };
 const fonte = fs.readFileSync('src/pages/arcade.js', 'utf8');
@@ -36,3 +37,43 @@ for (const altura of [360, 400, 560, 690, 900, 1100]) {
 }
 
 console.log('Voador: aberturas distintas por nível e sem faixa reta no Avançado.');
+
+const mapa = new JSDOM(fs.readFileSync('jogos.html', 'utf8'), {
+    url: 'https://suiri.test/jogos.html',
+    runScripts: 'outside-only'
+});
+const tela = mapa.window;
+try {
+    const buscar = id => tela.document.getElementById(id);
+    tela.matchMedia = () => ({ matches: true });
+    tela.MotorFlappy = { iniciar(modo) { this.modo = modo; } };
+    tela.definirNivelAcao = (motor, nivel) => { motor.nivel = nivel; };
+    tela.GerenciadorArcade = {
+        abrirJogo() {},
+        voltarAcao() { tela.ArcadeFases.aoVoltar(); }
+    };
+    tela.eval(fs.readFileSync('src/pages/arcade-fases.js', 'utf8'));
+    tela.document.dispatchEvent(new tela.Event('DOMContentLoaded'));
+
+    const trocarPerfil = id => tela.localStorage.setItem('suiri_perfil_ativo', JSON.stringify({ id }));
+    trocarPerfil('primeiro');
+    buscar('arcade-mapa-jogar').click();
+    assert.equal(tela.MotorFlappy.nivel, 'amador');
+    assert.equal(tela.ArcadeFases.registrar('flappy', 2), false);
+    assert.equal(tela.ArcadeFases.registrar('flappy', 3), true);
+    assert.match(buscar('arcade-mapa-jogar').textContent, /Continuar · Fase 2/);
+    assert.equal(tela.ArcadeFases.registrar('flappy', 3), false);
+
+    const dificuldade = buscar('arcade-mapa-nivel');
+    dificuldade.value = 'moderado';
+    dificuldade.dispatchEvent(new tela.Event('change'));
+    assert.match(buscar('arcade-mapa-jogar').textContent, /Jogar · Fase 1/);
+    buscar('arcade-mapa-jogar').click();
+    assert.equal(tela.MotorFlappy.nivel, 'moderado');
+    trocarPerfil('segundo');
+    assert.equal(tela.ArcadeFases.registrar('flappy', 3), false);
+    assert.equal(tela.localStorage.getItem('suiri:arcade:fases:v1:segundo'), null);
+} finally {
+    tela.close();
+}
+console.log('Mapa: liberação de fases separada por dificuldade e perfil.');

@@ -46,7 +46,7 @@ window.BandaPiano = (() => {
         const inicio = ctx.currentTime;
         const duracao = Math.max(.045, evento.duracao * 60 / bpm);
         const ganho = ctx.createGain();
-        const volume = evento.volume / 127 * (evento.canal === 0 ? .19 : .12);
+        const volume = evento.volume / 127 * (evento.canal === 0 ? .26 : evento.canal === 1 ? .21 : .14);
         let fonte;
         if (evento.canal === 9 && evento.nota !== 36) {
             if (!ruido || ruido.sampleRate !== ctx.sampleRate) {

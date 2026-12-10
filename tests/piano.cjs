@@ -6,7 +6,8 @@ const dom = new JSDOM('<!doctype html><button id="tecla"></button>', { runScript
 const { window } = dom;
 try {
     for (const file of ['src/data/partituras.js', 'src/data/partituras-classicas.js',
-        'src/data/partituras-extras.js', 'src/features/kids/piano-banda.js', 'src/features/kids/piano.js']) {
+        'src/data/partituras-extras.js', 'src/features/kids/piano-fases.js',
+        'src/features/kids/piano-banda.js', 'src/features/kids/piano.js']) {
         window.eval(fs.readFileSync(file, 'utf8'));
     }
 
@@ -27,7 +28,33 @@ try {
     assert.equal(quinta.partes.length, 4);
     assert(quinta.duracao > 1800);
 
+    const trilhas = window.FasesPiano.montar(window.CATALOGO_MUSICAS);
+    assert.deepEqual(Object.values(trilhas).map(trilha => trilha.length), [20, 20, 20]);
+    const fases = Object.values(trilhas).flat();
+    assert.equal(new Set(fases.map(fase => fase.id)).size, window.CATALOGO_MUSICAS.length);
+    assert(fases.every(({ trecho }) => trecho.melodia[0].t === 0 &&
+        trecho.duracao > 0 && trecho.duracao <= 40 && trecho.melodia.length >= 2));
+    assert(trilhas.amador[0].nome.startsWith('A Canoa Virou'));
+    assert(trilhas.avancado.some(fase => fase.id === quinta.titulo && fase.trecho.duracao < 30));
+
     motor.catalogoMusicas = window.CATALOGO_MUSICAS;
+    motor.selecionarMusica(trilhas.amador[0].indice);
+    const acorde = motor.eventosBanda.find(evento => evento.canal === 1 && evento.duracao > .2);
+    const estaSoando = (acorde.tempo + acorde.duracao / 2) * 60 / motor.partituraAtual.bpm;
+    const tocarBanda = window.BandaPiano.tocar;
+    const retomadas = [];
+    window.BandaPiano.tocar = evento => retomadas.push(evento);
+    motor.tempoMusicaSegundos = estaSoando;
+    motor.alterarBanda(true);
+    motor.tocarBandaAte(estaSoando);
+    assert(retomadas.some(evento => evento.nota === acorde.nota &&
+        Math.abs(evento.duracao - acorde.duracao / 2) < .001), 'Retome o acorde que atravessa o ponto de entrada.');
+    const totalRetomadas = retomadas.length;
+    motor.tocarBandaAte(estaSoando);
+    assert.equal(retomadas.length, totalRetomadas);
+    motor.alterarBanda(false);
+    window.BandaPiano.tocar = tocarBanda;
+
     motor.selecionarEstilo('classicas');
     motor.selecionarMusica(motor.catalogoMusicas.findIndex(musica => musica.titulo.startsWith('Para Elisa')));
     assert.equal(motor.notasNaEsteira[0].nota, 'E5');

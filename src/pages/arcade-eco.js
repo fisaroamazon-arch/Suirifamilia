@@ -72,6 +72,7 @@ window.MotorEco = (() => {
         const texto = rodadas === 10 ? 'Você completou as 10 rodadas!' :
             `Fim da partida · ${rodadas} ${rodadas === 1 ? 'rodada completa' : 'rodadas completas'}`;
         mudarFase('fim', texto);
+        if (window.ArcadeFases?.falhou('eco')) return;
         comecar.focus({ preventScroll: true });
     }
 
@@ -95,6 +96,7 @@ window.MotorEco = (() => {
             return;
         }
         rodadas++;
+        if (window.ArcadeFases?.registrar('eco', sequencia.length)) return;
         if (rodadas === 10) {
             concluir();
             return;
@@ -128,7 +130,7 @@ window.MotorEco = (() => {
             mudarFase('pronto', 'Toque em Começar e escute a primeira sequência.');
             comecar.focus({ preventScroll: true });
         },
-        iniciar() {
+        iniciar(quantidade = window.ArcadeFases?.ativa('eco')?.valor ?? 3) {
             AudioMotor.obterCtx();
             if (fase === 'pausado') {
                 tocarSequencia();
@@ -139,7 +141,7 @@ window.MotorEco = (() => {
             rodadas = 0;
             usouLuzes = false;
             sequencia = [];
-            for (let i = 0; i < 3; i++) acrescentarNota();
+            for (let i = 0; i < quantidade; i++) acrescentarNota();
             tocarSequencia();
         },
         escutarNovamente() {

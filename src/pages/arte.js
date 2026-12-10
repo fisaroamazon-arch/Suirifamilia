@@ -30,6 +30,8 @@
     let pincel = 'pincel';
     let cor = obter('cor-livre').value;
     let traco = null;
+    const faseMapa = window.ArcadeFases?.lerFaseArte();
+    const concluirFase = document.getElementById('arte-concluir-fase');
     let revisaoModelo = 0;
     let quadro = 0;
     let antesDeRedimensionar = null;
@@ -317,6 +319,7 @@
         rascunho.clearRect(0, 0, papel.width, papel.height);
         registrar(feito.antes);
         desenhar();
+        if (faseMapa && feito.pincel !== 'borracha') concluirFase.disabled = false;
     }
 
     papel.addEventListener('pointerdown', evento => {
@@ -579,5 +582,13 @@
     mostrarPaginas();
     atualizarPrevia();
     ajustarPapel();
+    if (faseMapa) {
+        const painel = document.getElementById('arte-fase');
+        painel.hidden = false;
+        painel.querySelector('span').textContent = 'Fase ' + faseMapa.valor + ' · ' + faseMapa.meta;
+        concluirFase.addEventListener('click', () => window.ArcadeFases.concluirArte(faseMapa));
+        if (faseMapa.valor === 1) carregarModelo('flor', 'Flor', 'assets/images/arte/flor.svg', true);
+        if (faseMapa.valor === 2) carregarModelo('casa', 'Casa', 'assets/images/arte/casa.svg', true);
+    }
     new ResizeObserver(ajustarPapel).observe(obter('folha'));
 })();

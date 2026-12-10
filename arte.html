@@ -5,17 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <title>Espaço Arte · Suiri Família</title>
-    <link rel="stylesheet" href="styles/pages/arte.css?v=1ab3264fdef4">
+    <link rel="stylesheet" href="styles/pages/arte.css?v=edcd56b107a9">
     <script src="src/data/desenhos-arte.js?v=3ce33393256b" defer></script>
-    <script src="src/pages/arte.js?v=a7d71712ae1c" defer></script>
+    <script src="src/pages/arcade-fases.js?v=9ed0856c0e3c" defer></script>
+    <script src="src/pages/arte.js?v=e63adc522e41" defer></script>
 </head>
 <body>
     <main class="atelier">
         <header class="cabecalho">
-            <a href="jogos.html" class="voltar">‹ Arcade</a>
+            <a href="jogos.html" class="voltar">‹ Mapa</a>
             <h1>Espaço Arte</h1>
             <button type="button" id="abrir-ferramentas" aria-haspopup="dialog"><span class="cor-ativa" aria-hidden="true"></span> Ferramentas</button>
         </header>
+        <div id="arte-fase" class="arte-fase" hidden>
+            <span></span>
+            <button type="button" id="arte-concluir-fase" disabled>Concluir desenho</button>
+        </div>
 
         <div class="folha" id="folha">
             <canvas id="papel" width="640" height="640" aria-label="Área de desenho. Use o dedo ou o mouse para desenhar."></canvas>
@@ -25,7 +30,7 @@
         <dialog id="ferramentas-arte" aria-labelledby="titulo-ferramentas-arte">
             <header class="cabecalho-ferramentas">
                 <h2 id="titulo-ferramentas-arte">Ferramentas</h2>
-                <button type="button" id="fechar-ferramentas" aria-label="Voltar para a folha">Concluir</button>
+                <button type="button" id="fechar-ferramentas">Voltar ao desenho</button>
             </header>
             <section class="ferramentas" aria-label="Ferramentas de desenho">
                 <div class="linha">
@@ -63,7 +68,7 @@
                 <button id="desfazer" type="button" disabled>↶ Desfazer</button>
                 <button id="refazer" type="button" disabled>↷ Refazer</button>
                 <button id="folha-nova" type="button">Folha em branco</button>
-                <button id="baixar-arte" type="button">Salvar PNG</button>
+                <button id="baixar-arte" type="button">Salvar desenho</button>
             </div>
 
             <button id="tela-cheia-arte" type="button" hidden>Entrar em tela cheia</button>

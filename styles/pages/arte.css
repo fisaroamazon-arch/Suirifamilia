@@ -28,6 +28,15 @@ body {
 }
 .cabecalho, .caderno header { display: flex; align-items: center; gap: 12px; }
 .cabecalho { padding: 5px 8px; gap: clamp(5px, 2vw, 12px); }
+.arte-fase:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    font-size: .78rem;
+}
+.arte-fase button { min-width: max-content; }
 h1, h2 { margin: 0; letter-spacing: -.03em; }
 h1 { font-size: clamp(16px, 5vw, 25px); margin-right: auto; }
 h2 { font-size: 18px; }

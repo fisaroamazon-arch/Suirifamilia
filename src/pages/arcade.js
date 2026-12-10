@@ -478,6 +478,7 @@
                     this.telaAtiva = 'menu';
                     document.body.dataset.arcadeTela = 'menu';
                     document.getElementById('rotulo-voltar-arcade').textContent = 'Vila';
+                    window.ArcadeFases?.aoVoltar();
                 }
             },
 
@@ -504,7 +505,7 @@
                     menu.innerHTML = this.menusAntesDaPartida.get(idJogo);
                 }
                 if (this.motorAtivo()) atualizarNivelNoMenu(menu, this.motorAtivo().nivel);
-                document.getElementById('rotulo-voltar-arcade').textContent = 'Arcade';
+                document.getElementById('rotulo-voltar-arcade').textContent = 'Mapa';
                 document.querySelectorAll(`#tela-${idJogo} [data-arcade-imagem]`).forEach(img => {
                     const parado = matchMedia('(prefers-reduced-motion: reduce)').matches ? '-parado' : '';
                     img.src = `assets/images/kids/${img.dataset.arcadeImagem}${parado}.webp`;
@@ -1151,6 +1152,7 @@
                         } else {
                             AudioMotor.tocarEfeito('bloco');
                         }
+                        if (window.ArcadeFases?.registrar('flappy', this.obstaculosPassados)) return;
                     }
 
                     if (ob.x < -80) this.obstaculos.splice(i, 1);
@@ -1381,6 +1383,7 @@
                     (novoRecorde ? 'Novo melhor voo neste cenário!' : '');
                 this.parar();
                 tentarVibrar(60);
+                if (window.ArcadeFases?.falhou('flappy')) return;
                 const ov = document.getElementById('over-flappy');
                 const tituloModo = this.modo === 2 ? 'Dueto Aéreo Finalizado!' : 'Fim do Voo!';
                 ov.innerHTML = `
@@ -1392,10 +1395,10 @@
                         <div style="display:flex; flex-direction:column; gap:8px;">
                             <button class="btn-acao-jogo" onclick="MotorFlappy.iniciar(${this.modo}, ${Boolean(corrida)})">${corrida ? 'Correr de novo' : 'Jogar novamente'}</button>
                             ${melhor && !corrida ? '<button type="button" class="btn-acao-jogo flappy-corrida" onclick="MotorFlappy.iniciar(1, true)">Correr contra meu melhor voo</button>' : ''}
-                            <button class="btn-acao-jogo" style="background:#0284c7; border-bottom-color:#0369a1;" onclick="MotorFlappy.iniciar(${this.modo === 1 ? 2 : 1})">${this.modo === 1 ? '👥 Modo 2 Jogadores (Dueto)' : '👤 Modo 1 Jogador (Solo)'}</button>
+                            <button class="btn-acao-jogo" style="background:#0284c7; border-bottom-color:#0369a1;" onclick="MotorFlappy.iniciar(${this.modo === 1 ? 2 : 1})">${this.modo === 1 ? 'Voo em dupla' : 'Voo solo'}</button>
                         </div>
                         <button class="btn-link-voltar" onclick="GerenciadorArcade.escolherPartida()">Opções da partida</button>
-                        <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao Menu</button>
+                        <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                     </div>
                 `;
                 ov.style.display = 'flex';
@@ -1488,9 +1491,9 @@
                 }
             },
 
-            iniciar: function(modoEscolhido = 1) {
+            iniciar: function(modoEscolhido = 1, faseInicial = 1) {
                 this.modo = modoEscolhido;
-                this.faseAtual = 1;
+                this.faseAtual = this.modo === 1 ? faseInicial : 1;
                 const nivel = niveisAcao[this.nivel].quebrablocos;
                 this.vidas = nivel.vidas;
                 this.totalDestruidos = 0;
@@ -1518,7 +1521,7 @@
                     GerenciadorArcade.controlarBarraSuperior(true);
                     hudNormal.style.display = 'flex';
                     hudPong.style.display = 'none';
-                    document.getElementById('placar-quebrablocos-fase').textContent = '1';
+                    document.getElementById('placar-quebrablocos-fase').textContent = this.faseAtual;
                     document.getElementById('placar-quebrablocos-vidas').textContent = this.vidas;
                     document.getElementById('placar-quebrablocos-blocos').textContent = '0';
                     document.getElementById('placar-quebrablocos-moedas').textContent = '0';
@@ -1673,6 +1676,7 @@
                             this.bola.vx = offset * 4.4 * ritmo;
                             AudioMotor.tocarTom(620, 0.08);
                             tentarVibrar(15);
+                            if (window.ArcadeFases?.registrar('pong', ++this.rebatidasSeguidas)) return;
                         }
                     }
 
@@ -1711,6 +1715,7 @@
                             .75 * (Math.sign(this.bola.vx) || 1) : offset * 4.4 * ritmo;
                         AudioMotor.tocarTom(550, 0.08);
                         tentarVibrar(15);
+                        if (this.modo === 2 && window.ArcadeFases?.registrar('pong', ++this.rebatidasSeguidas)) return;
                     }
                 }
 
@@ -1726,6 +1731,7 @@
                         GerenciadorArcade.adicionarMoedas(3);
                         document.getElementById('placar-quebrablocos-fase').textContent = this.faseAtual;
                         document.getElementById('placar-quebrablocos-moedas').textContent = this.moedasGanhas;
+                        if (window.ArcadeFases?.registrar('quebrablocos', this.faseAtual - 1)) return;
                         const centro = this.skate.x + this.skate.w / 2;
                         this.skate.w = Math.max(Math.min(skateMinimo, this.canvas.width * .35), this.skate.w - 4);
                         this.moverSkate(false, centro);
@@ -1803,6 +1809,8 @@
             },
 
             resetarBolaPong: function(direcaoY) {
+                this.rebatidasSeguidas = 0;
+                if (this.modo === 2) window.ArcadeFases?.registrar('pong', 0);
                 this.bola.x = this.canvas.width / 2;
                 this.bola.y = this.canvas.height / 2;
                 const ritmo = niveisAcao[this.nivel].quebrablocos.ritmo;
@@ -1939,6 +1947,7 @@
                 this.parar();
                 tentarVibrar(60);
                 GerenciadorArcade.controlarBarraSuperior(true);
+                if (window.ArcadeFases?.falhou(this.modo === 2 ? 'pong' : 'quebrablocos')) return;
                 const ov = document.getElementById('over-quebrablocos');
 
                 if (this.modo === 2) {
@@ -1950,11 +1959,11 @@
                             <p>${vencedor}<br>
                             Placar final: <strong>${this.pontosJ1}</strong> a <strong>${this.pontosJ2}</strong></p>
                             <div style="display:flex; flex-direction:column; gap:8px;">
-                                <button class="btn-acao-jogo" onclick="MotorQuebraBlocos.iniciar(2)">Jogar Outra Partida (2P)</button>
-                                <button class="btn-acao-jogo" style="background:#0284c7; border-bottom-color:#0369a1;" onclick="MotorQuebraBlocos.iniciar(1)">Modo Solo (Quebra-Blocos)</button>
+                                <button class="btn-acao-jogo" onclick="MotorQuebraBlocos.iniciar(2)">Jogar de novo em dupla</button>
+                                <button class="btn-acao-jogo" style="background:#0284c7; border-bottom-color:#0369a1;" onclick="MotorQuebraBlocos.iniciar(1)">Quebra-Blocos solo</button>
                             </div>
                             <button class="btn-link-voltar" onclick="GerenciadorArcade.escolherPartida()">Opções da partida</button>
-                            <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao Menu</button>
+                            <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                         </div>
                     `;
                 } else {
@@ -1965,11 +1974,11 @@
                             Blocos destruídos: <strong>${this.totalDestruidos}</strong><br>
                             <span style="color:#b45309; font-weight:900; font-size:14px; margin-top:4px; display:inline-block;">+${this.moedasGanhas} Moedas conquistadas!</span></p>
                             <div style="display:flex; flex-direction:column; gap:8px;">
-                                <button class="btn-acao-jogo" onclick="MotorQuebraBlocos.iniciar(1)">Jogar Novamente</button>
-                                <button class="btn-acao-jogo" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border-bottom-color:#075985;" onclick="MotorQuebraBlocos.iniciar(2)">👥 Jogar Duelo (Skate Pong)</button>
+                                <button class="btn-acao-jogo" onclick="MotorQuebraBlocos.iniciar(1)">Jogar de novo</button>
+                                <button class="btn-acao-jogo" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border-bottom-color:#075985;" onclick="MotorQuebraBlocos.iniciar(2)">Skate Pong em dupla</button>
                             </div>
                             <button class="btn-link-voltar" onclick="GerenciadorArcade.escolherPartida()">Opções da partida</button>
-                            <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao Menu</button>
+                            <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                         </div>
                     `;
                 }
@@ -2223,6 +2232,7 @@
                 document.getElementById('placar-bolhas-estouradas-j2').textContent = this.estouradasJ2;
                 const moedas = Math.floor((anterior + j1 + j2) / 20) - Math.floor(anterior / 20);
                 if (moedas) GerenciadorArcade.adicionarMoedas(moedas);
+                if (this.modo === 'solo') window.ArcadeFases?.registrar('bolhas', this.estouradasJ1);
                 return moedas;
             },
 
@@ -2469,6 +2479,7 @@
                 this.parar();
                 tentarVibrar([60, 50, 60]);
                 GerenciadorArcade.controlarBarraSuperior(true);
+                if (window.ArcadeFases?.falhou('bolhas')) return;
                 const ov = document.getElementById('over-bolhas');
                 if (!ov) return;
                 const nomeJ1 = GerenciadorArcade.obterNomeUsuario();
@@ -2490,11 +2501,11 @@
                             Shuiri (Rosa): <strong>${this.estouradasJ2}</strong> bolhas<br>
                             <span style="color:#b45309; font-weight:900; font-size:14px; margin-top:4px; display:inline-block;">+${moedas} Moedas conquistadas! 🪙</span></p>
                             <div style="display:flex; flex-direction:column; gap:8px;">
-                                <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('rush')">Jogar Outro Rush (3 Min)</button>
-                                <button class="btn-acao-jogo" style="background:#0284c7; border-bottom-color:#0369a1;" onclick="MotorBolhas.iniciarModo('solo')">Modo Sobrevivência (1P)</button>
+                                <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('rush')">Jogar outra corrida</button>
+                                <button class="btn-acao-jogo" style="background:#0284c7; border-bottom-color:#0369a1;" onclick="MotorBolhas.iniciarModo('solo')">Sobrevivência solo</button>
                             </div>
                             <button class="btn-link-voltar" onclick="GerenciadorArcade.escolherPartida()">Opções da partida</button>
-                            <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao Menu</button>
+                            <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                         </div>
                     `;
                 } else if (this.modo === 'duelo') {
@@ -2522,11 +2533,11 @@
                                 Shuiri (Rosa): <strong>${this.estouradasJ2}</strong> bolhas (${this.vidasJ2} vidas)
                             </p>
                             <div style="display:flex; flex-direction:column; gap:8px;">
-                                <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('duelo')">Jogar Novamente (Duelo)</button>
-                                <button class="btn-acao-jogo" style="background:#0284c7; border-bottom-color:#0369a1;" onclick="MotorBolhas.iniciarModo('solo')">Modo Solo (1 Jogador)</button>
+                                <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('duelo')">Jogar outro duelo</button>
+                                <button class="btn-acao-jogo" style="background:#0284c7; border-bottom-color:#0369a1;" onclick="MotorBolhas.iniciarModo('solo')">Jogar solo</button>
                             </div>
                             <button class="btn-link-voltar" onclick="GerenciadorArcade.escolherPartida()">Opções da partida</button>
-                            <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao Menu</button>
+                            <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                         </div>
                     `;
                 } else {
@@ -2538,12 +2549,12 @@
                             Bolhas estouradas: <strong>${this.estouradasJ1}</strong><br>
                             <span style="color:#b45309; font-weight:900; font-size:14px; margin-top:4px; display:inline-block;">+${moedas} Moedas faturadas!</span></p>
                             <div style="display:flex; flex-direction:column; gap:8px;">
-                                <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('solo')">Jogar Novamente</button>
-                                <button class="btn-acao-jogo" style="background:linear-gradient(135deg, #ec4899 0%, #db2777 100%); border-bottom-color:#9d174d;" onclick="MotorBolhas.iniciarModo('duelo')">👥 Jogar Duelo (2P)</button>
-                                <button class="btn-acao-jogo" style="background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border-bottom-color:#b45309;" onclick="MotorBolhas.iniciarModo('rush')">⚡ Modo Rush (3 Minutos)</button>
+                                <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('solo')">Jogar de novo</button>
+                                <button class="btn-acao-jogo" style="background:linear-gradient(135deg, #ec4899 0%, #db2777 100%); border-bottom-color:#9d174d;" onclick="MotorBolhas.iniciarModo('duelo')">Duelo em dupla</button>
+                                <button class="btn-acao-jogo" style="background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border-bottom-color:#b45309;" onclick="MotorBolhas.iniciarModo('rush')">Corrida de bolhas</button>
                             </div>
                             <button class="btn-link-voltar" onclick="GerenciadorArcade.escolherPartida()">Opções da partida</button>
-                            <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao Menu</button>
+                            <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                         </div>
                     `;
                 }
@@ -2566,6 +2577,13 @@
             tabuleiro: Array(9).fill(''),
             turno: 'X',
             fim: false,
+
+            prepararFase: function(fase) {
+                this.dificuldade = ['treino', 'intermediario', 'desafio'][fase - 1];
+                document.querySelector('#velha-nivel select').value = this.dificuldade;
+                this.proximoInicio.ia = 'X';
+                this.trocarModo('ia');
+            },
 
             trocarModo: function(novoModo) {
                 this.modo = novoModo;
@@ -2671,9 +2689,11 @@
                     document.getElementById('status-velha').textContent = `Vez de ${vezNome}`;
                 } else {
                     if (this.turno !== 'X') return;
+                    const bloqueou = window.ArcadeFases?.ativa('velha')?.valor === 2 && this.casasQueFechamTrinca('O').has(i);
                     this.marcar(i, 'X');
                     AudioMotor.tocarSomCaneta(0.12);
                     tentarVibrar(25);
+                    if (bloqueou && window.ArcadeFases.registrar('velha', 2)) return;
 
                     const vitoriaInfo = this.checarVitoria('X');
                     if (vitoriaInfo) return this.vitoria('X', vitoriaInfo);
@@ -2841,6 +2861,7 @@
                     } else {
                         document.getElementById('status-velha').innerHTML = '<strong style="color:#ef4444;">O Chuíri fechou a trinca desta vez!</strong>';
                     }
+                    this.resultadoFase(p === 'X');
                 }
             },
 
@@ -2848,6 +2869,15 @@
                 this.fim = true;
                 this.atualizarDica();
                 document.getElementById('status-velha').innerHTML = '<strong>Deu velha! Ninguém riscou a trinca.</strong>';
+                if (this.modo === 'ia') this.resultadoFase(true);
+            },
+
+            resultadoFase: function(bomResultado) {
+                const fase = window.ArcadeFases?.ativa('velha');
+                if (!fase) return;
+                if (fase.valor === 1 || (fase.valor === 3 && bomResultado)) {
+                    window.ArcadeFases.registrar('velha', fase.valor);
+                } else window.ArcadeFases.falhou('velha');
             }
         };
 
@@ -3100,6 +3130,7 @@
                 } else {
                     window.RecordesArcade?.registrar('memoria', modalidade, -this.jogadas, `${this.jogadas} jogadas`);
                 }
+                if (this.modo === 'solo' && window.ArcadeFases?.registrar('memoria', this.totalPares)) return;
                 const ov = document.getElementById('over-memoria');
                 const cont = document.getElementById('dialogo-memoria-conteudo');
                 if (!ov || !cont || GerenciadorArcade.telaAtiva !== 'memoria') return;
@@ -3124,10 +3155,10 @@
                             <span style="color:#b45309; font-weight:900; font-size:13px; margin-top:4px; display:inline-block;">+${premio} moedas conquistadas! 🪙</span>
                         </p>
                         <div style="display:flex; flex-direction:column; gap:8px;">
-                            <button class="btn-acao-jogo" onclick="MotorMemoria.iniciar()">Jogar Outra Partida (2P)</button>
-                            <button class="btn-acao-jogo" style="background:#0284c7; border-bottom-color:#0369a1;" onclick="MotorMemoria.trocarModo('solo')">Modo Solo (1 Jogador)</button>
+                            <button class="btn-acao-jogo" onclick="MotorMemoria.iniciar()">Jogar de novo em dupla</button>
+                            <button class="btn-acao-jogo" style="background:#0284c7; border-bottom-color:#0369a1;" onclick="MotorMemoria.trocarModo('solo')">Jogar solo</button>
                         </div>
-                        <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao Menu</button>
+                        <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                     `;
                 } else {
                     cont.innerHTML = `
@@ -3137,10 +3168,10 @@
                             <span style="color:#b45309; font-weight:900; font-size:14px; margin-top:4px; display:inline-block;">+${premio} moedas conquistadas! 🪙</span>
                         </p>
                         <div style="display:flex; flex-direction:column; gap:8px;">
-                            <button class="btn-acao-jogo" onclick="MotorMemoria.iniciar()">Jogar Novamente</button>
+                            <button class="btn-acao-jogo" onclick="MotorMemoria.iniciar()">Jogar de novo</button>
                             <button class="btn-acao-jogo" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border-bottom-color:#075985;" onclick="MotorMemoria.trocarModo('2p')">👥 Duelo (2 Jogadores)</button>
                         </div>
-                        <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao Menu</button>
+                        <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                     `;
                 }
                 ov.style.display = 'flex';
