@@ -74,6 +74,8 @@ window.MotorCampo = (() => {
             RecordesArcade.registrar('campo', nivel.nome, -tempo, texto);
             recado.textContent = 'Você encontrou todas as casas seguras!';
             AudioMotor.tocarEfeito('par');
+            const faseMapa = window.ArcadeFases?.ativa('campo');
+            if (faseMapa) window.ArcadeFases.registrar('campo', faseMapa.valor);
             return;
         }
         atingida.botao.dataset.campoAtingida = 'sim';
@@ -86,6 +88,7 @@ window.MotorCampo = (() => {
         recado.textContent = 'Essa casa tinha uma mina. Quer tentar outro tabuleiro?';
         AudioMotor.tocarEfeito('impacto');
         tentarVibrar(40);
+        window.ArcadeFases?.falhou('campo');
     }
 
     function jogar(indice, marcar = modoBandeira.getAttribute('aria-pressed') === 'true') {

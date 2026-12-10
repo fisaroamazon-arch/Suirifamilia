@@ -131,6 +131,14 @@
     background: #b9a7d3;
 }
 #piano-configuracoes section { margin-bottom: 8px; }
+.piano-ajustes-adicionais {
+    margin-top: 9px;
+    padding: 7px 9px;
+    border: 1px solid #c3aec95e;
+    border-radius: 12px;
+}
+.piano-ajustes-adicionais summary { padding: 5px 0; cursor: pointer; font-weight: 750; }
+.piano-ajustes-adicionais .piano-midi { margin-top: 6px; }
 .piano-velocidade { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; margin-block: 5px; font-size: .78rem; }
 .piano-velocidade .painel-velocidade-bichinhos { margin: 0; }
 .piano-ritmo { display: grid; gap: .4rem; justify-items: start; }

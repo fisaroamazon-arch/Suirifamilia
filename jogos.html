@@ -9,8 +9,8 @@
     <title>Suiri Gestão Familiar - Arcade do Chuíri</title>
     <link rel="stylesheet" href="styles/pages/jogos.css?v=9b97da6fab58">
 <link rel="stylesheet" href="styles/themes.css?v=3911cf04fce3">
-    <link rel="stylesheet" href="styles/pages/arcade-vila.css?v=a6cee632c010">
-    <link rel="stylesheet" href="styles/pages/piano.css?v=e1526a2be3d8">
+    <link rel="stylesheet" href="styles/pages/arcade-vila.css?v=ab8a510525cc">
+    <link rel="stylesheet" href="styles/pages/piano.css?v=2e260dc92bed">
 </head>
 <body class="arcade-page" data-arcade-tela="menu">
 
@@ -33,31 +33,59 @@
             </div>
         </div>
 
-        <!-- MENU PRINCIPAL EM GRELHA 2 COLUNAS -->
         <main id="menu-arcade" aria-labelledby="arcade-titulo">
             <div class="titulo-arcade">
                 <div>
                     <h1 id="arcade-titulo">Arcade do Chuíri</h1>
-                    <p>Escolha um jogo para brincar só ou em dupla.</p>
+                    <p>Escolha um jogo e siga pela rua de fases.</p>
                 </div>
                 <picture>
                     <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/kids/padrao-parado.webp">
                     <img src="assets/images/kids/padrao.webp" alt="" decoding="async" width="142" height="252">
                 </picture>
-        </div>
+            </div>
 
-            <button type="button" class="arcade-recordes-abrir" onclick="RecordesArcade.abrir()">
-                <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M8 20h8m-4-4v4m-4-9H6a3 3 0 0 1-3-3V6h5m8 5h2a3 3 0 0 0 3-3V6h-5M8 4h8v7a4 4 0 0 1-8 0z"/></svg>
-                <span>Recordes</span><span class="arcade-recordes-seta" aria-hidden="true">›</span>
-            </button>
-            <a class="entrada-arte" href="arte.html">
+            <section id="arcade-mapa" class="arcade-mapa" aria-labelledby="arcade-mapa-jogo">
+                <div class="arcade-mapa-cabecalho">
+                    <div>
+                        <h2 id="arcade-mapa-jogo" tabindex="-1">Chuíri Voador</h2>
+                        <p id="arcade-mapa-status" role="status"></p>
+                    </div>
+                    <button type="button" id="arcade-ver-jogos" class="arcade-mapa-secundario">Ver jogos</button>
+                </div>
+                <div class="arcade-mapa-seletores">
+                    <label>Dificuldade
+                        <select id="arcade-mapa-nivel">
+                            <option value="amador">Amador</option>
+                            <option value="moderado">Moderado</option>
+                            <option value="avancado">Avançado</option>
+                        </select>
+                    </label>
+                    <label hidden>Escolher fase
+                        <select id="arcade-mapa-fases"></select>
+                    </label>
+                </div>
+                <div id="arcade-mapa-rua" class="arcade-mapa-rua" aria-label="Rua de fases"></div>
+                <p id="arcade-mapa-meta" class="arcade-mapa-meta"></p>
+                <div class="arcade-mapa-acoes">
+                    <button type="button" id="arcade-mapa-jogar" class="btn-acao-jogo">Jogar fase</button>
+                    <button type="button" id="arcade-mapa-avulsa" class="arcade-mapa-secundario">Jogar sem fases</button>
+                </div>
+            </section>
+
+            <section id="arcade-escolher-jogo" class="arcade-escolher-jogo" aria-labelledby="arcade-todos-titulo" hidden>
+            <div class="arcade-mapa-cabecalho">
+                <h2 id="arcade-todos-titulo" tabindex="-1">Escolher jogo</h2>
+                <button type="button" id="arcade-fechar-jogos" class="arcade-mapa-secundario">Voltar ao mapa</button>
+            </div>
+            <a class="entrada-arte" href="arte.html" data-arcade-jogo="arte">
                 <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 4a12 12 0 1 0 0 24h1a2.6 2.6 0 0 0 1.9-4.4 1.9 1.9 0 0 1 1.4-3.2H24a4 4 0 0 0 4-4.1A12 12 0 0 0 16 4Z"/><circle cx="10" cy="14" r="1.6"/><circle cx="15" cy="10" r="1.6"/><circle cx="21" cy="12" r="1.6"/><circle cx="9.5" cy="20" r="1.6"/></svg>
                 <span><strong>Espaço Arte</strong><small>Desenhe com o dedo ou escolha uma página para colorir.</small></span>
                 <span class="entrada-arte-seta" aria-hidden="true">›</span>
             </a>
             <div class="grade-menu-arcade">
                 <!-- JOGO 1: FLAPPY -->
-                <button type="button" class="card-jogo-grade card-flappy" data-arcade-jogo="flappy" onclick="GerenciadorArcade.abrirJogo('flappy')">
+                <button type="button" class="card-jogo-grade card-flappy" data-arcade-jogo="flappy">
                     <span class="icone-jogo-grade" style="color:#0284c7;" aria-hidden="true">
                         <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><path d="m4.5 16.5-1.5 3 3-1.5M12 15l-3-3m5.5-2.5L16 8m-6.5 4.5L11 11M9 6l6 6M12 3l9 9-4.5 4.5-9-9L12 3z"/></svg>
                     </span>
@@ -67,17 +95,24 @@
                 </button>
 
                 <!-- JOGO 2: QUEBRA-BLOCOS / SKATE PONG -->
-                <button type="button" class="card-jogo-grade card-quebrablocos" data-arcade-jogo="quebrablocos" onclick="GerenciadorArcade.abrirJogo('quebrablocos')">
+                <button type="button" class="card-jogo-grade card-quebrablocos" data-arcade-jogo="quebrablocos">
                     <span class="icone-jogo-grade" style="color:#ef4444;" aria-hidden="true">
                         <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><rect width="18" height="6" x="3" y="3" rx="2"/><rect width="18" height="6" x="3" y="11" rx="2"/><circle cx="12" cy="20" r="2"/></svg>
                     </span>
-                    <strong class="arcade-card-titulo">Quebra-Blocos & Pong</strong>
-                    <span class="arcade-card-descricao">Quebre blocos ou jogue Pong.</span>
-                    <span class="tag-premio-card">5 blocos = 1 🪙</span>
+                    <strong class="arcade-card-titulo">Quebra-Blocos</strong>
+                    <span class="arcade-card-descricao">Rebata a bola para quebrar os blocos.</span>
+                </button>
+
+                <button type="button" class="card-jogo-grade card-quebrablocos" data-arcade-jogo="pong">
+                    <span class="icone-jogo-grade" style="color:#0284c7;" aria-hidden="true">
+                        <svg class="icone-svg" width="26" height="26" viewBox="0 0 24 24"><path d="M4 5h16M4 19h16"/><circle cx="12" cy="12" r="2"/></svg>
+                    </span>
+                    <strong class="arcade-card-titulo">Skate Pong</strong>
+                    <span class="arcade-card-descricao">Troque rebatidas em dupla.</span>
                 </button>
 
                 <!-- JOGO 3: TECLADO MÁGICO / APRENDA A TOCAR -->
-                <button type="button" class="card-jogo-grade card-simon" data-arcade-jogo="simon" onclick="GerenciadorArcade.abrirJogo('simon', true)">
+                <button type="button" class="card-jogo-grade card-simon" data-arcade-jogo="simon">
                     <span class="icone-jogo-grade" style="color:#f59e0b;" aria-hidden="true">
                         <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                     </span>
@@ -87,7 +122,7 @@
                 </button>
 
                 <!-- JOGO 4: ESTOURAR BOLHAS -->
-                <button type="button" class="card-jogo-grade card-bolhas" data-arcade-jogo="bolhas" onclick="GerenciadorArcade.abrirJogo('bolhas')">
+                <button type="button" class="card-jogo-grade card-bolhas" data-arcade-jogo="bolhas">
                     <span class="icone-jogo-grade" style="color:#0284c7;" aria-hidden="true">
                         <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="2"/></svg>
                     </span>
@@ -97,7 +132,7 @@
                 </button>
 
                 <!-- JOGO 5: JOGO DA VELHA TRADICIONAL -->
-                <button type="button" class="card-jogo-grade card-velha" data-arcade-jogo="velha" onclick="GerenciadorArcade.abrirJogo('velha')">
+                <button type="button" class="card-jogo-grade card-velha" data-arcade-jogo="velha">
                     <span class="icone-jogo-grade" style="color:#10b981;" aria-hidden="true">
                         <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </span>
@@ -107,7 +142,7 @@
                 </button>
 
                 <!-- JOGO 6: MEMÓRIA 3D -->
-                <button type="button" class="card-jogo-grade card-memoria" data-arcade-jogo="memoria" onclick="GerenciadorArcade.abrirJogo('memoria')">
+                <button type="button" class="card-jogo-grade card-memoria" data-arcade-jogo="memoria">
                     <span class="icone-jogo-grade" style="color:#8b5cf6;" aria-hidden="true">
                         <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     </span>
@@ -115,7 +150,7 @@
                     <span class="arcade-card-descricao">Encontre os pares de cartas.</span>
                     <span class="tag-premio-card">4 a 32 pares</span>
                 </button>
-                <button type="button" class="card-jogo-grade card-eco" data-arcade-jogo="eco" onclick="GerenciadorArcade.abrirJogo('eco')">
+                <button type="button" class="card-jogo-grade card-eco" data-arcade-jogo="eco">
                     <span class="icone-jogo-grade" aria-hidden="true">
                         <svg class="icone-svg" width="26" height="26" viewBox="0 0 24 24"><path d="M9 17V5l9-2v12m3-5a4 4 0 0 1 0 5"/><circle cx="6" cy="17" r="3"/><circle cx="15" cy="15" r="3"/></svg>
                     </span>
@@ -123,7 +158,7 @@
                     <span class="arcade-card-descricao">Escute a sequência do Chuíri e repita de ouvido.</span>
                     <span class="tag-premio-card">Memória e ouvido</span>
                 </button>
-                <button type="button" class="card-jogo-grade card-campo" data-arcade-jogo="campo" onclick="GerenciadorArcade.abrirJogo('campo')">
+                <button type="button" class="card-jogo-grade card-campo" data-arcade-jogo="campo">
                     <span class="icone-jogo-grade" aria-hidden="true">
                         <svg class="icone-svg" width="26" height="26" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 9 3 14-1v10c-5 4-9-4-14 1M2 21h8"/></svg>
                     </span>
@@ -132,6 +167,11 @@
                     <span class="tag-premio-card">Três dificuldades</span>
                 </button>
             </div>
+            </section>
+            <button type="button" class="arcade-recordes-abrir" onclick="RecordesArcade.abrir()">
+                <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M8 20h8m-4-4v4m-4-9H6a3 3 0 0 1-3-3V6h5m8 5h2a3 3 0 0 0 3-3V6h-5M8 4h8v7a4 4 0 0 1-8 0z"/></svg>
+                <span>Recordes</span><span class="arcade-recordes-seta" aria-hidden="true">›</span>
+            </button>
         </main>
 
         <!-- JOGO 1: CHUÍRI VOADOR (SOLO E 2 JOGADORES COOPERATIVO) -->
@@ -165,7 +205,7 @@
             <div id="over-flappy" class="overlay-jogo">
                 <div class="painel-dialogo-arcade arcade-pre-jogo">
                     <h2>Chuíri Voador</h2>
-                    <p>Cada toque faz o Chuíri subir. Toque de novo antes de chegar ao chão. A abertura muda conforme o nível.</p>
+                    <p>Toque para subir e atravesse os troncos.</p>
                     <label class="arcade-escolha-cenario">Dificuldade
                         <select data-arcade-nivel="flappy" onchange="definirNivelAcao(MotorFlappy, this.value)">
                             <option value="amador">Amador</option>
@@ -183,13 +223,13 @@
                         </select>
                     </label>
                     <div class="arcade-escolhas-partida">
-                        <button class="btn-acao-jogo" onclick="MotorFlappy.iniciar(1)"><strong>Voo solo</strong><small>Você pilota o Chuíri</small></button>
-                        <button class="btn-acao-jogo" onclick="MotorFlappy.iniciar(2)"><strong>Voo em dupla</strong><small>Um jogador em cada lado da tela</small></button>
+                        <button class="btn-acao-jogo" onclick="MotorFlappy.iniciar(1)"><strong>Voo solo</strong><small>Um jogador</small></button>
+                        <button class="btn-acao-jogo" onclick="MotorFlappy.iniciar(2)"><strong>Voo em dupla</strong><small>Dois jogadores no mesmo celular</small></button>
                     </div>
                     <button type="button" class="btn-acao-jogo flappy-corrida" id="flappy-corrida" onclick="MotorFlappy.iniciar(1, true)" disabled aria-describedby="flappy-corrida-info">Correr contra meu melhor voo</button>
                     <p id="flappy-corrida-info" class="arcade-teclado"></p>
                     <p class="arcade-teclado">Teclado: Espaço ou ↑ para Chuíri, W para Gato.</p>
-                    <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao menu</button>
+                    <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                 </div>
             </div>
             <button type="button" class="arcade-pausar" data-arcade-pausar hidden onclick="GerenciadorArcade.pausar()" aria-label="Pausar partida">
@@ -229,11 +269,11 @@
                     </label>
                     <p class="arcade-nivel-resumo" data-arcade-nivel-resumo aria-live="polite"></p>
                     <div class="arcade-escolhas-partida">
-                        <button class="btn-acao-jogo" onclick="MotorQuebraBlocos.iniciar(1)"><strong>Quebra-Blocos</strong><small>Solo · rebata a bola e avance de fase</small></button>
-                        <button class="btn-acao-jogo" onclick="MotorQuebraBlocos.iniciar(2)"><strong>Skate Pong</strong><small>Duelo · cada jogador em uma metade</small></button>
+                        <button class="btn-acao-jogo" onclick="MotorQuebraBlocos.iniciar(1)"><strong>Quebra-Blocos</strong><small>Um jogador · quebre os blocos</small></button>
+                        <button class="btn-acao-jogo" onclick="MotorQuebraBlocos.iniciar(2)"><strong>Skate Pong</strong><small>Dois jogadores · rebata a bola</small></button>
                     </div>
                     <p class="arcade-teclado">Teclado: ← → na base, Espaço lança. No Pong, A / D no topo.</p>
-                    <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao menu</button>
+                    <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                 </div>
             </div>
             <button type="button" class="arcade-pausar" data-arcade-pausar hidden onclick="GerenciadorArcade.pausar()" aria-label="Pausar partida">
@@ -251,9 +291,9 @@
                 </svg>
                 <h2 id="piano-orientacao-titulo">Piano do Chuíri</h2>
                 <p>Vire o aparelho na horizontal para tocar.</p>
-                <button type="button" id="piano-voltar-vertical" class="btn-voltar-dueto" onclick="GerenciadorArcade.voltarAcao()">Voltar ao Arcade</button>
+                <button type="button" id="piano-voltar-vertical" class="btn-voltar-dueto" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
             </section>
-            <button type="button" class="piano-abrir-config" id="piano-abrir-config" aria-label="Menu do piano" aria-haspopup="dialog" aria-controls="piano-configuracoes" onclick="MotorMusica.abrirConfiguracoes()">
+            <button type="button" class="piano-abrir-config" id="piano-abrir-config" aria-label="Menu e som do piano" aria-haspopup="dialog" aria-controls="piano-configuracoes" onclick="MotorMusica.abrirConfiguracoes()">
                 <svg class="icone-svg" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg>
                 <span>Menu</span>
             </button>
@@ -338,20 +378,18 @@
             <dialog id="piano-configuracoes" aria-labelledby="piano-configuracoes-titulo">
                 <header class="piano-config-cabecalho">
                     <button type="button" class="piano-config-alca" aria-label="Fechar configurações" onclick="document.getElementById('piano-configuracoes').close()"><span></span></button>
-                    <h2 id="piano-configuracoes-titulo">Menu do piano</h2>
+                    <h2 id="piano-configuracoes-titulo">Piano</h2>
                 </header>
                 <div class="piano-config-corpo">
-                    <div class="alternador-modos-som" id="tabs-piano-seletor-modos" role="group" aria-label="Modo de jogo">
+                    <div class="alternador-modos-som" id="tabs-piano-seletor-modos" data-partida-avulsa role="group" aria-label="Modo de jogo">
                         <button type="button" class="btn-modo-som-tab ativo" id="tab-piano-aprendizado" aria-pressed="true" onclick="MotorMusica.trocarModo('aprendizado')"><svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#note"></use></svg> Aprender</button>
-                        <button type="button" class="btn-modo-som-tab" id="tab-piano-livre" aria-pressed="false" onclick="MotorMusica.trocarModo('livre')"><svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#piano"></use></svg> Livre</button>
+                        <button type="button" class="btn-modo-som-tab" id="tab-piano-livre" aria-pressed="false" onclick="MotorMusica.trocarModo('livre')"><svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#piano"></use></svg> Tocar livre</button>
                         <button type="button" class="btn-modo-som-tab" id="tab-piano-dueto" aria-pressed="false" onclick="MotorMusica.trocarModo('dueto')"><svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#duet"></use></svg> Dueto</button>
                     </div>
                     <section data-config-piano="aprendizado dueto" class="piano-resumo-menu">
                         <p class="piano-musica-atual" data-musica-piano></p>
                         <progress id="progresso-piano" value="0" max="1" aria-label="Progresso da música"></progress>
-                        <p class="piano-guia">No modo com relógio, toque enquanto a nota estiver na faixa laranja.</p>
-                        <p class="piano-guia piano-guia-maos">Traço pontilhado para a mão esquerda e contínuo para a direita.</p>
-                    </section>
+                        </section>
                     <div class="piano-acoes-menu">
                         <button type="button" class="btn-voltar-dueto" id="piano-reiniciar" onclick="MotorMusica.reiniciarPeloMenu()">
                             <svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#reset"></use></svg> Reiniciar
@@ -360,8 +398,8 @@
                         <button type="button" class="btn-voltar-dueto" onclick="RecordesArcade.abrir('simon')">Recordes</button>
                     </div>
                     <section data-config-piano="aprendizado dueto">
-                        <div class="piano-repertorio">
-                            <label>Estilo
+                        <div class="piano-repertorio" data-partida-avulsa>
+                            <label>Estilo musical
                                 <select data-estilo-piano onchange="MotorMusica.selecionarEstilo(this.value)">
                                     <option value="infantil">Infantil</option>
                                     <option value="classicas">Clássicas</option>
@@ -372,50 +410,54 @@
                                 <select id="seletor-musica-alvo" onchange="MotorMusica.selecionarMusica(this.value)"></select>
                             </label>
                         </div>
-                        <label class="piano-parte" hidden>Trecho para praticar
+                        <label class="piano-parte" data-partida-avulsa hidden>Trecho da música
                             <select data-parte-piano onchange="MotorMusica.selecionarParte(this.value)"></select>
                         </label>
                         <p class="piano-fonte" data-fonte-piano hidden><a target="_blank" rel="noopener">Fonte da partitura</a><span></span></p>
-                        <label class="piano-alcance">Dificuldade
+                        <label class="piano-alcance" data-partida-avulsa>Dificuldade
                             <select id="piano-dificuldade" aria-describedby="piano-dificuldade-guia" onchange="MotorMusica.alterarDificuldade(this.value)">
                                 <option value="amador" selected>Amador</option>
                                 <option value="moderado">Moderado</option>
                                 <option value="avancado">Avançado</option>
                             </select>
                         </label>
-                        <p class="piano-guia" id="piano-dificuldade-guia">Em Amador e Moderado, o piano toca as notas restantes. Com relógio, a faixa de acerto diminui nos níveis mais difíceis.</p>
-                        <label class="piano-alcance">Alcance do teclado
-                            <select id="piano-alcance" onchange="MotorMusica.alterarAlcance(this.value)">
-                                <option value="1">1 oitava · 13 teclas</option>
-                                <option value="2" selected>2 oitavas · 25 teclas</option>
-                                <option value="3">3 oitavas · 37 teclas</option>
-                            </select>
-                        </label>
-                        <div class="piano-velocidade">
-                            <span>Velocidade</span>
-                            <div class="painel-velocidade-bichinhos" id="botoes-velocidade-solo" role="group" aria-label="Velocidade">
-                                <button type="button" class="btn-velocidade-bichinho ativo" data-fator="toque" aria-pressed="true" onclick="MotorMusica.mudarFatorVelocidade('toque')" title="Toque para a próxima nota"><svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#note"></use></svg> Sem relógio</button>
-                                <button type="button" class="btn-velocidade-bichinho" data-fator="0.5" aria-pressed="false" onclick="MotorMusica.mudarFatorVelocidade(0.5)">50%</button>
-                                <button type="button" class="btn-velocidade-bichinho" data-fator="0.75" aria-pressed="false" onclick="MotorMusica.mudarFatorVelocidade(0.75)">75%</button>
-                                <button type="button" class="btn-velocidade-bichinho" data-fator="1.0" aria-pressed="false" onclick="MotorMusica.mudarFatorVelocidade(1)">100%</button>
-                            </div>
-                        </div>
-                        <p class="piano-guia">Em Sem relógio, as notas destacadas esperam seu toque.</p>
+                        <p class="piano-guia" id="piano-dificuldade-guia" data-partida-avulsa>Em Amador e Moderado, o piano toca as notas restantes. Com relógio, a faixa de acerto diminui nos níveis mais difíceis.</p>
                         <div class="piano-banda" role="group" aria-label="Acompanhamento">
                             <button type="button" data-banda="sem" aria-pressed="true" onclick="MotorMusica.alterarBanda(false)">Sem banda</button>
                             <button type="button" data-banda="com" aria-pressed="false" onclick="MotorMusica.alterarBanda(true)">Com banda</button>
-                            <button type="button" class="piano-midi" onclick="MotorMusica.baixarBanda()" aria-label="Baixar acompanhamento MIDI">↓ MIDI</button>
                         </div>
-                        <div class="piano-ritmo">
-                            <button type="button" id="piano-metronomo" aria-pressed="true" onclick="MotorMusica.alternarMetronomo()">Metrônomo</button>
-                            <details class="piano-figuras">
-                                <summary>Cores das durações</summary>
-                                <ul id="piano-figuras"></ul>
-                            </details>
-                        </div>
+                        <details class="piano-ajustes-adicionais">
+                            <summary>Ritmo e teclado</summary>
+                            <label class="piano-alcance">Alcance do teclado
+                                <select id="piano-alcance" onchange="MotorMusica.alterarAlcance(this.value)">
+                                    <option value="1">1 oitava · 13 teclas</option>
+                                    <option value="2" selected>2 oitavas · 25 teclas</option>
+                                    <option value="3">3 oitavas · 37 teclas</option>
+                                </select>
+                            </label>
+                            <div class="piano-velocidade">
+                                <span>Velocidade</span>
+                                <div class="painel-velocidade-bichinhos" id="botoes-velocidade-solo" role="group" aria-label="Velocidade">
+                                    <button type="button" class="btn-velocidade-bichinho ativo" data-fator="toque" aria-pressed="true" onclick="MotorMusica.mudarFatorVelocidade('toque')" title="Toque para a próxima nota"><svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#note"></use></svg> Sem relógio</button>
+                                    <button type="button" class="btn-velocidade-bichinho" data-fator="0.5" aria-pressed="false" onclick="MotorMusica.mudarFatorVelocidade(0.5)">50%</button>
+                                    <button type="button" class="btn-velocidade-bichinho" data-fator="0.75" aria-pressed="false" onclick="MotorMusica.mudarFatorVelocidade(0.75)">75%</button>
+                                    <button type="button" class="btn-velocidade-bichinho" data-fator="1.0" aria-pressed="false" onclick="MotorMusica.mudarFatorVelocidade(1)">100%</button>
+                                </div>
+                            </div>
+                            <p class="piano-guia">Sem relógio espera seu toque. Nas outras velocidades, toque quando a nota entrar na faixa laranja.</p>
+                            <p class="piano-guia piano-guia-maos">No modo de duas mãos, a linha pontilhada indica a mão esquerda.</p>
+                            <div class="piano-ritmo">
+                                <button type="button" id="piano-metronomo" aria-pressed="true" onclick="MotorMusica.alternarMetronomo()">Metrônomo</button>
+                                <details class="piano-figuras">
+                                    <summary>Cores das durações</summary>
+                                    <ul id="piano-figuras"></ul>
+                                </details>
+                            </div>
+                            <button type="button" class="piano-midi" onclick="MotorMusica.baixarBanda()">Baixar acompanhamento MIDI</button>
+                        </details>
                     </section>
                     <section data-config-piano="aprendizado">
-                        <label class="piano-alcance">Mãos para tocar
+                        <label class="piano-alcance" data-partida-avulsa>Mãos para tocar
                             <select id="piano-maos-solo" onchange="MotorMusica.alterarParteGuiada(this.value)">
                                 <option value="melodia">Mão direita · melodia</option>
                                 <option value="ambas">Duas mãos · melodia e base</option>
@@ -514,7 +556,7 @@
                     <label class="piano-opcao"><input type="checkbox" data-deslize-piano checked onchange="MotorMusica.alterarDeslize(this.checked)"> Deslizar entre teclas</label>
                 </div>
                 <footer class="piano-menu-rodape">
-                    <button type="button" class="btn-voltar-dueto" onclick="GerenciadorArcade.voltarAcao()">Sair para o Arcade</button>
+                    <button type="button" class="btn-voltar-dueto" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                     <button type="button" class="btn-play-pause-musica piano-config-fechar" id="piano-jogar" onclick="MotorMusica.jogarPeloMenu()">Jogar</button>
                 </footer>
             </dialog>
@@ -539,7 +581,7 @@
             <div id="over-bolhas" class="overlay-jogo">
                 <div class="painel-dialogo-arcade arcade-pre-jogo">
                     <h2>Estourar Bolhas</h2>
-                    <p id="txt-desc-bolhas-inicio">Toque nas bolhas. A bomba dourada cai de vez em quando e estoura todas de uma vez.</p>
+                    <p id="txt-desc-bolhas-inicio">Estoure as bolhas com um toque. A bomba dourada estoura todas da tela.</p>
                     <label class="arcade-escolha-cenario">Dificuldade
                         <select data-arcade-nivel="bolhas" onchange="definirNivelAcao(MotorBolhas, this.value)">
                             <option value="amador">Amador</option>
@@ -549,11 +591,11 @@
                     </label>
                     <p class="arcade-nivel-resumo" data-arcade-nivel-resumo aria-live="polite"></p>
                     <div class="arcade-escolhas-partida">
-                        <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('solo')"><strong>Sobrevivência</strong><small>Solo · não deixe as bolhas escaparem</small></button>
-                        <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('duelo')"><strong>Duelo</strong><small>Um jogador por cor</small></button>
-                        <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('rush')"><strong>Corrida de bolhas</strong><small>Três minutos · bolhas em todos os cantos</small></button>
+                        <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('solo')"><strong>Sobrevivência</strong><small>Um jogador · estoure antes que escapem</small></button>
+                        <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('duelo')"><strong>Duelo</strong><small>Dois jogadores · um por cor</small></button>
+                        <button class="btn-acao-jogo" onclick="MotorBolhas.iniciarModo('rush')"><strong>Corrida de bolhas</strong><small>Três minutos · jogue só ou em dupla</small></button>
                     </div>
-                    <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao menu</button>
+                    <button class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
                 </div>
             </div>
             <button type="button" class="arcade-pausar" data-arcade-pausar hidden onclick="GerenciadorArcade.pausar()" aria-label="Pausar partida">
@@ -566,16 +608,16 @@
         <!-- JOGO 5: JOGO DA VELHA TRADICIONAL & MULTIJOGADOR -->
         <div id="tela-velha" class="area-jogo" style="padding:16px; text-align:center;">
             <h2 class="arcade-titulo-partida">Jogo da Velha</h2>
-            <div class="alternador-modos-som" style="margin-bottom:8px;">
-                <button type="button" class="btn-modo-som-tab ativo" id="tab-velha-ia" onclick="MotorVelha.trocarModo('ia')">🤖 1 Jogador (Vs Chuíri)</button>
-                <button type="button" class="btn-modo-som-tab" id="tab-velha-2p" onclick="MotorVelha.trocarModo('2p')">👥 2 Jogadores (Mão a Mão)</button>
+            <div class="alternador-modos-som" data-partida-avulsa style="margin-bottom:8px;">
+                <button type="button" class="btn-modo-som-tab ativo" id="tab-velha-ia" onclick="MotorVelha.trocarModo('ia')">Contra o Chuíri</button>
+                <button type="button" class="btn-modo-som-tab" id="tab-velha-2p" onclick="MotorVelha.trocarModo('2p')">Dois jogadores</button>
             </div>
 
             <div class="painel-placar-flappy" style="position:static; transform:none; margin:4px auto 6px auto; display:inline-flex;">
                 <span id="status-velha" role="status" style="font-size:13px; color:#0f172a; font-weight:800;">Sua vez: Você joga com X (Caneta Azul)</span>
             </div>
 
-            <label class="velha-nivel" id="velha-nivel">Nível
+            <label class="velha-nivel" id="velha-nivel" data-partida-avulsa>Nível
                 <select onchange="MotorVelha.dificuldade = this.value; MotorVelha.iniciar()">
                     <option value="treino">Amador</option>
                     <option value="intermediario">Moderado</option>
@@ -583,8 +625,8 @@
                 </select>
             </label>
 
-            <p id="velha-nivel-resumo" class="arcade-nivel-resumo"></p>
-            <p id="velha-dica" class="arcade-dica-turno">Junte três marcas em linha, coluna ou diagonal.</p>
+            <p id="velha-nivel-resumo" data-partida-avulsa class="arcade-nivel-resumo"></p>
+            <p id="velha-dica" class="arcade-dica-turno">Junte três marcas em linha.</p>
             <div class="area-velha-caderno">
                 <div class="linha-caneta linha-caneta-h1"></div>
                 <div class="linha-caneta linha-caneta-h2"></div>
@@ -595,19 +637,19 @@
                 <div class="grade-velha-invisivel" id="grade-velha-invisivel"></div>
             </div>
 
-            <button class="btn-acao-jogo" style="max-width:260px; margin:4px auto 0 auto;" onclick="MotorVelha.iniciar()">Nova Partida</button>
+            <button class="btn-acao-jogo" style="max-width:260px; margin:4px auto 0 auto;" onclick="MotorVelha.iniciar()">Jogar de novo</button>
         </div>
 
         <!-- JOGO 6: JOGO DA MEMÓRIA 3D -->
         <div id="tela-memoria" class="area-jogo" style="padding:10px 14px; flex-direction:column; align-items:center; justify-content:flex-start;">
             <h2 class="arcade-titulo-partida">Memória 3D</h2>
-            <div class="alternador-modos-som" style="margin-bottom:6px;">
-                <button type="button" class="btn-modo-som-tab ativo" id="tab-memoria-solo" onclick="MotorMemoria.trocarModo('solo')">👤 1 Jogador</button>
-                <button type="button" class="btn-modo-som-tab" id="tab-memoria-2p" onclick="MotorMemoria.trocarModo('2p')">👥 2 Jogadores</button>
+            <div class="alternador-modos-som" data-partida-avulsa style="margin-bottom:6px;">
+                <button type="button" class="btn-modo-som-tab ativo" id="tab-memoria-solo" onclick="MotorMemoria.trocarModo('solo')">Um jogador</button>
+                <button type="button" class="btn-modo-som-tab" id="tab-memoria-2p" onclick="MotorMemoria.trocarModo('2p')">Dois jogadores</button>
             </div>
 
-            <p id="memoria-nivel-resumo" class="arcade-nivel-resumo"></p>
-            <div id="memoria-niveis" class="alternador-modos-som" aria-label="Tamanho do tabuleiro">
+            <p id="memoria-nivel-resumo" data-partida-avulsa class="arcade-nivel-resumo"></p>
+            <div id="memoria-niveis" data-partida-avulsa class="alternador-modos-som" aria-label="Tamanho do tabuleiro">
                 <button type="button" class="btn-modo-som-tab ativo" aria-pressed="true" data-memoria-pares="4" onclick="MotorMemoria.trocarNivel(4)">4 pares</button>
                 <button type="button" class="btn-modo-som-tab" aria-pressed="false" data-memoria-pares="6" onclick="MotorMemoria.trocarNivel(6)">6 pares</button>
                 <button type="button" class="btn-modo-som-tab" aria-pressed="false" data-memoria-pares="8" onclick="MotorMemoria.trocarNivel(8)">8 pares</button>
@@ -643,7 +685,7 @@
         <section class="area-jogo" id="tela-eco" aria-labelledby="eco-titulo">
             <div class="eco-palco">
                 <header class="eco-cabecalho">
-                    <div><h2 id="eco-titulo">Eco Musical</h2><p>Escute o Chuíri e repita as notas na mesma ordem.</p></div>
+                    <div><h2 id="eco-titulo">Eco Musical</h2><p>Ouça as notas e toque na mesma ordem.</p></div>
                     <div class="eco-placar">
                         <span>Rodada <strong id="eco-rodada">1</strong></span>
                         <span>Vidas <strong id="eco-vidas">3</strong></span>
@@ -669,10 +711,10 @@
             <div class="campo-palco">
                 <header class="campo-cabecalho">
                     <span class="campo-emblema" aria-hidden="true">✦</span>
-                    <div><h2 id="campo-titulo">Campo Minado</h2><p>Os números mostram quantas minas cercam aquela casa.</p></div>
+                    <div><h2 id="campo-titulo">Campo Minado</h2><p>Abra as casas seguras. Os números indicam as minas vizinhas.</p></div>
                 </header>
                 <div class="campo-controles">
-                    <label>Dificuldade
+                    <label data-partida-avulsa>Dificuldade
                         <select id="campo-nivel">
                             <option value="amador">Amador · 8×8</option>
                             <option value="moderado">Moderado · 10×10</option>
@@ -684,7 +726,7 @@
                 </div>
                 <div class="campo-acoes">
                     <button type="button" id="campo-modo-bandeira" class="btn-voltar" aria-pressed="false"><span aria-hidden="true">⚑</span> Bandeira</button>
-                    <button type="button" id="campo-reiniciar" class="btn-voltar">Novo tabuleiro</button>
+                    <button type="button" id="campo-reiniciar" class="btn-voltar">Recomeçar</button>
                     <button type="button" class="btn-voltar" onclick="RecordesArcade.abrir('campo')">Recordes</button>
                 </div>
                 <p id="campo-recado" class="campo-recado" role="status">O primeiro toque é seguro. Use Bandeira para marcar suspeitas.</p>
@@ -705,7 +747,15 @@
                 <button type="button" class="arcade-pausa-alca" data-arcade-fechar-gesto aria-label="Continuar. Também pode deslizar para baixo"><span></span></button>
                 <h2 id="arcade-pausa-titulo">Partida pausada</h2>
                 <button type="button" class="btn-acao-jogo" onclick="GerenciadorArcade.continuar()">Continuar</button>
-                <button type="button" class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao menu</button>
+                <button type="button" class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
+            </div>
+        </dialog>
+        <dialog id="arcade-fase-fim" class="arcade-fase-fim" aria-labelledby="arcade-fase-fim-titulo">
+            <div class="painel-dialogo-arcade">
+                <h2 id="arcade-fase-fim-titulo">Vamos tentar de novo?</h2>
+                <p id="arcade-fase-fim-meta"></p>
+                <button type="button" class="btn-acao-jogo" id="arcade-fase-repetir">Tentar de novo</button>
+                <button type="button" class="btn-link-voltar" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
             </div>
         </dialog>
     </div>
@@ -716,17 +766,19 @@
 
     <script src="src/data/partituras-classicas.js?v=00e485e3c4a2"></script>
     <script src="src/data/partituras-extras.js?v=cf58d3b9dbee"></script>
+    <script src="src/features/kids/piano-fases.js?v=93059932c07a"></script>
 
     <!-- MOTOR DO PIANO E ESTEIRAS -->
-    <script src="src/features/kids/piano-banda.js?v=103a53e7e8b6"></script>
+    <script src="src/features/kids/piano-banda.js?v=10bf5debed25"></script>
     <script src="vendor/supabase-2.49.8.js?v=522e844a8554"></script>
     <script src="src/features/kids/piano-dueto-rede.js?v=aceb565da372"></script>
-    <script src="src/features/kids/piano.js?v=5990cccc10dc"></script>
+    <script src="src/features/kids/piano.js?v=5ec5f1440f23"></script>
 
     <script src="src/data/desenhos-arte.js?v=3ce33393256b"></script>
     <script src="src/pages/arcade-recordes.js?v=a8f65ef958da"></script>
-    <script src="src/pages/arcade.js?v=b3c72775a66d"></script>
-    <script src="src/pages/arcade-eco.js?v=76b42d9a5aa3"></script>
-    <script src="src/pages/arcade-campo.js?v=116513ba876b"></script>
+    <script src="src/pages/arcade.js?v=39b94539d676"></script>
+    <script src="src/pages/arcade-eco.js?v=0952b52a00dd"></script>
+    <script src="src/pages/arcade-campo.js?v=b464a9598375"></script>
+    <script src="src/pages/arcade-fases.js?v=9ed0856c0e3c"></script>
 </body>
 </html>

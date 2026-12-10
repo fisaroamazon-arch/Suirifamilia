@@ -363,6 +363,7 @@ window.MotorMusica = {
     comBanda: false,
     eventosBanda: [],
     indiceBanda: 0,
+    retomarBandaNaBatida: null,
     vidas: 3,
     acertosParaVida: 0,
     encerrada: false,
@@ -944,19 +945,41 @@ window.MotorMusica = {
 
     alterarBanda: function(ligada) {
         this.comBanda = ligada;
-        if (!ligada) window.BandaPiano?.parar();
+        this.reposicionarBanda(this.contagem?.destino ?? Math.max(0, this.tempoMusicaSegundos));
+        if (ligada) window.AudioMotor?.obterCtx();
         document.querySelectorAll('[data-banda]').forEach(botao => {
             botao.setAttribute('aria-pressed', String(botao.dataset.banda === (ligada ? 'com' : 'sem')));
         });
     },
 
+    reposicionarBanda: function(tempoSegundos) {
+        window.BandaPiano?.parar();
+        const batida = tempoSegundos * (this.partituraAtual?.bpm || 90) / 60;
+        const indice = this.eventosBanda.findIndex(evento => evento.tempo >= batida - .001);
+        this.indiceBanda = indice === -1 ? this.eventosBanda.length : indice;
+        this.retomarBandaNaBatida = batida;
+    },
+
     tocarBandaAte: function(tempoSegundos) {
-        const musica = this.catalogoMusicas[this.musicaIndex];
-        const batidas = tempoSegundos * (musica.bpm || 90) / 60;
+        const batidas = tempoSegundos * (this.partituraAtual?.bpm || 90) / 60;
+        const bpm = this.obterBpmEfetivo();
+        if (this.retomarBandaNaBatida !== null && batidas + .001 >= this.retomarBandaNaBatida) {
+            if (this.comBanda) {
+                for (let i = 0; i < this.indiceBanda; i++) {
+                    const evento = this.eventosBanda[i];
+                    const duracao = evento.tempo + evento.duracao - batidas;
+                    if (evento.canal !== 9 && duracao > .045) {
+                        window.BandaPiano?.tocar({ ...evento, duracao }, bpm);
+                    }
+                }
+            }
+            this.retomarBandaNaBatida = null;
+        }
         while (this.eventosBanda[this.indiceBanda]?.tempo <= batidas + .001) {
             const evento = this.eventosBanda[this.indiceBanda++];
-            if (this.comBanda && batidas - evento.tempo < Math.max(.18, evento.duracao)) {
-                window.BandaPiano?.tocar(evento, this.obterBpmEfetivo());
+            const atraso = Math.max(0, batidas - evento.tempo);
+            if (this.comBanda && atraso < evento.duracao) {
+                window.BandaPiano?.tocar({ ...evento, duracao: evento.duracao - atraso }, bpm);
             }
         }
     },
@@ -1286,10 +1309,7 @@ window.MotorMusica = {
         const bpm = this.partituraAtual?.bpm || 90;
         this.tempoMusicaSegundos = destino - (comCompasso ? batidas * 60 / bpm : .5);
         this.ultimoPulso = this.pulsoAtual();
-        window.BandaPiano?.parar();
-        const batidaAlvo = destino * bpm / 60;
-        const proximoEvento = this.eventosBanda.findIndex(evento => evento.tempo >= batidaAlvo - .001);
-        this.indiceBanda = proximoEvento === -1 ? this.eventosBanda.length : proximoEvento;
+        this.reposicionarBanda(destino);
         return duracao;
     },
 
@@ -1362,7 +1382,7 @@ window.MotorMusica = {
             this.contagemPendente = this.contagem;
             this.limparContagem();
         }
-        window.BandaPiano?.parar();
+        this.reposicionarBanda(Math.max(0, this.tempoMusicaSegundos));
         this.pararNotasAutomaticas();
         this.tocandoMusica = false;
         this.sincronizarMetronomoSemRelogio();
@@ -1409,6 +1429,7 @@ window.MotorMusica = {
         this.encerrada = false;
         if (this.modo === 'livre' && this.desafioLivre) this.sortearNotaLivre();
         this.indiceBanda = 0;
+        this.retomarBandaNaBatida = null;
         this.indiceAutomatico = 0;
         this.notasDoAcorde.clear();
         if (this.fatorVelocidade === 'toque') this.posicionarModoToque();
@@ -2029,7 +2050,15 @@ window.MotorMusica = {
         document.getElementById('container-dueto-piano-2p').style.display = duplo ? 'flex' : 'none';
     },
 
-    selecionarMusica: function(idx) {
+    prepararFase: function(fase) {
+        this.trocarModo('aprendizado');
+        this.alterarParteGuiada('melodia');
+        this.alterarDificuldade(fase.nivel);
+        this.mudarFatorVelocidade(fase.velocidade);
+        this.selecionarMusica(fase.indice, fase.trecho);
+    },
+
+    selecionarMusica: function(idx, trecho = null) {
         const musica = this.catalogoMusicas[Number(idx)];
         if (!musica) return;
         this.musicaIndex = Number(idx);
@@ -2050,16 +2079,16 @@ window.MotorMusica = {
             musica.partes?.forEach((parte, i) => select.add(new Option(parte.titulo, String(i))));
         });
         this.popularSeletoresMusica();
-        this.selecionarParte('');
+        this.selecionarParte('', trecho);
     },
 
-    selecionarParte: function(valor) {
+    selecionarParte: function(valor, trecho = null) {
         const musica = this.catalogoMusicas[this.musicaIndex];
         if (!musica) return;
         if (document.getElementById('piano-configuracoes')?.open) this.retomarAposConfiguracao = false;
         const parte = valor === '' ? null : musica.partes?.[Number(valor)];
         this.parteAtual = parte || null;
-        this.partituraAtual = musica;
+        this.partituraAtual = trecho || musica;
         if (parte) {
             const fim = musica.partes[Number(valor) + 1]?.segundos ?? musica.duracao;
             const inicioBatidas = parte.segundos * musica.bpm / 60;
@@ -2071,7 +2100,9 @@ window.MotorMusica = {
         }
         this.movimentoAtual = parte ? String(valor) : '';
         document.querySelectorAll('[data-parte-piano]').forEach(select => { select.value = this.movimentoAtual; });
-        document.querySelectorAll('[data-musica-piano]').forEach(rotulo => { rotulo.textContent = this.partituraAtual.titulo; });
+        document.querySelectorAll('[data-musica-piano]').forEach(rotulo => {
+            rotulo.textContent = this.partituraAtual.titulo + (trecho ? ' · Trecho da fase' : '');
+        });
         this.eventosBanda = window.BandaPiano?.montar(this.partituraAtual) || [];
         this.construirTrilhasMelodiaEHarmonia();
         this.reiniciarMusica();
@@ -2172,23 +2203,27 @@ window.MotorMusica = {
     concluirMusica: function() {
         if (this.encerrada) return;
         this.encerrada = true;
+        const fase = window.ArcadeFases?.ativa('simon');
         const total = this.acertosTotais + this.errosTotais;
         if (total) {
             const precisao = Math.round(this.acertosTotais * 100 / total);
-            const modo = this.modo === 'dueto' ? 'Dueto' : 'Aprender';
-            const modalidade = this.dificuldade === 'avancado' ? modo : `${modo} · ${this.niveis[this.dificuldade]}`;
+            const modo = fase ? 'Fases' : this.modo === 'dueto' ? 'Dueto' : 'Aprender';
+            const modalidade = !fase && this.dificuldade === 'avancado' ? modo : `${modo} · ${this.niveis[this.dificuldade]}`;
             window.RecordesArcade?.registrar('simon', modalidade, precisao,
                 `${precisao}% de acerto`, this.partituraAtual?.titulo || '');
         }
         this.pararMusicaEContadores();
-        if (!this.parteAtual && this.modo !== 'dueto' && typeof GerenciadorArcade !== 'undefined') {
+        if (!fase && !this.parteAtual && this.modo !== 'dueto' && typeof GerenciadorArcade !== 'undefined') {
             GerenciadorArcade.adicionarMoedas(5);
         }
         window.AudioMotor?.tocarTom(880, .3);
+        if (fase && fase.trecho === this.partituraAtual && this.acertosTotais && window.ArcadeFases.registrar('simon')) return;
+        if (fase && window.ArcadeFases.falhou('simon')) return;
         this.mostrarResultado(true);
     },
 
     mostrarResultado: function(ganhou) {
+        if (!ganhou && window.ArcadeFases?.falhou('simon')) return;
         const titulo = document.getElementById('titulo-resultado-piano');
         const mensagem = document.getElementById('txt-msg-conclusao-musica');
         const proxima = document.getElementById('btn-proxima-piano');
