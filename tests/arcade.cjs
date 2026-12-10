@@ -49,6 +49,7 @@ try {
     tela.MotorFlappy = { iniciar(modo) { this.modo = modo; } };
     tela.definirNivelAcao = (motor, nivel) => { motor.nivel = nivel; };
     tela.GerenciadorArcade = {
+        telaAtiva: 'menu',
         abrirJogo() {},
         voltarAcao() { tela.ArcadeFases.aoVoltar(); }
     };
@@ -57,6 +58,13 @@ try {
 
     const trocarPerfil = id => tela.localStorage.setItem('suiri_perfil_ativo', JSON.stringify({ id }));
     trocarPerfil('primeiro');
+    assert.equal(buscar('arcade-mapa').hidden, true);
+    assert.equal(buscar('arcade-escolher-jogo').hidden, false);
+    assert.equal(tela.document.querySelectorAll('[data-arcade-jogo]').length, 10);
+    tela.document.querySelector('[data-arcade-jogo="flappy"]').click();
+    assert.equal(tela.location.hash, '#fases/flappy');
+    assert.equal(buscar('arcade-escolher-jogo').hidden, true);
+    assert.equal(buscar('rotulo-voltar-arcade').textContent, 'Jogos');
     buscar('arcade-mapa-jogar').click();
     assert.equal(tela.MotorFlappy.nivel, 'amador');
     assert.equal(tela.ArcadeFases.registrar('flappy', 2), false);
@@ -64,15 +72,20 @@ try {
     assert.match(buscar('arcade-mapa-jogar').textContent, /Continuar · Fase 2/);
     assert.equal(tela.ArcadeFases.registrar('flappy', 3), false);
 
-    const dificuldade = buscar('arcade-mapa-nivel');
-    dificuldade.value = 'moderado';
-    dificuldade.dispatchEvent(new tela.Event('change'));
+    const dificuldade = tela.document.querySelector('[data-nivel="moderado"]');
+    dificuldade.click();
+    assert.equal(dificuldade.getAttribute('aria-pressed'), 'true');
     assert.match(buscar('arcade-mapa-jogar').textContent, /Jogar · Fase 1/);
     buscar('arcade-mapa-jogar').click();
     assert.equal(tela.MotorFlappy.nivel, 'moderado');
     trocarPerfil('segundo');
     assert.equal(tela.ArcadeFases.registrar('flappy', 3), false);
     assert.equal(tela.localStorage.getItem('suiri:arcade:fases:v1:segundo'), null);
+
+    tela.history.replaceState(null, '', 'jogos.html#fases/flappy');
+    assert.equal(tela.ArcadeFases.voltarDoMapa(), true);
+    assert.equal(tela.location.hash, '');
+    assert.equal(buscar('arcade-escolher-jogo').hidden, false);
 } finally {
     tela.close();
 }

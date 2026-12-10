@@ -39,6 +39,7 @@ window.ArcadeFases = (() => {
     let escolha;
     let tentativa;
     let montado = false;
+    let rolagemCatalogo = 0;
     const elemento = id => document.getElementById(id);
     const chave = () => {
         let perfil = 'visitante';
@@ -96,20 +97,60 @@ window.ArcadeFases = (() => {
         return { lista, feitas, pendente };
     }
 
+    function jogoDaRota() {
+        const jogo = /^#fases\/([a-z]+)$/.exec(location.hash)?.[1];
+        return Object.hasOwn(jogos, jogo) ? jogo : null;
+    }
+
+    function mostrarTela(fasesVisiveis) {
+        elemento('arcade-mapa').hidden = !fasesVisiveis;
+        elemento('arcade-escolher-jogo').hidden = fasesVisiveis;
+        elemento('menu-arcade').setAttribute('aria-labelledby', fasesVisiveis ? 'arcade-mapa-jogo' : 'arcade-titulo');
+        if (GerenciadorArcade.telaAtiva === 'menu') {
+            elemento('rotulo-voltar-arcade').textContent = fasesVisiveis ? 'Jogos' : 'Vila';
+        }
+    }
+
+    function mostrarRota(focar = false) {
+        const jogo = jogoDaRota();
+        if (jogo && (escolha?.jogo !== jogo || escolha.perfil !== chave())) {
+            const ultimo = ler().ultimo;
+            escolher(jogo, ultimo?.jogo === jogo ? ultimo.nivel : 'amador');
+        } else if (jogo) mostrarMapa();
+        else mostrarTela(false);
+
+        if (!focar) return;
+        elemento('menu-arcade').scrollTop = jogo ? 0 : rolagemCatalogo;
+        const destino = jogo ? elemento('arcade-mapa-jogo') :
+            document.querySelector(`[data-arcade-jogo="${escolha?.jogo}"]`) || elemento('arcade-titulo');
+        destino.focus({ preventScroll: true });
+    }
+
+    function voltarDoMapa() {
+        if (!montado || elemento('arcade-mapa').hidden) return false;
+        if (history.state?.arcadeVeioDoCatalogo) history.back();
+        else {
+            history.replaceState(null, '', location.pathname + location.search);
+            mostrarRota(true);
+        }
+        return true;
+    }
+
     function mostrarMapa({ moverDe = null, mensagem = '' } = {}) {
         if (!montado) return;
-        const mapa = elemento('arcade-mapa');
-        mapa.hidden = false;
-        elemento('arcade-escolher-jogo').hidden = true;
+        mostrarTela(true);
         const { jogo, nivel } = escolha;
         const { lista, feitas, pendente } = progresso();
         const atual = escolha.indice ?? (pendente < 0 ? lista.length - 1 : pendente);
         const inicio = Math.max(0, Math.min(atual - 1, lista.length - 3));
         const fim = Math.min(lista.length, inicio + 3);
         elemento('arcade-mapa-jogo').textContent = jogos[jogo].nome;
-        const seletor = elemento('arcade-mapa-nivel');
-        seletor.closest('label').hidden = !jogos[jogo].niveis;
-        seletor.value = nivel;
+        elemento('arcade-mapa-capa').className = 'arcade-capa arcade-capa-' + jogo;
+        const dificuldades = elemento('arcade-mapa-niveis');
+        dificuldades.hidden = !jogos[jogo].niveis;
+        dificuldades.querySelectorAll('[data-nivel]').forEach(botao => {
+            botao.setAttribute('aria-pressed', String(botao.dataset.nivel === nivel));
+        });
         const seletorFases = elemento('arcade-mapa-fases');
         const liberadas = lista.flatMap((fase, i) => i === pendente || feitas.includes(fase.id)
             ? [new Option('Fase ' + (i + 1), i)] : []);
@@ -118,8 +159,9 @@ window.ArcadeFases = (() => {
         seletorFases.closest('label').hidden = liberadas.length <= 3;
         elemento('arcade-mapa-status').textContent = mensagem || (pendente < 0
             ? 'Você completou este trecho!'
-            : feitas.length + ' de ' + lista.length + ' fases concluídas');
+            : feitas.length + ' de ' + lista.length + (feitas.length === 1 ? ' concluída' : ' concluídas'));
         const fase = lista[atual];
+        elemento('arcade-mapa-meta-titulo').textContent = 'Meta da fase ' + (atual + 1);
         elemento('arcade-mapa-meta').textContent = fase.nome ? fase.nome + ' · ' + fase.meta : fase.meta;
         const acao = feitas.includes(fase.id) ? 'Rejogar' : atual > 0 ? 'Continuar' : 'Jogar';
         elemento('arcade-mapa-jogar').textContent = acao + ' · Fase ' + (atual + 1);
@@ -135,18 +177,28 @@ window.ArcadeFases = (() => {
             placa.className = 'arcade-placa-fase';
             placa.disabled = bloqueada;
             placa.dataset.estado = i === atual ? 'atual' : feita ? 'feita' : 'bloqueada';
-            placa.setAttribute('aria-current', i === atual ? 'step' : 'false');
-            placa.setAttribute('aria-label', 'Fase ' + (i + 1) + (feita ? ', concluída' : bloqueada ? ', bloqueada' : ', disponível'));
+            if (i === atual) placa.setAttribute('aria-current', 'step');
+            const ponto = document.createElement('span');
+            ponto.className = 'arcade-ponto-fase';
+            ponto.setAttribute('aria-hidden', 'true');
+            if (feita || bloqueada) ponto.dataset.sinal = feita ? 'concluida' : 'bloqueada';
+            else ponto.textContent = i + 1;
+            const texto = document.createElement('span');
+            texto.className = 'arcade-placa-texto';
             const numero = document.createElement('strong');
             numero.textContent = 'Fase ' + (i + 1);
-            const status = document.createElement('span');
-            status.textContent = feita ? '✓ Concluída' : bloqueada ? 'Bloqueada' : 'Disponível';
-            placa.append(numero, status);
+            const status = document.createElement('small');
+            status.textContent = feita ? 'Concluída' : bloqueada ? 'Bloqueada' : 'Disponível';
+            texto.append(numero, status);
+            placa.append(ponto, texto);
             if (i === atual) {
                 personagem = document.createElement('img');
+                personagem.className = 'arcade-mapa-chuiri';
                 personagem.src = 'assets/images/kids/padrao-parado.webp';
-                personagem.alt = 'Chuíri';
-                placa.prepend(personagem);
+                personagem.alt = '';
+                personagem.width = 43;
+                personagem.height = 52;
+                placa.append(personagem);
             }
             placa.addEventListener('click', () => {
                 escolha.indice = i;
@@ -157,19 +209,24 @@ window.ArcadeFases = (() => {
         }
         const rua = elemento('arcade-mapa-rua');
         rua.replaceChildren(...placas);
-        if (personagem && moverDe !== null && moverDe >= inicio && moverDe !== atual &&
+        const origem = moverDe === null ? null : placas[moverDe - inicio]?.querySelector('.arcade-ponto-fase');
+        if (origem && personagem && moverDe !== atual &&
             !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            const deslocamento = placas[moverDe - inicio]?.offsetTop - personagem.parentElement.offsetTop;
-            if (Number.isFinite(deslocamento)) {
-                personagem.animate?.([{ transform: 'translateY(' + deslocamento + 'px)' }, { transform: 'translateY(0)' }],
-                    { duration: 560, easing: 'ease-in-out' });
-            }
+            const destino = personagem.parentElement.querySelector('.arcade-ponto-fase').getBoundingClientRect();
+            const anterior = origem.getBoundingClientRect();
+            const x = anterior.left - destino.left;
+            const y = anterior.top - destino.top;
+            personagem.animate?.([
+                { transform: `translate(${x}px, ${y}px)` },
+                { transform: `translate(${x * .3}px, ${y * .6}px)` },
+                { transform: 'translate(0, 0)' }
+            ], { duration: 600, easing: 'ease-in-out' });
         }
     }
 
     function escolher(jogo, nivel) {
         if (!Object.hasOwn(jogos, jogo)) return;
-        escolha = { jogo, nivel: Object.hasOwn(niveis, nivel) && jogos[jogo].niveis ? nivel : 'amador', indice: null };
+        escolha = { jogo, nivel: Object.hasOwn(niveis, nivel) && jogos[jogo].niveis ? nivel : 'amador', indice: null, perfil: chave() };
         mostrarMapa();
     }
 
@@ -182,8 +239,7 @@ window.ArcadeFases = (() => {
 
     function aoVoltar() {
         cancelar();
-        mostrarMapa();
-        if (montado) elemento('arcade-mapa-jogar').focus();
+        if (montado) mostrarRota(true);
     }
 
     function iniciar(indiceEscolhido) {
@@ -298,36 +354,30 @@ window.ArcadeFases = (() => {
     function montar() {
         if (montado || !elemento('arcade-mapa')) return;
         montado = true;
-        const parametros = new URLSearchParams(location.search);
-        const desenho = parametros.get('desenho');
-        const ultimo = ler().ultimo;
-        escolher(desenho ? 'arte' : Object.hasOwn(jogos, ultimo?.jogo) ? ultimo.jogo : 'flappy', ultimo?.nivel);
+        const url = new URL(location.href);
+        const desenho = url.searchParams.get('desenho');
         if (desenho) {
+            url.searchParams.delete('desenho');
+            url.hash = 'fases/arte';
+            history.replaceState(null, '', url);
+            mostrarRota();
             const indice = fases('arte', 'amador').findIndex(fase => fase.id === desenho);
             if (indice >= 0 && concluidas('arte', 'amador').includes(desenho)) {
                 mostrarMapa({ moverDe: indice, mensagem: 'Desenho concluído!' });
             }
-            history.replaceState(null, '', location.pathname + location.hash);
-        }
-        elemento('arcade-ver-jogos').addEventListener('click', () => {
-            elemento('arcade-mapa').hidden = true;
-            elemento('arcade-escolher-jogo').hidden = false;
-            elemento('arcade-todos-titulo').focus();
-        });
-        elemento('arcade-fechar-jogos').addEventListener('click', () => {
-            mostrarMapa();
-            elemento('arcade-ver-jogos').focus();
-        });
+        } else mostrarRota();
         elemento('arcade-escolher-jogo').addEventListener('click', evento => {
             const entrada = evento.target.closest('[data-arcade-jogo]');
-            if (!entrada) return;
+            if (!entrada || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
             evento.preventDefault();
-            const anterior = ler().ultimo;
-            escolher(entrada.dataset.arcadeJogo,
-                anterior?.jogo === entrada.dataset.arcadeJogo ? anterior.nivel : 'amador');
-            elemento('arcade-mapa-jogo').focus();
+            rolagemCatalogo = elemento('menu-arcade').scrollTop;
+            history.pushState({ arcadeVeioDoCatalogo: true }, '', entrada.hash);
+            mostrarRota(true);
         });
-        elemento('arcade-mapa-nivel').addEventListener('change', evento => escolher(escolha.jogo, evento.target.value));
+        elemento('arcade-mapa-niveis').addEventListener('click', evento => {
+            const botao = evento.target.closest('[data-nivel]');
+            if (botao && botao.dataset.nivel !== escolha.nivel) escolher(escolha.jogo, botao.dataset.nivel);
+        });
         elemento('arcade-mapa-fases').addEventListener('change', evento => {
             escolha.indice = Number(evento.target.value);
             mostrarMapa();
@@ -350,13 +400,17 @@ window.ArcadeFases = (() => {
             evento.preventDefault();
             GerenciadorArcade.voltarAcao();
         });
+        window.addEventListener('popstate', () => {
+            if (GerenciadorArcade.telaAtiva === 'menu') mostrarRota(true);
+            else GerenciadorArcade.voltarAcao();
+        });
         window.addEventListener('pageshow', evento => {
-            if (evento.persisted && GerenciadorArcade.telaAtiva === 'menu') mostrarMapa();
+            if (evento.persisted && GerenciadorArcade.telaAtiva === 'menu') mostrarRota();
         });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar);
     else montar();
 
-    return { aoVoltar, ativa, registrar, falhou, lerFaseArte, concluirArte };
+    return { aoVoltar, voltarDoMapa, ativa, registrar, falhou, lerFaseArte, concluirArte };
 })();

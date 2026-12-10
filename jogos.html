@@ -9,7 +9,7 @@
     <title>Suiri Gestão Familiar - Arcade do Chuíri</title>
     <link rel="stylesheet" href="styles/pages/jogos.css?v=9b97da6fab58">
 <link rel="stylesheet" href="styles/themes.css?v=3911cf04fce3">
-    <link rel="stylesheet" href="styles/pages/arcade-vila.css?v=ab8a510525cc">
+    <link rel="stylesheet" href="styles/pages/arcade-vila.css?v=29498e0954dc">
     <link rel="stylesheet" href="styles/pages/piano.css?v=2e260dc92bed">
 </head>
 <body class="arcade-page" data-arcade-tela="menu">
@@ -34,144 +34,127 @@
         </div>
 
         <main id="menu-arcade" aria-labelledby="arcade-titulo">
-            <div class="titulo-arcade">
-                <div>
-                    <h1 id="arcade-titulo">Arcade do Chuíri</h1>
-                    <p>Escolha um jogo e siga pela rua de fases.</p>
-                </div>
-                <picture>
-                    <source media="(prefers-reduced-motion: reduce)" srcset="assets/images/kids/padrao-parado.webp">
-                    <img src="assets/images/kids/padrao.webp" alt="" decoding="async" width="142" height="252">
-                </picture>
-            </div>
-
-            <section id="arcade-mapa" class="arcade-mapa" aria-labelledby="arcade-mapa-jogo">
-                <div class="arcade-mapa-cabecalho">
+            <section id="arcade-escolher-jogo" class="arcade-catalogo" aria-labelledby="arcade-titulo">
+                <header class="arcade-catalogo-cabecalho">
                     <div>
-                        <h2 id="arcade-mapa-jogo" tabindex="-1">Chuíri Voador</h2>
-                        <p id="arcade-mapa-status" role="status"></p>
+                        <h1 id="arcade-titulo" tabindex="-1">Jogos</h1>
+                        <p>Arcade do Chuíri</p>
                     </div>
-                    <button type="button" id="arcade-ver-jogos" class="arcade-mapa-secundario">Ver jogos</button>
+                    <span class="arcade-catalogo-chuiri" aria-hidden="true">
+                        <img src="assets/images/kids/padrao-parado.webp" alt="" width="142" height="252">
+                    </span>
+                </header>
+
+                <div class="arcade-catalogo-grade">
+                    <a class="arcade-cartao" href="#fases/flappy" data-arcade-jogo="flappy">
+                        <span class="arcade-capa arcade-capa-flappy" aria-hidden="true"></span>
+                        <span class="arcade-cartao-texto">
+                            <strong>Chuíri Voador</strong>
+                            <small>Voo solo ou em dupla</small>
+                        </span>
+                    </a>
+                    <a class="arcade-cartao" href="#fases/simon" data-arcade-jogo="simon">
+                        <span class="arcade-capa arcade-capa-simon" aria-hidden="true"></span>
+                        <span class="arcade-cartao-texto">
+                            <strong>Piano &amp; Dueto</strong>
+                            <small>Aprender, livre ou dueto</small>
+                        </span>
+                    </a>
+                    <a class="arcade-cartao" href="#fases/memoria" data-arcade-jogo="memoria">
+                        <span class="arcade-capa arcade-capa-memoria" aria-hidden="true"></span>
+                        <span class="arcade-cartao-texto">
+                            <strong>Memória 3D</strong>
+                            <small>Encontre os pares</small>
+                        </span>
+                    </a>
+                    <a class="arcade-cartao" href="#fases/bolhas" data-arcade-jogo="bolhas">
+                        <span class="arcade-capa arcade-capa-bolhas" aria-hidden="true"></span>
+                        <span class="arcade-cartao-texto">
+                            <strong>Estourar Bolhas</strong>
+                            <small>Solo, duelo ou corrida</small>
+                        </span>
+                    </a>
+                    <a class="arcade-cartao" href="#fases/quebrablocos" data-arcade-jogo="quebrablocos">
+                        <span class="arcade-capa arcade-capa-quebrablocos" aria-hidden="true"></span>
+                        <span class="arcade-cartao-texto">
+                            <strong>Quebra-Blocos</strong>
+                            <small>Solo</small>
+                        </span>
+                    </a>
+                    <a class="arcade-cartao" href="#fases/arte" data-arcade-jogo="arte">
+                        <span class="arcade-capa arcade-capa-arte" aria-hidden="true"></span>
+                        <span class="arcade-cartao-texto">
+                            <strong>Espaço Arte</strong>
+                            <small>Desenhe ou pinte</small>
+                        </span>
+                    </a>
+                    <a class="arcade-cartao arcade-cartao-compacto" href="#fases/pong" data-arcade-jogo="pong">
+                        <span class="arcade-capa arcade-capa-pong" aria-hidden="true"></span>
+                        <span class="arcade-cartao-texto">
+                            <strong>Skate Pong</strong>
+                        </span>
+                    </a>
+                    <a class="arcade-cartao arcade-cartao-compacto" href="#fases/eco" data-arcade-jogo="eco">
+                        <span class="arcade-capa arcade-capa-eco" aria-hidden="true"></span>
+                        <span class="arcade-cartao-texto">
+                            <strong>Eco Musical</strong>
+                        </span>
+                    </a>
+                    <a class="arcade-cartao arcade-cartao-compacto" href="#fases/velha" data-arcade-jogo="velha">
+                        <span class="arcade-capa arcade-capa-velha" aria-hidden="true"></span>
+                        <span class="arcade-cartao-texto">
+                            <strong>Jogo da Velha</strong>
+                        </span>
+                    </a>
+                    <a class="arcade-cartao arcade-cartao-compacto" href="#fases/campo" data-arcade-jogo="campo">
+                        <span class="arcade-capa arcade-capa-campo" aria-hidden="true"></span>
+                        <span class="arcade-cartao-texto">
+                            <strong>Campo Minado</strong>
+                        </span>
+                    </a>
                 </div>
-                <div class="arcade-mapa-seletores">
-                    <label>Dificuldade
-                        <select id="arcade-mapa-nivel">
-                            <option value="amador">Amador</option>
-                            <option value="moderado">Moderado</option>
-                            <option value="avancado">Avançado</option>
-                        </select>
-                    </label>
-                    <label hidden>Escolher fase
-                        <select id="arcade-mapa-fases"></select>
-                    </label>
+
+                <button type="button" class="arcade-recordes-abrir" onclick="RecordesArcade.abrir()">
+                    <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M8 20h8m-4-4v4m-4-9H6a3 3 0 0 1-3-3V6h5m8 5h2a3 3 0 0 0 3-3V6h-5M8 4h8v7a4 4 0 0 1-8 0z"/></svg>
+                    <span>Recordes</span>
+                </button>
+            </section>
+
+            <section id="arcade-mapa" class="arcade-mapa" aria-labelledby="arcade-mapa-jogo" hidden>
+                <header class="arcade-mapa-cabecalho">
+                    <h1 id="arcade-mapa-jogo" tabindex="-1"></h1>
+                    <span class="arcade-mapa-miniatura" aria-hidden="true">
+                        <span id="arcade-mapa-capa" class="arcade-capa"></span>
+                    </span>
+                </header>
+
+                <fieldset id="arcade-mapa-niveis" class="arcade-mapa-niveis">
+                    <legend>Dificuldade</legend>
+                    <div class="arcade-botoes-nivel">
+                        <button type="button" data-nivel="amador" aria-pressed="true">Amador</button>
+                        <button type="button" data-nivel="moderado" aria-pressed="false">Moderado</button>
+                        <button type="button" data-nivel="avancado" aria-pressed="false">Avançado</button>
+                    </div>
+                </fieldset>
+
+                <div class="arcade-fases-cabecalho">
+                    <h2 id="arcade-fases-titulo">Escolha a fase</h2>
+                    <p id="arcade-mapa-status" role="status"></p>
                 </div>
-                <div id="arcade-mapa-rua" class="arcade-mapa-rua" aria-label="Rua de fases"></div>
-                <p id="arcade-mapa-meta" class="arcade-mapa-meta"></p>
+                <label class="arcade-fases-seletor" hidden>Ir para a fase
+                    <select id="arcade-mapa-fases"></select>
+                </label>
+                <div id="arcade-mapa-rua" class="arcade-mapa-rua" role="group" aria-labelledby="arcade-fases-titulo"></div>
+
+                <div class="arcade-meta-fase">
+                    <span id="arcade-mapa-meta-titulo"></span>
+                    <p id="arcade-mapa-meta"></p>
+                </div>
                 <div class="arcade-mapa-acoes">
-                    <button type="button" id="arcade-mapa-jogar" class="btn-acao-jogo">Jogar fase</button>
-                    <button type="button" id="arcade-mapa-avulsa" class="arcade-mapa-secundario">Jogar sem fases</button>
+                    <button type="button" id="arcade-mapa-jogar">Jogar fase</button>
+                    <button type="button" id="arcade-mapa-avulsa">Jogar sem fases</button>
                 </div>
             </section>
-
-            <section id="arcade-escolher-jogo" class="arcade-escolher-jogo" aria-labelledby="arcade-todos-titulo" hidden>
-            <div class="arcade-mapa-cabecalho">
-                <h2 id="arcade-todos-titulo" tabindex="-1">Escolher jogo</h2>
-                <button type="button" id="arcade-fechar-jogos" class="arcade-mapa-secundario">Voltar ao mapa</button>
-            </div>
-            <a class="entrada-arte" href="arte.html" data-arcade-jogo="arte">
-                <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 4a12 12 0 1 0 0 24h1a2.6 2.6 0 0 0 1.9-4.4 1.9 1.9 0 0 1 1.4-3.2H24a4 4 0 0 0 4-4.1A12 12 0 0 0 16 4Z"/><circle cx="10" cy="14" r="1.6"/><circle cx="15" cy="10" r="1.6"/><circle cx="21" cy="12" r="1.6"/><circle cx="9.5" cy="20" r="1.6"/></svg>
-                <span><strong>Espaço Arte</strong><small>Desenhe com o dedo ou escolha uma página para colorir.</small></span>
-                <span class="entrada-arte-seta" aria-hidden="true">›</span>
-            </a>
-            <div class="grade-menu-arcade">
-                <!-- JOGO 1: FLAPPY -->
-                <button type="button" class="card-jogo-grade card-flappy" data-arcade-jogo="flappy">
-                    <span class="icone-jogo-grade" style="color:#0284c7;" aria-hidden="true">
-                        <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><path d="m4.5 16.5-1.5 3 3-1.5M12 15l-3-3m5.5-2.5L16 8m-6.5 4.5L11 11M9 6l6 6M12 3l9 9-4.5 4.5-9-9L12 3z"/></svg>
-                    </span>
-                    <strong class="arcade-card-titulo">Chuíri Voador</strong>
-                    <span class="arcade-card-descricao">Passe pelos troncos ou corra contra seu melhor voo.</span>
-                    <span class="tag-premio-card">10 troncos = 1 🪙</span>
-                </button>
-
-                <!-- JOGO 2: QUEBRA-BLOCOS / SKATE PONG -->
-                <button type="button" class="card-jogo-grade card-quebrablocos" data-arcade-jogo="quebrablocos">
-                    <span class="icone-jogo-grade" style="color:#ef4444;" aria-hidden="true">
-                        <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><rect width="18" height="6" x="3" y="3" rx="2"/><rect width="18" height="6" x="3" y="11" rx="2"/><circle cx="12" cy="20" r="2"/></svg>
-                    </span>
-                    <strong class="arcade-card-titulo">Quebra-Blocos</strong>
-                    <span class="arcade-card-descricao">Rebata a bola para quebrar os blocos.</span>
-                </button>
-
-                <button type="button" class="card-jogo-grade card-quebrablocos" data-arcade-jogo="pong">
-                    <span class="icone-jogo-grade" style="color:#0284c7;" aria-hidden="true">
-                        <svg class="icone-svg" width="26" height="26" viewBox="0 0 24 24"><path d="M4 5h16M4 19h16"/><circle cx="12" cy="12" r="2"/></svg>
-                    </span>
-                    <strong class="arcade-card-titulo">Skate Pong</strong>
-                    <span class="arcade-card-descricao">Troque rebatidas em dupla.</span>
-                </button>
-
-                <!-- JOGO 3: TECLADO MÁGICO / APRENDA A TOCAR -->
-                <button type="button" class="card-jogo-grade card-simon" data-arcade-jogo="simon">
-                    <span class="icone-jogo-grade" style="color:#f59e0b;" aria-hidden="true">
-                        <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                    </span>
-                    <strong class="arcade-card-titulo">Piano & Dueto</strong>
-                    <span class="arcade-card-descricao">Toque livre, aprenda ou faça um dueto.</span>
-                    <span class="tag-premio-card">5 🪙 por canção</span>
-                </button>
-
-                <!-- JOGO 4: ESTOURAR BOLHAS -->
-                <button type="button" class="card-jogo-grade card-bolhas" data-arcade-jogo="bolhas">
-                    <span class="icone-jogo-grade" style="color:#0284c7;" aria-hidden="true">
-                        <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="2"/></svg>
-                    </span>
-                    <strong class="arcade-card-titulo">Estourar Bolhas</strong>
-                    <span class="arcade-card-descricao">Estoure bolhas antes que escapem.</span>
-                    <span class="tag-premio-card">Solo, duelo e corrida</span>
-                </button>
-
-                <!-- JOGO 5: JOGO DA VELHA TRADICIONAL -->
-                <button type="button" class="card-jogo-grade card-velha" data-arcade-jogo="velha">
-                    <span class="icone-jogo-grade" style="color:#10b981;" aria-hidden="true">
-                        <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                    </span>
-                    <strong class="arcade-card-titulo">Jogo da Velha</strong>
-                    <span class="arcade-card-descricao">Jogue com o Chuíri ou em dupla.</span>
-                    <span class="tag-premio-card">1 vitória = 1 🪙</span>
-                </button>
-
-                <!-- JOGO 6: MEMÓRIA 3D -->
-                <button type="button" class="card-jogo-grade card-memoria" data-arcade-jogo="memoria">
-                    <span class="icone-jogo-grade" style="color:#8b5cf6;" aria-hidden="true">
-                        <svg class="icone-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    </span>
-                    <strong class="arcade-card-titulo">Memória 3D</strong>
-                    <span class="arcade-card-descricao">Encontre os pares de cartas.</span>
-                    <span class="tag-premio-card">4 a 32 pares</span>
-                </button>
-                <button type="button" class="card-jogo-grade card-eco" data-arcade-jogo="eco">
-                    <span class="icone-jogo-grade" aria-hidden="true">
-                        <svg class="icone-svg" width="26" height="26" viewBox="0 0 24 24"><path d="M9 17V5l9-2v12m3-5a4 4 0 0 1 0 5"/><circle cx="6" cy="17" r="3"/><circle cx="15" cy="15" r="3"/></svg>
-                    </span>
-                    <strong class="arcade-card-titulo">Eco Musical</strong>
-                    <span class="arcade-card-descricao">Escute a sequência do Chuíri e repita de ouvido.</span>
-                    <span class="tag-premio-card">Memória e ouvido</span>
-                </button>
-                <button type="button" class="card-jogo-grade card-campo" data-arcade-jogo="campo">
-                    <span class="icone-jogo-grade" aria-hidden="true">
-                        <svg class="icone-svg" width="26" height="26" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 9 3 14-1v10c-5 4-9-4-14 1M2 21h8"/></svg>
-                    </span>
-                    <strong class="arcade-card-titulo">Campo Minado</strong>
-                    <span class="arcade-card-descricao">Siga as pistas e marque as minas no jardim.</span>
-                    <span class="tag-premio-card">Três dificuldades</span>
-                </button>
-            </div>
-            </section>
-            <button type="button" class="arcade-recordes-abrir" onclick="RecordesArcade.abrir()">
-                <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M8 20h8m-4-4v4m-4-9H6a3 3 0 0 1-3-3V6h5m8 5h2a3 3 0 0 0 3-3V6h-5M8 4h8v7a4 4 0 0 1-8 0z"/></svg>
-                <span>Recordes</span><span class="arcade-recordes-seta" aria-hidden="true">›</span>
-            </button>
         </main>
 
         <!-- JOGO 1: CHUÍRI VOADOR (SOLO E 2 JOGADORES COOPERATIVO) -->
@@ -776,9 +759,9 @@
 
     <script src="src/data/desenhos-arte.js?v=3ce33393256b"></script>
     <script src="src/pages/arcade-recordes.js?v=a8f65ef958da"></script>
-    <script src="src/pages/arcade.js?v=39b94539d676"></script>
+    <script src="src/pages/arcade.js?v=a610cd59aa92"></script>
     <script src="src/pages/arcade-eco.js?v=0952b52a00dd"></script>
     <script src="src/pages/arcade-campo.js?v=b464a9598375"></script>
-    <script src="src/pages/arcade-fases.js?v=9ed0856c0e3c"></script>
+    <script src="src/pages/arcade-fases.js?v=f33dc5fac03e"></script>
 </body>
 </html>
