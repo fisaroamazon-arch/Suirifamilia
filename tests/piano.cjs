@@ -68,26 +68,20 @@ try {
     assert.equal(motor.notasNaEsteira.length, motor.partituraAtual.melodia.length);
     assert(motor.notasNaEsteira.length > notasModerado.length);
     const batida = 60 / motor.partituraAtual.bpm;
-    for (const [nivel, aceitaAtraso, aceitaAntecipacao] of [
-        ['amador', true, true], ['moderado', true, false], ['avancado', false, false]
+    motor.mudarFatorVelocidade(.75);
+    for (const [nivel, antecipacao, atraso] of [
+        ['amador', .775, 1.10], ['moderado', .625, .90], ['avancado', .475, .70]
     ]) {
         motor.alterarDificuldade(nivel);
         const primeira = motor.notasNaEsteira[0];
-        motor.tempoMusicaSegundos = primeira.tInicio + .68 * batida;
-        assert.equal(motor.emFaixa(primeira), aceitaAtraso);
-        motor.tempoMusicaSegundos = primeira.tInicio - .53 * batida;
-        assert.equal(motor.emFaixa(primeira), aceitaAntecipacao);
+        for (const [posicao, disponivel] of [
+            [-antecipacao - .01, false], [-antecipacao, true], [atraso, true], [atraso + .01, false]
+        ]) {
+            motor.tempoMusicaSegundos = primeira.tInicio + posicao * batida;
+            assert.equal(motor.notaDisponivel(primeira), disponivel, `${nivel} em ${posicao} batidas`);
+            if (disponivel) assert(motor.conferirAtrasos());
+        }
     }
-    motor.alterarDificuldade('amador');
-    const primeira = motor.notasNaEsteira[0];
-    motor.tempoMusicaSegundos = primeira.tInicio + .76 * batida;
-    assert(motor.emFaixa(primeira));
-    assert(motor.conferirAtrasos());
-    motor.tempoMusicaSegundos = primeira.tInicio + .89 * batida;
-    assert(!motor.emFaixa(primeira));
-    motor.tempoMusicaSegundos = primeira.tInicio - .66 * batida;
-    assert(!motor.emFaixa(primeira));
-    motor.alterarDificuldade('avancado');
     motor.reiniciarMusica();
     motor.alterarAlcance(1);
     assert.equal(motor.mapearNota('E6').simbolo, '↑2');
