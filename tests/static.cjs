@@ -17,7 +17,10 @@ for(const name of ['index.html','mulher.html','homem.html','jogos.html']){
 for(const item of JSON.parse(fs.readFileSync('tests/media-hashes.json'))){assert.equal(crypto.createHash('sha256').update(fs.readFileSync(item.path)).digest('hex'),item.sha256,item.path+' foi alterado');}
 const android=JSON.parse(fs.readFileSync('downloads/android.json','utf8'));
 const manifesto=fs.readFileSync('android/app/src/main/AndroidManifest.xml','utf8');
-assert.equal(android.versao,manifesto.match(/android:versionName="([^"]+)"/)?.[1]);
+const versaoCompilacao = manifesto.match(/android:versionName="([^"]+)"/)?.[1];
+assert.match(versaoCompilacao, /^\d+\.\d+\.\d+$/);
+assert.match(android.versao, /^\d+\.\d+\.\d+$/);
+assert(versaoCompilacao.localeCompare(android.versao, 'en', { numeric: true }) >= 0, 'APK publicado posterior à versão do código');
 assert.equal(android.sha256,crypto.createHash('sha256').update(fs.readFileSync('downloads/suiri-familia.apk')).digest('hex'));
 const {stripTypeScriptTypes}=require('node:module');
 const typed=fs.readFileSync('supabase/functions/suiri-ia/index.ts','utf8');

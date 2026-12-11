@@ -10,7 +10,9 @@
     const android = Boolean(window.SuiriAndroid);
     const suportaDownloadNativo = android && navigator.userAgent.includes('SuiriFamiliaAtualizacoes/1');
     const serviceWorker = navigator.serviceWorker;
-    const metadados = new URL('./downloads/android.json', document.baseURI);
+    const metadados = window.Suiri?.appLocal
+        ? window.Suiri.urlPublica('downloads/android.json')
+        : new URL('./downloads/android.json', document.baseURI);
     let atualizacaoSite = null;
     let pedidoApk = null;
 
@@ -113,6 +115,10 @@
     async function consultarSite() {
         atualizacaoSite = null;
         aplicar.hidden = true;
+        if (window.Suiri?.appLocal) {
+            statusSite.textContent = 'As telas do Suíri são atualizadas junto com o APK.';
+            return;
+        }
         if (!navigator.onLine) {
             statusSite.textContent = 'Sem internet para verificar atualizações.';
             return;
@@ -174,5 +180,5 @@
         atualizacaoSite.postMessage({ type: 'SKIP_WAITING' });
     });
 
-    consultarApk();
+    if (!window.Suiri?.appLocal) consultarApk();
 })();

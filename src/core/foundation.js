@@ -7,6 +7,9 @@
     localStorage.removeItem('suiri_gemini_api_key');
     S.page = location.pathname.split('/').pop() || 'index.html';
     S.isHome = S.page === 'index.html';
+    S.appLocal = navigator.userAgent.includes('SuiriFamiliaLocal/1') &&
+        location.pathname.startsWith('/suiri-familia-app/');
+    S.urlPublica = caminho => new URL(caminho, S.appLocal ? new URL('/Suirifamilia/', location.origin) : location.href);
     S.today = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
     S.parseJSON = (text, fallback = null) => { try { return text ? JSON.parse(text) : fallback; } catch { return fallback; } };
     S.cachedProfile = () => S.parseJSON(localStorage.getItem('suiri_perfil_ativo'), {});
@@ -127,6 +130,10 @@
             throw new Error(result.error.message || 'Não foi possível salvar. Tente novamente.');
         }
         if(!result.data?.ok)throw new Error('Resposta sem confirmação. Nenhum sucesso foi assumido.');
+        if (S.dadosLocais) {
+            if (kind === 'mission') await S.dadosLocais.invalidar('missoes');
+            else await S.dadosLocais.invalidar('transacoes', 'transacoes_financeiras', 'metas_compartilhadas');
+        }
         localStorage.removeItem(key);return result.data;
     };
     S.notifyError = error => { console.error(error); window.mostrarToast?.(error?.message || 'Não foi possível salvar.', 'erro'); };
@@ -247,6 +254,6 @@
                 }
             }
         });observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
-        if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline indisponível',error));
+        if(!S.appLocal && 'serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline indisponível',error));
     });
 })();

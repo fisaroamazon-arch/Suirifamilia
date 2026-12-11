@@ -18,6 +18,7 @@
         const familia = window.familiaAtualId;
         if (!dono || membro?.id !== dono || !familia || membro.eh_kids || membro.papel === 'dependente'
             || membro.permissoes?.mercado === false) return null;
+        if (S.appLocal && S.dadosLocais?.contaAtiva() !== dono) return null;
         return { chave: JSON.stringify([dono, familia]), familia };
     }
 
@@ -192,8 +193,48 @@
         return !!(await registro({ chave: JSON.stringify([dono, familia]) })).itens;
     }
 
-    S.mercadoOffline = { lista, mudar, sincronizar, temPendencias, confirmarLocal, restaurar };
+    async function atualizar() {
+        const ctx = contexto();
+        if (!ctx) return;
+        const resultado = await window.cliente.from('itens_mercado').select('*').eq('familia_id', ctx.familia)
+            .order('criado_em', { ascending: false });
+        const novos = S.check(resultado).filter(item => !item.suiri_finalizada);
+        if (contexto()?.chave !== ctx.chave) return;
+        await registro(ctx, local => {
+            const anteriores = new Map((local.itens || []).map(item => [item.id, item]));
+            local.itens = novos.map(item => ({
+                ...item, ref_ultimo_preco: anteriores.get(item.id)?.ref_ultimo_preco,
+                ref_preco_medio: anteriores.get(item.id)?.ref_preco_medio
+            }));
+        });
+    }
+
+    async function situacao() {
+        const ctx = contexto();
+        const dados = ctx ? await registro(ctx) : null;
+        return { pendentes: dados?.pendentes.length || 0, conflito: !!dados?.conflito };
+    }
+
+    async function apagarConta(conta) {
+        if (!conta) return;
+        const db = await abrirBanco();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction('Listas', 'readwrite');
+            const cursor = tx.objectStore('Listas').openCursor();
+            cursor.onsuccess = () => {
+                const atual = cursor.result;
+                if (!atual) return;
+                if (S.parseJSON(atual.key, [])?.[0] === conta) atual.delete();
+                atual.continue();
+            };
+            tx.oncomplete = resolve;
+            tx.onerror = tx.onabort = () => reject(tx.error);
+        });
+    }
+
+    S.mercadoOffline = { lista, mudar, sincronizar, temPendencias, confirmarLocal, restaurar, atualizar, situacao, apagarConta };
     window.addEventListener('online', () => {
+        if (S.appLocal) return;
         if (window.sessaoMercadoOffline) window.verificarSessao?.();
         else window.carregarItensMercado?.();
     });

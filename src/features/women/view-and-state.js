@@ -40,8 +40,7 @@ window.dadosMidiaMulherQueroVer = Suiri.parseJSON(Suiri.storage.getItem('suiri_m
 window.indiceMidiaMulher = { filmes: 0, series: 0 };
 window.abaMidiaMulherAtiva = 'filmes';
 
-// Configuração TMDb (Sinopse em Português pt-BR, Logos Oficiais e Cache V3)
-window.TMDB_API_KEY = window.TMDB_API_KEY || '340bf11ebbaf9247c353e8eb6dc824b4';
+// Dados de catálogo guardados neste aparelho
 window.cacheTmdbMulher = Suiri.parseJSON(localStorage.getItem('suiri_tmdb_cache_mulher_v3')) || {};
 
 // Estado da Paginação do Diário
@@ -438,17 +437,6 @@ function calcularDiffDias(dataMaior, dataMenor) {
 function formatarDataVisor(data) {
     return String(data.getDate()).padStart(2, '0') + '/' + String(data.getMonth() + 1).padStart(2, '0') + '/' + data.getFullYear();
 }
-
-// Injeção de fontes elegantes para o livro de memórias
-(function carregarFontesElegantes() {
-    if (!document.getElementById('fontes-diario-papel')) {
-        const link = document.createElement('link');
-        link.id = 'fontes-diario-papel';
-        link.rel = 'stylesheet';
-        link.href = 'https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:ital,wght@1,500;1,600&family=Great+Vibes&display=swap';
-        document.head.appendChild(link);
-    }
-})();
 
 // =========================================================================
 // 1. RENDERIZAÇÃO DA INTERFACE PRINCIPAL
