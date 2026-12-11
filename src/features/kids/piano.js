@@ -333,13 +333,13 @@ window.AudioMotor = window.AudioMotor || {
 // 2. CONTROLADOR DO PIANO E RENDERIZAÇÃO DAS ESTEIRAS
 window.MotorMusica = {
     figuras: [
-        { batidas: 4, nome: 'Semibreve', cor: '#f4e9af', tinta: '#223528' },
-        { batidas: 2, nome: 'Mínima', cor: '#dce9a7', tinta: '#223528' },
-        { batidas: 1, nome: 'Semínima', cor: '#b2d492', tinta: '#223528' },
-        { batidas: .5, nome: 'Colcheia', cor: '#83b080', tinta: '#223528' },
-        { batidas: .25, nome: 'Semicolcheia', cor: '#4c7557', tinta: '#fffaea' },
-        { batidas: .125, nome: 'Fusa', cor: '#365c46', tinta: '#fffaea' },
-        { batidas: .0625, nome: 'Semifusa', cor: '#244434', tinta: '#fffaea' }
+        { batidas: 4, nome: 'Semibreve', cor: '#ff505c', tinta: '#182624' },
+        { batidas: 2, nome: 'Mínima', cor: '#ff8b1f', tinta: '#182624' },
+        { batidas: 1, nome: 'Semínima', cor: '#ffe23a', tinta: '#182624' },
+        { batidas: .5, nome: 'Colcheia', cor: '#23cc69', tinta: '#182624' },
+        { batidas: .25, nome: 'Semicolcheia', cor: '#16b9f7', tinta: '#182624' },
+        { batidas: .125, nome: 'Fusa', cor: '#2a42d3', tinta: '#fffaea' },
+        { batidas: .0625, nome: 'Semifusa', cor: '#d66bff', tinta: '#182624' }
     ],
     niveis: { amador: 'Amador', moderado: 'Moderado', avancado: 'Avançado' },
     margensPorNivel: { amador: [.775, 1.10], moderado: [.625, .90], avancado: [.475, .70] },
@@ -588,6 +588,8 @@ window.MotorMusica = {
         if (!this.imagemAcerto) {
             this.imagemAcerto = new Image();
             this.imagemAcerto.src = 'assets/images/kids/piano-acerto.webp';
+            this.imagemAcertoPreta = new Image();
+            this.imagemAcertoPreta.src = 'assets/images/kids/piano-acerto-preta.webp';
         }
         const legenda = document.getElementById('piano-figuras');
         if (legenda && !legenda.childElementCount) {
@@ -623,12 +625,7 @@ window.MotorMusica = {
         const treino = document.getElementById('piano-repetir-erros');
         if (dificuldade) dificuldade.value = this.dificuldade;
         if (treino) treino.checked = this.repetirErros;
-        this.orientacaoAmpla = matchMedia('(orientation: landscape)');
-        const atualizar = () => this.atualizarOrientacao();
-        if (this.orientacaoAmpla.addEventListener) this.orientacaoAmpla.addEventListener('change', atualizar);
-        else this.orientacaoAmpla.addListener?.(atualizar);
         this.atualizarAlcance();
-        this.atualizarOrientacao();
         document.addEventListener('fullscreenchange', () => this.atualizarBotaoTelaInteira());
         dialogo.addEventListener('close', () => {
             const retomar = this.retomarAposConfiguracao;
@@ -646,38 +643,19 @@ window.MotorMusica = {
         });
         alca.addEventListener('pointerup', evento => {
             if (!inicio || evento.pointerId !== inicio.id) return;
-            const deslocamento = evento.clientY - inicio.y;
-            if (deslocamento >= 48 && deslocamento > Math.abs(evento.clientX - inicio.x)) dialogo.close();
+            const dx = evento.clientX - inicio.x;
+            const dy = evento.clientY - inicio.y;
+            const retrato = matchMedia('(orientation: portrait)').matches;
+            const paraBaixo = retrato ? -dx : dy;
+            if (paraBaixo >= 48 && paraBaixo > Math.abs(retrato ? dy : dx)) dialogo.close();
             inicio = null;
         });
         alca.addEventListener('pointercancel', () => { inicio = null; });
     },
 
-    atualizarOrientacao: function() {
-        const painel = document.getElementById('tela-simon');
-        if (!painel || !this.orientacaoAmpla) return;
-        const vertical = !this.orientacaoAmpla.matches;
-        painel.toggleAttribute('data-piano-vertical', vertical);
-        if (document.body.dataset.arcadeTela !== 'simon') return;
-
-        if (vertical) {
-            this.retomarAposConfiguracao = false;
-            document.getElementById('piano-configuracoes')?.close();
-            document.getElementById('arcade-recordes')?.close();
-            const emRede = this.modo === 'dueto' && window.DuetoPiano?.pausarPartida();
-            if (this.tocandoMusica && !emRede) this.pausarMusica();
-            this.pararTodasNotas();
-        } else {
-            this.inicializarCanvasEsteiras();
-            this.renderizarTodasEsteiras();
-        }
-        const foco = vertical ? 'piano-voltar-vertical' : 'piano-abrir-config';
-        document.getElementById(foco)?.focus({ preventScroll: true });
-    },
-
     abrirConfiguracoes: function() {
         const dialogo = document.getElementById('piano-configuracoes');
-        if (!dialogo || dialogo.open || this.orientacaoAmpla?.matches === false) return;
+        if (!dialogo || dialogo.open) return;
         window.AudioMotor?.obterCtx();
         const emRede = this.modo === 'dueto' && window.DuetoPiano?.pausarPartida();
         this.retomarAposConfiguracao = !emRede && this.tocandoMusica;
@@ -697,6 +675,14 @@ window.MotorMusica = {
         });
         const livre = this.modo === 'livre';
         const sala = this.modo === 'dueto' ? window.DuetoPiano?.estadoMenu() : null;
+        const atalho = document.getElementById('piano-play-pause');
+        if (atalho) {
+            atalho.hidden = livre;
+            atalho.disabled = Boolean(sala?.convidado || sala?.aguardando);
+            atalho.querySelector('span').textContent = this.rotuloPartida || 'Jogar';
+            atalho.querySelector('use').setAttribute('href', 'assets/icons-modern/kids.svg#' +
+                (this.tocandoMusica ? 'pause' : 'play'));
+        }
         const ritmado = this.fatorVelocidade !== 'toque' || Boolean(sala?.emSala);
         const toque = dialogo.querySelector('[data-fator="toque"]');
         if (toque) toque.hidden = Boolean(sala?.emSala);
@@ -741,16 +727,19 @@ window.MotorMusica = {
         botao.textContent = this.emTelaInteiraNativa || document.fullscreenElement ? 'Sair da tela inteira' : 'Tela inteira';
     },
 
-    ativarTelaInteira: function(ligada) {
+    ativarTelaInteira: function(ligada, pianoAberto = document.body.dataset.arcadeTela === 'simon') {
         if (this.telaInteiraNativa()) {
-            if (Boolean(this.emTelaInteiraNativa) !== ligada) {
+            if (Boolean(this.emTelaInteiraNativa) !== ligada || Boolean(this.pianoNativoAberto) !== pianoAberto) {
                 this.emTelaInteiraNativa = ligada;
-                location.href = 'suiri-native://' + (ligada ? 'piano-fullscreen' : 'piano-exit-fullscreen');
+                this.pianoNativoAberto = pianoAberto;
+                const comando = ligada ? 'piano-fullscreen' : 'piano-exit-fullscreen';
+                location.href = 'suiri-native://' + comando + (pianoAberto ? '?piano=1' : '');
             }
             this.atualizarBotaoTelaInteira();
         } else if (ligada && document.fullscreenEnabled && !document.fullscreenElement) {
             document.documentElement.requestFullscreen().then(() => {
                 if (document.body.dataset.arcadeTela !== 'simon') this.ativarTelaInteira(false);
+                else return screen.orientation?.lock?.('landscape-primary');
             }).catch(() => {});
         } else if (!ligada && document.fullscreenElement === document.documentElement) {
             document.exitFullscreen().catch(() => {});
@@ -766,7 +755,7 @@ window.MotorMusica = {
         this.retomarAposConfiguracao = false;
         document.getElementById('piano-configuracoes')?.close();
         if (this.modo === 'dueto') window.DuetoPiano?.sair();
-        this.ativarTelaInteira(false);
+        this.ativarTelaInteira(false, false);
     },
 
     alterarAlcance: function(valor) {
@@ -860,9 +849,8 @@ window.MotorMusica = {
     inicializarCanvasEsteiras: function() {
         this.cvSolo = document.getElementById('cv-esteira-piano');
         if (this.cvSolo && this.cvSolo.parentElement) {
-            const rS = this.cvSolo.parentElement.getBoundingClientRect();
-            const w = rS.width || 390;
-            const h = rS.height || 160;
+            const w = this.cvSolo.parentElement.clientWidth || 390;
+            const h = this.cvSolo.parentElement.clientHeight || 160;
             this.ctxSolo = this.ajustarCanvasDpi(this.cvSolo, w, h);
             this.cvSolo._cssWidth = w;
             this.cvSolo._cssHeight = h;
@@ -870,9 +858,8 @@ window.MotorMusica = {
 
         this.cvDuetoMelodia = document.getElementById('cv-esteira-dueto-melodia');
         if (this.cvDuetoMelodia && this.cvDuetoMelodia.parentElement) {
-            const rM = this.cvDuetoMelodia.parentElement.getBoundingClientRect();
-            const w = rM.width || 390;
-            const h = rM.height || 180;
+            const w = this.cvDuetoMelodia.parentElement.clientWidth || 390;
+            const h = this.cvDuetoMelodia.parentElement.clientHeight || 180;
             this.ctxDuetoMelodia = this.ajustarCanvasDpi(this.cvDuetoMelodia, w, h);
             this.cvDuetoMelodia._cssWidth = w;
             this.cvDuetoMelodia._cssHeight = h;
@@ -880,9 +867,8 @@ window.MotorMusica = {
 
         this.cvDuetoHarmonia = document.getElementById('cv-esteira-dueto-harmonia');
         if (this.cvDuetoHarmonia && this.cvDuetoHarmonia.parentElement) {
-            const rH = this.cvDuetoHarmonia.parentElement.getBoundingClientRect();
-            const w = rH.width || 390;
-            const h = rH.height || 180;
+            const w = this.cvDuetoHarmonia.parentElement.clientWidth || 390;
+            const h = this.cvDuetoHarmonia.parentElement.clientHeight || 180;
             this.ctxDuetoHarmonia = this.ajustarCanvasDpi(this.cvDuetoHarmonia, w, h);
             this.cvDuetoHarmonia._cssWidth = w;
             this.cvDuetoHarmonia._cssHeight = h;
@@ -1347,7 +1333,8 @@ window.MotorMusica = {
     },
 
     togglePlay: function(local = false) {
-        if (this.orientacaoAmpla?.matches === false || document.getElementById('piano-configuracoes')?.open) return;
+        if (this.modo === 'livre' || document.getElementById('piano-configuracoes')?.open) return;
+        if (!this.tocandoMusica) window.AudioMotor?.obterCtx();
         if (!local && this.modo === 'dueto' && window.DuetoPiano?.controlarPartida()) return;
         window.AudioMotor?.carregarAmostra(this.timbreSolo);
         if (this.modo === 'dueto') {
@@ -1392,6 +1379,7 @@ window.MotorMusica = {
         this.relogioCompartilhado = null;
         if (this.animEsteiraId) cancelAnimationFrame(this.animEsteiraId);
         this.animEsteiraId = null;
+        this.pararTodasNotas();
         this.atualizarRotuloPartida('Continuar');
         this.renderizarTodasEsteiras();
         if (this.efeitosEsteira.length) this.animarEfeitosEsteira();
@@ -1714,15 +1702,15 @@ window.MotorMusica = {
                 const mapeamento = this.mapearNota(nota, harmonia);
                 const coluna = faixa(layout[mapeamento?.tecla]);
                 if (!coluna || this.acertosVisuais.has(this.chaveVisual(harmonia, item, nota))) continue;
-                const {x, raio, raioAlvo, contato} = this.geometriaBolinha(coluna, W, H);
+                const {x, raio, raioAlvo, contato, quadrada} = this.geometriaBolinha(coluna, W, H);
                 const y = centro + this.deslocamentoDaBolinha(item, pps, contato, pronto);
                 const visivel = y + raio >= 0;
-                if (visivel) this.desenharRastro(ctx, x, y, raio, item.durSegundos * pps, figura.cor);
-                bolinhas.push({x, y, raio, raioAlvo, mapeamento, figura, atual, pronto, visivel});
+                if (visivel) this.desenharRastro(ctx, x, y, raio, item.durSegundos * pps, figura.cor, quadrada);
+                bolinhas.push({x, y, raio, raioAlvo, quadrada, mapeamento, figura, atual, pronto, visivel});
             }
         }
-        for (const {x, raioAlvo, atual, pronto} of bolinhas) {
-            if (atual) this.desenharAlvo(ctx, x, centro, raioAlvo, pronto, harmonia);
+        for (const {x, raioAlvo, quadrada, atual, pronto} of bolinhas) {
+            if (atual) this.desenharAlvo(ctx, x, centro, raioAlvo, pronto, harmonia, quadrada);
         }
         for (const efeito of this.efeitosEsteira) {
             if (efeito.harmonia !== harmonia) continue;
@@ -1741,7 +1729,7 @@ window.MotorMusica = {
         const raioAlvo = raio + 3;
         return {
             x: (coluna.xPct + coluna.wPct / 2) * largura,
-            raio, raioAlvo,
+            raio, raioAlvo, quadrada: coluna.ehPreta,
             contato: raio + raioAlvo + (this.espessuraBolinha + this.espessuraAlvo) / 2
         };
     },
@@ -1760,14 +1748,19 @@ window.MotorMusica = {
         return contato * ((tempo - nota.tInicio) / margem);
     },
 
-    desenharAlvo: function(ctx, x, y, raio, pronto, harmonia) {
+    caminhoDaNota: function(ctx, x, y, raio, quadrada) {
+        ctx.beginPath();
+        if (quadrada) ctx.rect(x - raio, y - raio, raio * 2, raio * 2);
+        else ctx.arc(x, y, raio, 0, Math.PI * 2);
+    },
+
+    desenharAlvo: function(ctx, x, y, raio, pronto, harmonia, quadrada) {
         ctx.save();
         ctx.fillStyle = pronto ? '#e8edbc' : '#fff9e8df';
         ctx.strokeStyle = pronto ? '#2c6047' : '#587455';
         ctx.lineWidth = this.espessuraAlvo;
         if (harmonia) ctx.setLineDash([2.5, 2]);
-        ctx.beginPath();
-        ctx.arc(x, y, raio, 0, Math.PI * 2);
+        this.caminhoDaNota(ctx, x, y, raio, quadrada);
         ctx.fill();
         ctx.stroke();
         if (pronto) {
@@ -1781,12 +1774,12 @@ window.MotorMusica = {
         ctx.restore();
     },
 
-    desenharRastro: function(ctx, x, y, raio, comprimento, cor) {
+    desenharRastro: function(ctx, x, y, raio, comprimento, cor, quadrada) {
         ctx.save();
-        ctx.lineCap = 'round';
+        ctx.lineCap = quadrada ? 'butt' : 'round';
         ctx.beginPath();
         ctx.moveTo(x, y);
-        ctx.lineTo(x, y - comprimento);
+        ctx.lineTo(x, y - comprimento - (quadrada ? raio : 0));
         ctx.lineWidth = raio * 2 + 1.2;
         ctx.strokeStyle = '#37543c90';
         ctx.stroke();
@@ -1796,14 +1789,13 @@ window.MotorMusica = {
         ctx.restore();
     },
 
-    desenharBolinha: function(ctx, {x, y, raio, mapeamento, figura, pronto}, harmonia) {
+    desenharBolinha: function(ctx, {x, y, raio, quadrada, mapeamento, figura, pronto}, harmonia) {
         ctx.save();
         ctx.fillStyle = figura.cor;
         ctx.strokeStyle = pronto ? '#2c6047' : '#46644f';
         ctx.lineWidth = this.espessuraBolinha;
         if (harmonia) ctx.setLineDash([2.5, 2]);
-        ctx.beginPath();
-        ctx.arc(x, y, raio, 0, Math.PI * 2);
+        this.caminhoDaNota(ctx, x, y, raio, quadrada);
         ctx.fill();
         ctx.stroke();
         if (raio >= 9) {
@@ -1816,27 +1808,32 @@ window.MotorMusica = {
         ctx.restore();
     },
 
-    desenharAcerto: function(ctx, efeito, {x, raio}, centro, agora) {
+    desenharAcerto: function(ctx, efeito, {x, raio, raioAlvo, quadrada}, centro, agora) {
         const {preenchido, opacidade, pulso} = this.progressoDoEfeito(efeito, agora);
         ctx.save();
         if (pulso < 1) {
             const expansao = 1 - (1 - pulso) ** 2;
             ctx.globalAlpha = 1 - pulso;
-            if (this.imagemAcerto?.naturalWidth) {
+            const imagem = quadrada ? this.imagemAcertoPreta : this.imagemAcerto;
+            if (imagem?.naturalWidth) {
                 const tamanho = (raio + 3) * (3.1 + expansao * 3.2);
-                ctx.drawImage(this.imagemAcerto, x - tamanho / 2, centro - tamanho / 2, tamanho, tamanho);
+                ctx.drawImage(imagem, x - tamanho / 2, centro - tamanho / 2, tamanho, tamanho);
             }
             ctx.lineWidth = 1.5 + (1 - pulso);
             ctx.strokeStyle = '#b87923';
-            ctx.beginPath();
-            ctx.arc(x, centro, raio + 4 + expansao * (raio + 6), 0, Math.PI * 2);
+            this.caminhoDaNota(ctx, x, centro, raio + 4 + expansao * (raio + 6), quadrada);
             ctx.stroke();
         }
         ctx.globalAlpha = opacidade;
         ctx.strokeStyle = '#9b6221';
         ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(x, centro, raio + 3, -Math.PI / 2, preenchido * Math.PI * 2 - Math.PI / 2);
+        if (quadrada) {
+            ctx.setLineDash([preenchido * raioAlvo * 8, raioAlvo * 8]);
+            this.caminhoDaNota(ctx, x, centro, raioAlvo, true);
+        } else {
+            ctx.beginPath();
+            ctx.arc(x, centro, raioAlvo, -Math.PI / 2, preenchido * Math.PI * 2 - Math.PI / 2);
+        }
         ctx.stroke();
         ctx.restore();
     },
@@ -1942,7 +1939,7 @@ window.MotorMusica = {
     },
 
     pressionarNota: function(codigoNota, pointerId, elTecla, fatorVol = 1.0, seletorOrigem = 'solo') {
-        if (this.orientacaoAmpla?.matches === false || !this.infoNota(codigoNota)) return;
+        if (!this.infoNota(codigoNota)) return;
         if (this.tocandoMusica && !this.contagem && this.modo !== 'livre' && this.fatorVelocidade !== 'toque') this.conferirAtrasos();
         const pistas = this.origensDaTecla(codigoNota, seletorOrigem);
         const notas = this.notasDoToque(codigoNota, seletorOrigem, pistas);
@@ -2244,14 +2241,19 @@ window.MotorMusica = {
     },
 
     soltarNotaFlutuante: function(el) {
-        const rect = el.getBoundingClientRect();
         const container = document.getElementById('tela-simon');
         if (!container) return;
+        let x = el.offsetWidth / 2;
+        let y = 0;
+        for (let elemento = el; elemento && elemento !== container; elemento = elemento.offsetParent) {
+            x += elemento.offsetLeft;
+            y += elemento.offsetTop;
+        }
         const nota = document.createElement('div');
         nota.className = 'nota-musical-voando';
         nota.textContent = Math.random() < 0.5 ? '♪' : '♫';
-        nota.style.left = `${rect.left + rect.width / 2 - 8}px`;
-        nota.style.top = `${rect.top - 12}px`;
+        nota.style.left = `${x - 8}px`;
+        nota.style.top = `${y - 12}px`;
         container.appendChild(nota);
         setTimeout(() => nota.remove(), 800);
     },

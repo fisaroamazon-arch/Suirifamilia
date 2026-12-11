@@ -529,8 +529,9 @@
                     window.AudioMotor?.carregarAmostra?.('piano');
                     if (window.MotorMusica && typeof window.MotorMusica.montar === 'function') {
                         window.MotorMusica.montar();
-                        window.MotorMusica.atualizarOrientacao();
-                        if (telaInteira) window.MotorMusica.ativarTelaInteira(true);
+                        if (telaInteira || window.MotorMusica.telaInteiraNativa()) {
+                            window.MotorMusica.ativarTelaInteira(telaInteira);
+                        }
                     }
                 } else if (idJogo === 'bolhas') {
                     document.getElementById('tela-bolhas').style.display = 'block';

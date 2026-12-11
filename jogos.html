@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="styles/pages/jogos.css?v=9b97da6fab58">
 <link rel="stylesheet" href="styles/themes.css?v=3911cf04fce3">
     <link rel="stylesheet" href="styles/pages/arcade-vila.css?v=29498e0954dc">
-    <link rel="stylesheet" href="styles/pages/piano.css?v=05f14408abad">
+    <link rel="stylesheet" href="styles/pages/piano.css?v=8287380ff6a1">
 </head>
 <body class="arcade-page" data-arcade-tela="menu">
 
@@ -267,15 +267,6 @@
 
         <!-- JOGO 3: TECLADO MÁGICO DO CHUÍRI (ESTEIRAS SYNTHESIA SOLO & DUETO 2P) -->
         <div id="tela-simon" class="area-jogo" data-modo-piano="aprendizado">
-            <section id="piano-orientacao" aria-labelledby="piano-orientacao-titulo">
-                <svg width="58" height="58" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="15" y="23" width="34" height="21" rx="5"/>
-                    <path d="M43 31v5M7 26C7 15 15 7 27 7m-5-4 5 4-5 5"/>
-                </svg>
-                <h2 id="piano-orientacao-titulo">Piano do Chuíri</h2>
-                <p>Vire o aparelho na horizontal para tocar.</p>
-                <button type="button" id="piano-voltar-vertical" class="btn-voltar-dueto" onclick="GerenciadorArcade.voltarAcao()">Voltar ao mapa</button>
-            </section>
             <header class="piano-partida-cabecalho">
                 <div class="piano-identidade">
                     <span class="piano-mascote"><img src="assets/images/kids/padrao-parado.webp" alt="" width="25" height="33"></span>
@@ -286,6 +277,10 @@
                     <span id="piano-nota-atual"></span>
                 </div>
                 <div class="piano-partida-acoes">
+                    <button type="button" class="piano-play-pause" id="piano-play-pause" onclick="MotorMusica.togglePlay()">
+                        <svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#play"></use></svg>
+                        <span>Jogar</span>
+                    </button>
                     <div class="piano-estado-partida" id="piano-estado-partida">
                         <div data-vidas-piano><span class="piano-coracoes" aria-hidden="true"><svg class="kids-icon cheio" aria-hidden="true"><use href="assets/icons-modern/kids.svg#heart"></use></svg><svg class="kids-icon cheio" aria-hidden="true"><use href="assets/icons-modern/kids.svg#heart"></use></svg><svg class="kids-icon cheio" aria-hidden="true"><use href="assets/icons-modern/kids.svg#heart"></use></svg></span><span class="piano-vidas-numero" role="status"><strong class="piano-total-vidas">3</strong> vidas</span><span class="piano-meta-vida" title="10 acertos valem uma vida extra"><svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#note"></use></svg> <span class="piano-acertos">0/10</span> <span aria-label="vale uma vida extra">+1</span></span></div>
                     </div>
@@ -302,7 +297,7 @@
             </div>
 
             <!-- PISTA SOLO -->
-            <div class="pista-esteira-piano-box" id="pista-esteira-box" aria-label="Notas em queda. Toque quando a bolinha entrar no alvo acima da tecla.">
+            <div class="pista-esteira-piano-box" id="pista-esteira-box" aria-label="Notas em queda. Toque quando a nota entrar no alvo acima da tecla.">
                 <canvas id="cv-esteira-piano"></canvas>
             </div>
 
@@ -392,7 +387,7 @@
                         <div class="piano-escolhas-ritmo" role="group" aria-label="Forma de tocar">
                             <button type="button" data-fator="toque" aria-pressed="true" onclick="MotorMusica.mudarFatorVelocidade('toque')">
                                 <svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#note"></use></svg>
-                                <span><strong>No seu toque</strong><small>A bolinha espera no alvo.</small></span>
+                                <span><strong>No seu toque</strong><small>A nota espera no alvo.</small></span>
                             </button>
                             <button type="button" id="piano-ritmo" aria-pressed="false" onclick="MotorMusica.mudarFatorVelocidade(MotorMusica.velocidadePreferida)">
                                 <svg class="kids-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -547,12 +542,12 @@
                                         </select>
                                     </label>
                                 </div>
-                                <p class="piano-guia piano-guia-maos">As bolinhas com contorno pontilhado são da mão esquerda.</p>
+                                <p class="piano-guia piano-guia-maos">As notas com contorno pontilhado são da mão esquerda.</p>
                                 <div class="piano-ritmo">
                                     <button type="button" id="piano-metronomo" aria-pressed="true" onclick="MotorMusica.alternarMetronomo()">Metrônomo</button>
                                     <details class="piano-figuras">
                                         <summary>Cores das durações</summary>
-                                        <p class="piano-guia">Notas longas têm rastros mais compridos e claros. Notas curtas têm rastros menores e escuros.</p>
+                                        <p class="piano-guia">Cada duração tem uma cor. Notas longas têm rastros mais compridos.</p>
                                         <ul id="piano-figuras"></ul>
                                     </details>
                                 </div>
@@ -736,7 +731,7 @@
                 <div class="eco-acoes">
                     <button type="button" id="eco-comecar" class="btn-acao-jogo" onclick="MotorEco.iniciar()">Começar</button>
                     <button type="button" id="eco-escutar" class="btn-voltar" onclick="MotorEco.escutarNovamente()" hidden>Ouvir de novo</button>
-                    <button type="button" id="eco-luzes" class="btn-voltar" aria-pressed="false">Mostrar luzes</button>
+                    <button type="button" id="eco-luzes" class="btn-voltar" aria-pressed="true">Mostrar luzes</button>
                     <button type="button" id="eco-recordes" class="btn-voltar" onclick="RecordesArcade.abrir('eco')" hidden>Recordes</button>
                 </div>
             </div>
@@ -806,12 +801,12 @@
     <!-- MOTOR DO PIANO E ESTEIRAS -->
     <script src="src/features/kids/piano-banda.js?v=10bf5debed25"></script>
     <script src="vendor/supabase-2.49.8.js?v=522e844a8554"></script>
-    <script src="src/features/kids/piano-dueto-rede.js?v=20fbbe0e8760"></script>
-    <script src="src/features/kids/piano.js?v=68e5ee26086b"></script>
+    <script src="src/features/kids/piano-dueto-rede.js?v=821600025349"></script>
+    <script src="src/features/kids/piano.js?v=00deb2537fda"></script>
 
     <script src="src/data/desenhos-arte.js?v=3ce33393256b"></script>
     <script src="src/pages/arcade-recordes.js?v=a8f65ef958da"></script>
-    <script src="src/pages/arcade.js?v=a610cd59aa92"></script>
+    <script src="src/pages/arcade.js?v=3fcefa4d6f86"></script>
     <script src="src/pages/arcade-eco.js?v=0952b52a00dd"></script>
     <script src="src/pages/arcade-campo.js?v=b464a9598375"></script>
     <script src="src/pages/arcade-fases.js?v=f33dc5fac03e"></script>
