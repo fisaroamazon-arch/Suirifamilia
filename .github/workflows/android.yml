@@ -1,6 +1,9 @@
 name: Gerar APK do Suiri Família
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - codex/compilar-apk-familia-1-0-5
 
 permissions:
   contents: read
