@@ -333,16 +333,16 @@ window.AudioMotor = window.AudioMotor || {
 // 2. CONTROLADOR DO PIANO E RENDERIZAÇÃO DAS ESTEIRAS
 window.MotorMusica = {
     figuras: [
-        { batidas: 4, nome: 'Semibreve', cor: '#b89bff' },
-        { batidas: 2, nome: 'Mínima', cor: '#66d8ff' },
-        { batidas: 1, nome: 'Semínima', cor: '#75e0a2' },
-        { batidas: .5, nome: 'Colcheia', cor: '#f9db6d' },
-        { batidas: .25, nome: 'Semicolcheia', cor: '#ffae73' },
-        { batidas: .125, nome: 'Fusa', cor: '#fd8baf' },
-        { batidas: .0625, nome: 'Semifusa', cor: '#f3eca9' }
+        { batidas: 4, nome: 'Semibreve', cor: '#f4e9af', tinta: '#223528' },
+        { batidas: 2, nome: 'Mínima', cor: '#dce9a7', tinta: '#223528' },
+        { batidas: 1, nome: 'Semínima', cor: '#b2d492', tinta: '#223528' },
+        { batidas: .5, nome: 'Colcheia', cor: '#83b080', tinta: '#223528' },
+        { batidas: .25, nome: 'Semicolcheia', cor: '#4c7557', tinta: '#fffaea' },
+        { batidas: .125, nome: 'Fusa', cor: '#365c46', tinta: '#fffaea' },
+        { batidas: .0625, nome: 'Semifusa', cor: '#244434', tinta: '#fffaea' }
     ],
     niveis: { amador: 'Amador', moderado: 'Moderado', avancado: 'Avançado' },
-    margensPorNivel: { amador: [.62, .88], moderado: [.50, .72], avancado: [.38, .56] },
+    margensPorNivel: { amador: [.775, 1.10], moderado: [.625, .90], avancado: [.475, .70] },
     metronomoLigado: true,
     vidasInfinitas: false,
     repetirErros: true,
@@ -583,6 +583,10 @@ window.MotorMusica = {
         this.sincronizarCatalogo();
         this.configurarEventosMultitoque();
         this.configurarPainelPiano();
+        if (!this.imagemAcerto) {
+            this.imagemAcerto = new Image();
+            this.imagemAcerto.src = 'assets/images/kids/piano-acerto.webp';
+        }
         const legenda = document.getElementById('piano-figuras');
         if (legenda && !legenda.childElementCount) {
             this.figuras.forEach(figura => {
@@ -1608,10 +1612,7 @@ window.MotorMusica = {
         this.acertosVisuais.add(chave);
         this.efeitosEsteira.push({
             harmonia, nota, ponteiro, inicio: performance.now(), soltura: null,
-            duracao: Math.max(80, duracao), reduzido,
-            faiscas: reduzido ? [] : Array.from({length: 10}, (_, i) => ({
-                vx: (i - 4.5) * 12, vy: -21 - Math.random() * 42, raio: 1 + Math.random() * 2
-            }))
+            duracao: Math.max(80, duracao), reduzido
         });
         this.animarEfeitosEsteira();
     },
@@ -1624,15 +1625,16 @@ window.MotorMusica = {
 
     progressoDoEfeito: function(efeito, agora) {
         const idade = Math.max(0, agora - efeito.inicio);
-        if (efeito.reduzido) return {preenchido: 1, opacidade: idade < 160 ? 1 : 0};
+        if (efeito.reduzido) return {preenchido: 1, opacidade: idade < 160 ? 1 : 0, pulso: 1};
+        const pulso = Math.min(1, idade / 300);
         const sustentacao = efeito.soltura === null ? efeito.duracao :
             Math.min(efeito.duracao, Math.max(0, efeito.soltura - efeito.inicio));
         const base = Math.min(1, idade / efeito.duracao);
-        if (idade <= sustentacao) return {preenchido: base, opacidade: 1};
+        if (idade <= sustentacao) return {preenchido: base, opacidade: 1, pulso};
         const impulso = sustentacao < efeito.duracao ? 135 : 0;
         const apos = idade - sustentacao;
         const preenchido = impulso ? Math.min(1, sustentacao / efeito.duracao + apos / impulso) : 1;
-        return {preenchido, opacidade: Math.max(0, 1 - Math.max(0, apos - impulso) / 135)};
+        return {preenchido, opacidade: Math.max(0, 1 - Math.max(0, apos - impulso) / 135), pulso};
     },
 
     animarEfeitosEsteira: function() {
@@ -1648,7 +1650,10 @@ window.MotorMusica = {
     renderizarTodasEsteiras: function() {
         this.atualizarGuiaToque();
         const agora = performance.now();
-        this.efeitosEsteira = this.efeitosEsteira.filter(efeito => this.progressoDoEfeito(efeito, agora).opacidade > 0);
+        this.efeitosEsteira = this.efeitosEsteira.filter(efeito => {
+            const {opacidade, pulso} = this.progressoDoEfeito(efeito, agora);
+            return opacidade > 0 || pulso < 1;
+        });
         if (this.modo === 'livre') return;
         const dueto = this.usaPainelDuplo();
         const pistas = this.pistasAtivas();
@@ -1688,17 +1693,14 @@ window.MotorMusica = {
     desenharNotasDaPista: function(ctx, layout, faixa, W, H, centro, pps, harmonia, agora) {
         const notas = harmonia ? this.acordesNaEsteira : this.notasNaEsteira;
         const passo = harmonia ? this.passoAcorde : this.passoNota;
-        for (const efeito of this.efeitosEsteira) {
-            if (efeito.harmonia !== harmonia) continue;
-            const coluna = faixa(layout[this.mapearNota(efeito.nota, harmonia)?.tecla]);
-            if (coluna) this.desenharAcerto(ctx, efeito, this.geometriaBolinha(coluna, W, H), centro, agora);
-        }
+        const bolinhas = [];
         for (let i = passo; i < notas.length; i++) {
             const item = notas[i];
             const distancia = (this.tempoMusicaSegundos - this.tempoDaChegada(item)) * pps;
             const atual = i === passo;
             if (!atual && centro + distancia < -20) break;
             const pronto = atual && this.alvoPronto(item);
+            const figura = this.figuraDaNota(item.durTempos);
             const codigos = harmonia ? item.notas : [item.nota];
             for (const nota of codigos) {
                 const mapeamento = this.mapearNota(nota, harmonia);
@@ -1706,12 +1708,24 @@ window.MotorMusica = {
                 if (!coluna || this.acertosVisuais.has(this.chaveVisual(harmonia, item, nota))) continue;
                 const {x, raio} = this.geometriaBolinha(coluna, W, H);
                 const raioAlvo = raio + 3;
-                if (atual) this.desenharAlvo(ctx, x, centro, raioAlvo, pronto, harmonia);
                 const y = pronto ? centro : centro - raioAlvo + Math.min(distancia, -1 - (i - passo) * 5);
-                if (y + raio < 0) continue;
-                const figura = this.figuraDaNota(item.durTempos);
-                this.desenharBolinha(ctx, x, y, raio, mapeamento, figura.cor, pronto, harmonia);
+                const visivel = y + raio >= 0;
+                if (visivel) this.desenharRastro(ctx, x, y, raio, item.durSegundos * pps, figura.cor);
+                bolinhas.push({x, y, raio, mapeamento, figura, atual, pronto, visivel});
             }
+        }
+        for (const {x, raio, atual, pronto} of bolinhas) {
+            if (atual) this.desenharAlvo(ctx, x, centro, raio + 3, pronto, harmonia);
+        }
+        for (const efeito of this.efeitosEsteira) {
+            if (efeito.harmonia !== harmonia) continue;
+            const coluna = faixa(layout[this.mapearNota(efeito.nota, harmonia)?.tecla]);
+            if (coluna) this.desenharAcerto(ctx, efeito, this.geometriaBolinha(coluna, W, H), centro, agora);
+        }
+        // As bolinhas ficam sobre os rastros, inclusive quando duas notas caem na mesma tecla.
+        for (let i = bolinhas.length - 1; i >= 0; i--) {
+            const bolinha = bolinhas[i];
+            if (bolinha.visivel) this.desenharBolinha(ctx, bolinha, harmonia);
         }
     },
 
@@ -1743,49 +1757,63 @@ window.MotorMusica = {
         ctx.restore();
     },
 
-    desenharBolinha: function(ctx, x, y, raio, nota, cor, pronto, harmonia) {
+    desenharRastro: function(ctx, x, y, raio, comprimento, cor) {
         ctx.save();
-        ctx.fillStyle = pronto ? '#d9eb9e' : '#fff9ea';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y - comprimento);
+        ctx.lineWidth = raio * 2 + 1.2;
+        ctx.strokeStyle = '#37543c90';
+        ctx.stroke();
+        ctx.lineWidth = raio * 2;
+        ctx.strokeStyle = cor;
+        ctx.stroke();
+        ctx.restore();
+    },
+
+    desenharBolinha: function(ctx, {x, y, raio, mapeamento, figura, pronto}, harmonia) {
+        ctx.save();
+        ctx.fillStyle = figura.cor;
         ctx.strokeStyle = pronto ? '#2c6047' : '#46644f';
         ctx.lineWidth = pronto ? 1.5 : 1.2;
         if (harmonia) ctx.setLineDash([2.5, 2]);
         ctx.beginPath();
         ctx.arc(x, y, raio, 0, Math.PI * 2);
         ctx.fill();
-        if (!pronto) {
-            ctx.fillStyle = cor + 'ab';
-            ctx.fill();
-        }
         ctx.stroke();
         if (raio >= 9) {
-            ctx.fillStyle = '#233c30';
+            ctx.fillStyle = figura.tinta;
             ctx.font = `700 ${Math.min(11, raio * .76)}px system-ui, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(nota.simbolo || nota.etiqueta, x, y + .5, raio * 1.66);
+            ctx.fillText(mapeamento.simbolo || mapeamento.etiqueta, x, y + .5, raio * 1.66);
         }
         ctx.restore();
     },
 
     desenharAcerto: function(ctx, efeito, {x, raio}, centro, agora) {
-        const {preenchido, opacidade} = this.progressoDoEfeito(efeito, agora);
+        const {preenchido, opacidade, pulso} = this.progressoDoEfeito(efeito, agora);
         ctx.save();
+        if (pulso < 1) {
+            const expansao = 1 - (1 - pulso) ** 2;
+            ctx.globalAlpha = 1 - pulso;
+            if (this.imagemAcerto?.naturalWidth) {
+                const tamanho = (raio + 3) * (3.1 + expansao * 3.2);
+                ctx.drawImage(this.imagemAcerto, x - tamanho / 2, centro - tamanho / 2, tamanho, tamanho);
+            }
+            ctx.lineWidth = 1.5 + (1 - pulso);
+            ctx.strokeStyle = '#b87923';
+            ctx.beginPath();
+            ctx.arc(x, centro, raio + 4 + expansao * (raio + 6), 0, Math.PI * 2);
+            ctx.stroke();
+        }
         ctx.globalAlpha = opacidade;
-        ctx.strokeStyle = '#377253';
+        ctx.strokeStyle = '#9b6221';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(x, centro, raio + 3, -Math.PI / 2, preenchido * Math.PI * 2 - Math.PI / 2);
         ctx.stroke();
-        const idade = Math.max(0, (agora - efeito.inicio) / 1000);
-        if (idade < .44 && !efeito.reduzido) {
-            ctx.globalAlpha = opacidade * (1 - idade / .44);
-            for (const faisca of efeito.faiscas) {
-                ctx.fillStyle = faisca.raio > 2.2 ? '#bd8d44' : '#3f7755';
-                ctx.beginPath();
-                ctx.arc(x + faisca.vx * idade, centro + faisca.vy * idade - 8, faisca.raio * (1 - idade), 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
         ctx.restore();
     },
 
