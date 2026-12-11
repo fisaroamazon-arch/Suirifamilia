@@ -81,7 +81,7 @@ window.DuetoPiano = (() => {
             piano.contagemPendente = null;
             piano.tempoMusicaSegundos = posicao;
             const duracao = contar ? piano.prepararContagem(posicao, false, true, inicio) : 0;
-            piano.relogioCompartilhado = {inicio: inicio + duracao, posicao};
+            piano.relogioCompartilhado = {inicio: inicio + duracao, posicao: piano.contagem?.chegada ?? posicao};
             if (!piano.tocandoMusica) piano.togglePlay(true);
         }, Math.max(0, atraso));
     }
