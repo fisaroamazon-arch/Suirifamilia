@@ -743,7 +743,6 @@ window.MotorMusica = {
         } else if (ligada && document.fullscreenEnabled && !document.fullscreenElement) {
             document.documentElement.requestFullscreen().then(() => {
                 if (document.body.dataset.arcadeTela !== 'simon') this.ativarTelaInteira(false);
-                else return screen.orientation?.lock?.('landscape-primary');
             }).catch(() => {});
         } else if (!ligada && document.fullscreenElement === document.documentElement) {
             document.exitFullscreen().catch(() => {});
