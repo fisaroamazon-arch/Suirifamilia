@@ -57,6 +57,24 @@ try {
     tela.eval(fs.readFileSync('src/pages/arcade-sala-jogos.js', 'utf8'));
     const jogosEmDupla = ['flappy', 'pong', 'bolhas', 'velha', 'memoria', 'simon'];
     assert.deepEqual(Object.keys(tela.JogosEmSala), jogosEmDupla);
+    const {velha, memoria} = tela.JogosEmSala;
+    const tabuleiro = Array(9).fill('');
+    const partidaVelha = {tabuleiro, turno:'X', fim:false};
+    assert.equal(velha.vez(partidaVelha).jogador, 1);
+    assert.equal(velha.vez(partidaVelha).rodada, 0);
+    tabuleiro[0] = 'X';
+    partidaVelha.turno = 'O';
+    assert.equal(velha.vez(partidaVelha).jogador, 2);
+    assert.equal(velha.vez(partidaVelha).rodada, 1);
+
+    const partidaMemoria = {turno:2, bloqueado:false, jogadas:3};
+    assert.equal(memoria.vez(partidaMemoria).rodada, 3);
+    partidaMemoria.bloqueado = true;
+    assert.equal(memoria.vez(partidaMemoria), null);
+    partidaMemoria.bloqueado = false;
+    partidaMemoria.jogadas++;
+    assert.equal(memoria.vez(partidaMemoria).rodada, 4);
+
     let escolhaDaSala;
     tela.SalaArcade = {
         tem: jogo => jogosEmDupla.includes(jogo),

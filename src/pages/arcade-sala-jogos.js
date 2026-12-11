@@ -143,6 +143,10 @@ window.JogosEmSala = (() => {
         velha: {
             nome:'Jogo da Velha', tela:'velha', motor:() => MotorVelha, papeis:['X','O'],
             preparar(m) { m.proximoInicio['2p'] = 'X'; m.trocarModo('2p'); },
+            vez(m) {
+                if (m.fim) return null;
+                return {jogador:m.turno === 'X' ? 1 : 2, rodada:m.tabuleiro.filter(Boolean).length};
+            },
             jogar(m, jogador, comando, casa) {
                 if (comando === 'casa' && indice(casa, 9) && m.turno === (jogador === 1 ? 'X' : 'O')) m.jogada(casa, true);
             },
@@ -164,12 +168,15 @@ window.JogosEmSala = (() => {
         memoria: {
             nome:'Memória 3D', tela:'memoria', motor:() => MotorMemoria, papeis:['Azul','Vermelho'],
             preparar(m, config) { m.totalPares = config.pares; m.trocarModo('2p'); },
+            vez(m) {
+                return m.bloqueado ? null : {jogador:m.turno, rodada:m.jogadas};
+            },
             jogar(m, jogador, comando, carta) {
                 if (comando === 'carta' && indice(carta, m.cartas.length) && m.turno === jogador) m.virar(carta, true);
             },
             quadro(m) {
                 const visiveis = new Set(m.viradas.map(carta => carta.idx));
-                return {p1:m.paresJ1, p2:m.paresJ2, turno:m.turno, bloqueado:m.bloqueado,
+                return {p1:m.paresJ1, p2:m.paresJ2, turno:m.turno, bloqueado:m.bloqueado, jogadas:m.jogadas,
                     cartas:m.cartas.map((carta, i) => {
                         const par = document.getElementById('carta-memoria-' + i)?.classList.contains('pareada');
                         return par || visiveis.has(i) ? [carta.id, par] : null;
@@ -199,6 +206,7 @@ window.JogosEmSala = (() => {
                 m.paresJ2 = estado.p2;
                 m.turno = estado.turno;
                 m.bloqueado = estado.bloqueado;
+                m.jogadas = estado.jogadas;
                 m.atualizarPlacar();
             },
             resultado(m) { return 'Azul · ' + m.paresJ1 + ' × ' + m.paresJ2 + ' · Vermelho'; }

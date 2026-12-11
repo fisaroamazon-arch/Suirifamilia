@@ -335,6 +335,8 @@ window.SalaArcade = (() => {
         if (msg.tipo === 'piano' && atual.jogo === 'simon') DuetoPiano.receberSalaArcade(msg.dados);
         if (msg.chave !== partida.chave || partida.fim) return;
         if (msg.tipo === 'comando' && atual.anfitriao && Array.isArray(msg.dados) && msg.dados.length <= 2) {
+            const vez = partida.jogo.vez?.(partida.motor);
+            if (partida.jogo.vez && (vez?.jogador !== 2 || msg.rodada !== vez.rodada)) return;
             partida.jogo.jogar(partida.motor, 2, msg.comando, ...msg.dados);
             if (!partida.jogo.campo) publicar(atual, true);
         }
@@ -364,6 +366,8 @@ window.SalaArcade = (() => {
         const partida = sala?.partida;
         if (!partida || partida.motor !== motor) return false;
         if (partida.fim) return true;
+        const vez = partida.jogo.vez?.(motor);
+        if (partida.jogo.vez && vez?.jogador !== (sala.anfitriao ? 1 : 2)) return true;
         if (sala.anfitriao) {
             partida.jogo.jogar(motor, 1, nome, ...dados);
             if (!partida.jogo.campo) publicar(sala, true);
@@ -378,7 +382,7 @@ window.SalaArcade = (() => {
                     }
                 }, 55);
             }
-        } else enviar('comando', {chave:partida.chave, comando:nome, dados});
+        } else enviar('comando', {chave:partida.chave, comando:nome, dados, rodada:vez?.rodada});
         return true;
     }
 
