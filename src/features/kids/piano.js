@@ -343,6 +343,8 @@ window.MotorMusica = {
     ],
     niveis: { amador: 'Amador', moderado: 'Moderado', avancado: 'Avançado' },
     margensPorNivel: { amador: [.775, 1.10], moderado: [.625, .90], avancado: [.475, .70] },
+    espessuraAlvo: 2,
+    espessuraBolinha: 1.2,
     metronomoLigado: true,
     vidasInfinitas: false,
     repetirErros: true,
@@ -919,9 +921,13 @@ window.MotorMusica = {
         return nota.tInicio - (this.fatorVelocidade === 'toque' ? 0 : this.tempoParaAcertar(false));
     },
 
+    tempoDaSaida: function(nota) {
+        return nota.tInicio + this.tempoParaAcertar();
+    },
+
     emFaixa: function(nota) {
-        return this.tempoMusicaSegundos >= nota.tInicio - this.tempoParaAcertar(false) &&
-            this.tempoMusicaSegundos <= nota.tInicio + this.tempoParaAcertar();
+        return this.tempoMusicaSegundos >= this.tempoDaChegada(nota) &&
+            this.tempoMusicaSegundos <= this.tempoDaSaida(nota);
     },
 
     notaDisponivel: function(nota) {
@@ -1078,19 +1084,18 @@ window.MotorMusica = {
     },
 
     conferirAtrasos: function() {
-        const margem = this.tempoParaAcertar();
         const pistas = this.pistasAtivas();
         const trilhas = [];
         if (pistas.melodia) trilhas.push([this.notasNaEsteira, 'passoNota']);
         if (pistas.base) trilhas.push([this.acordesNaEsteira, 'passoAcorde']);
         if (this.deveRepetirNota()) {
             const atrasos = trilhas.map(([trilha, campo]) => ({item: trilha[this[campo]], harmonia: campo === 'passoAcorde'}))
-                .filter(({item}) => item && this.tempoMusicaSegundos > item.tInicio + margem)
+                .filter(({item}) => item && this.tempoMusicaSegundos > this.tempoDaSaida(item))
                 .sort((a, b) => a.item.tInicio - b.item.tInicio);
             return !atrasos.length || !this.registrarErro(atrasos[0].item, atrasos[0].harmonia);
         }
         for (const [trilha, campo] of trilhas) {
-            while (trilha[this[campo]] && this.tempoMusicaSegundos > trilha[this[campo]].tInicio + margem) {
+            while (trilha[this[campo]] && this.tempoMusicaSegundos > this.tempoDaSaida(trilha[this[campo]])) {
                 this[campo]++;
                 if (campo === 'passoAcorde') this.notasDoAcorde.clear();
                 if (this.registrarErro()) return false;
@@ -1285,9 +1290,13 @@ window.MotorMusica = {
     prepararContagem: function(destino, erro, comCompasso, inicio = performance.now()) {
         const batidas = Math.max(1, Number(this.partituraAtual?.compasso) || 4);
         const intervalo = 60000 / this.obterBpmEfetivo();
-        const duracao = comCompasso ? batidas * intervalo : 950;
+        const segundosPorBatida = 60 / (this.partituraAtual?.bpm || 90);
+        const chegada = this.tempoDaChegada({tInicio: destino});
+        const percurso = comCompasso ? batidas * segundosPorBatida - (destino - chegada) : .5;
+        const duracao = comCompasso ? percurso / segundosPorBatida * intervalo : 950;
         const mensagem = erro ? 'Errou, tente novamente' : 'Prepare-se para tocar';
-        this.contagem = {destino, erro, comCompasso, inicio, duracao, intervalo, batidas, pulso: -1};
+        const inicioEsteira = chegada - percurso;
+        this.contagem = {destino, chegada, inicioEsteira, erro, comCompasso, inicio, duracao, intervalo, batidas, pulso: -1};
         this.sincronizarMetronomoSemRelogio();
         this.pararNotasAutomaticas();
         const proximaAutomatica = this.eventosAutomaticos.findIndex(nota => nota.tInicio >= destino - .001);
@@ -1300,8 +1309,7 @@ window.MotorMusica = {
             document.getElementById('piano-contagem-pulso').textContent = comCompasso ? batidas : '';
         }
 
-        const bpm = this.partituraAtual?.bpm || 90;
-        this.tempoMusicaSegundos = destino - (comCompasso ? batidas * 60 / bpm : .5);
+        this.tempoMusicaSegundos = inicioEsteira;
         this.ultimoPulso = this.pulsoAtual();
         this.reposicionarBanda(destino);
         this.atualizarGuiaToque();
@@ -1318,8 +1326,8 @@ window.MotorMusica = {
         const contagem = this.contagem;
         const decorrido = Math.max(0, agora - contagem.inicio);
         if (agora >= contagem.inicio + contagem.duracao) {
-            this.tempoMusicaSegundos = contagem.destino;
-            this.ultimoPulso = this.pulsoAtual() - 1;
+            this.tempoMusicaSegundos = contagem.chegada;
+            this.ultimoPulso = this.pulsoAtual();
             this.limparContagem();
             this.sincronizarMetronomoSemRelogio();
             return false;
@@ -1333,8 +1341,8 @@ window.MotorMusica = {
                 if (contador) contador.textContent = contagem.batidas - pulso;
             }
         }
-        const intervalo = contagem.comCompasso ? contagem.batidas * 60 / (this.partituraAtual?.bpm || 90) : .5;
-        this.tempoMusicaSegundos = contagem.destino - intervalo * (1 - decorrido / contagem.duracao);
+        const progresso = decorrido / contagem.duracao;
+        this.tempoMusicaSegundos = contagem.inicioEsteira + progresso * (contagem.chegada - contagem.inicioEsteira);
         return true;
     },
 
@@ -1356,7 +1364,7 @@ window.MotorMusica = {
             const {destino, erro} = this.contagemPendente;
             this.contagemPendente = null;
             if (this.metronomoLigado || erro) this.prepararContagem(destino, erro, this.metronomoLigado);
-            else this.tempoMusicaSegundos = destino;
+            else this.tempoMusicaSegundos = this.tempoDaChegada({tInicio: destino});
         } else if (!local && this.rotuloPartida === 'Jogar') {
             this.prepararContagem(Math.max(0, this.tempoMusicaSegundos), false, this.metronomoLigado);
         }
@@ -1706,16 +1714,15 @@ window.MotorMusica = {
                 const mapeamento = this.mapearNota(nota, harmonia);
                 const coluna = faixa(layout[mapeamento?.tecla]);
                 if (!coluna || this.acertosVisuais.has(this.chaveVisual(harmonia, item, nota))) continue;
-                const {x, raio} = this.geometriaBolinha(coluna, W, H);
-                const raioAlvo = raio + 3;
-                const y = pronto ? centro : centro - raioAlvo + Math.min(distancia, -1 - (i - passo) * 5);
+                const {x, raio, raioAlvo, contato} = this.geometriaBolinha(coluna, W, H);
+                const y = centro + this.deslocamentoDaBolinha(item, pps, contato, pronto);
                 const visivel = y + raio >= 0;
                 if (visivel) this.desenharRastro(ctx, x, y, raio, item.durSegundos * pps, figura.cor);
-                bolinhas.push({x, y, raio, mapeamento, figura, atual, pronto, visivel});
+                bolinhas.push({x, y, raio, raioAlvo, mapeamento, figura, atual, pronto, visivel});
             }
         }
-        for (const {x, raio, atual, pronto} of bolinhas) {
-            if (atual) this.desenharAlvo(ctx, x, centro, raio + 3, pronto, harmonia);
+        for (const {x, raioAlvo, atual, pronto} of bolinhas) {
+            if (atual) this.desenharAlvo(ctx, x, centro, raioAlvo, pronto, harmonia);
         }
         for (const efeito of this.efeitosEsteira) {
             if (efeito.harmonia !== harmonia) continue;
@@ -1730,17 +1737,34 @@ window.MotorMusica = {
     },
 
     geometriaBolinha: function(coluna, largura, altura) {
+        const raio = Math.max(4, Math.min(16, coluna.wPct * largura * .38, altura * .13));
+        const raioAlvo = raio + 3;
         return {
             x: (coluna.xPct + coluna.wPct / 2) * largura,
-            raio: Math.max(4, Math.min(16, coluna.wPct * largura * .38, altura * .13))
+            raio, raioAlvo,
+            contato: raio + raioAlvo + (this.espessuraBolinha + this.espessuraAlvo) / 2
         };
+    },
+
+    deslocamentoDaBolinha: function(nota, pps, contato, pronto) {
+        const tempo = this.tempoMusicaSegundos;
+        const chegada = this.tempoDaChegada(nota);
+        if (this.fatorVelocidade === 'toque') {
+            return pronto ? 0 : -contato + Math.min(-.5, (tempo - chegada) * pps);
+        }
+        if (tempo < chegada) return -contato + (tempo - chegada) * pps;
+        const saida = this.tempoDaSaida(nota);
+        if (tempo > saida) return contato + (tempo - saida) * pps;
+        // A janela de toque acompanha as bordas. O centro coincide com a batida da partitura.
+        const margem = tempo < nota.tInicio ? nota.tInicio - chegada : saida - nota.tInicio;
+        return contato * ((tempo - nota.tInicio) / margem);
     },
 
     desenharAlvo: function(ctx, x, y, raio, pronto, harmonia) {
         ctx.save();
         ctx.fillStyle = pronto ? '#e8edbc' : '#fff9e8df';
         ctx.strokeStyle = pronto ? '#2c6047' : '#587455';
-        ctx.lineWidth = pronto ? 2.4 : 1.7;
+        ctx.lineWidth = this.espessuraAlvo;
         if (harmonia) ctx.setLineDash([2.5, 2]);
         ctx.beginPath();
         ctx.arc(x, y, raio, 0, Math.PI * 2);
@@ -1776,7 +1800,7 @@ window.MotorMusica = {
         ctx.save();
         ctx.fillStyle = figura.cor;
         ctx.strokeStyle = pronto ? '#2c6047' : '#46644f';
-        ctx.lineWidth = pronto ? 1.5 : 1.2;
+        ctx.lineWidth = this.espessuraBolinha;
         if (harmonia) ctx.setLineDash([2.5, 2]);
         ctx.beginPath();
         ctx.arc(x, y, raio, 0, Math.PI * 2);

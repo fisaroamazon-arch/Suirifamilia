@@ -74,14 +74,35 @@ try {
     ]) {
         motor.alterarDificuldade(nivel);
         const primeira = motor.notasNaEsteira[0];
+        const {contato} = motor.geometriaBolinha(motor.layoutOitava4.E4, 812, 160);
+        const pps = motor.obterPixelsPorSegundo(160);
+        const posicoes = [];
         for (const [posicao, disponivel] of [
-            [-antecipacao - .01, false], [-antecipacao, true], [atraso, true], [atraso + .01, false]
+            [-antecipacao - .01, false], [-antecipacao, true], [0, true], [atraso, true], [atraso + .01, false]
         ]) {
             motor.tempoMusicaSegundos = primeira.tInicio + posicao * batida;
             assert.equal(motor.notaDisponivel(primeira), disponivel, `${nivel} em ${posicao} batidas`);
+            posicoes.push(motor.deslocamentoDaBolinha(primeira, pps, contato, disponivel));
             if (disponivel) assert(motor.conferirAtrasos());
         }
+        const [antes, entrada, centro, saida, depois] = posicoes;
+        assert(antes < entrada && saida < depois, 'A bolinha continua caindo pelas duas bordas.');
+        assert.equal(entrada, -contato);
+        assert.equal(centro, 0);
+        assert.equal(saida, contato);
     }
+    const notaInicial = motor.notasNaEsteira[0];
+    motor.prepararContagem(notaInicial.tInicio, false, true);
+    const {inicio, duracao, batidas, intervalo} = motor.contagem;
+    const entrada = motor.tempoDaChegada(notaInicial);
+    const antecipacaoEmBatidas = motor.tempoParaAcertar(false) / batida;
+    assert(Math.abs(duracao + antecipacaoEmBatidas * intervalo - batidas * intervalo) < .001);
+    assert(motor.atualizarContagem(inicio + duracao - 1));
+    assert(motor.tempoMusicaSegundos < entrada && !motor.notaDisponivel(notaInicial));
+    assert(!motor.atualizarContagem(inicio + duracao));
+    assert.equal(motor.tempoMusicaSegundos, entrada);
+    assert(motor.notaDisponivel(notaInicial), 'A contagem libera a primeira nota assim que ela entra no alvo.');
+
     motor.reiniciarMusica();
     motor.alterarAlcance(1);
     assert.equal(motor.mapearNota('E6').simbolo, '↑2');
