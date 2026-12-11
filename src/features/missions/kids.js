@@ -206,15 +206,8 @@ window.carregarMissoesKidsExclusiva = function() {
         const parciais = missao.parcial_por_array;
         const parcial = concluida && Array.isArray(parciais) && parciais.includes(meuId);
 
-        card.className = `card-missao-kids ${concluida ? 'concluida' : ''}`;
-        card.style.flexDirection = 'column';
-        if (falhada) {
-            card.style.background = '#fff1f2';
-            card.style.borderColor = '#fecdd3';
-        }
-        if (concluida) {
-            card.style.opacity = '0.78';
-        }
+        card.className = 'card-missao-kids';
+        card.dataset.estado = falhada ? 'falhada' : concluida ? 'concluida' : 'pendente';
 
         const xpRecompensa = missao.xp_recompensa ?? 20;
 
@@ -261,7 +254,7 @@ window.carregarMissoesKidsExclusiva = function() {
             }
         }
 
-        const iconeVisual = `<div style="font-size: 34px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); user-select: none;">${missao.icone || '⭐'}</div>`;
+        const iconeVisual = window.esc(missao.icone || '⭐');
 
         const subitens = Array.isArray(missao.subitens) ? missao.subitens : [];
         let subitensHtml = '';
@@ -283,31 +276,29 @@ window.carregarMissoesKidsExclusiva = function() {
         const tituloMissaoSeguro = window.esc ? window.esc(missao.titulo) : missao.titulo;
 
         card.innerHTML = `
-            <div style="display:flex; gap:12px; align-items:flex-start;">
-                <div style="width: 58px; height: 58px; border-radius: 18px; background: ${concluida ? '#dcfce7' : (falhada ? '#ffe4e6' : '#fff7ed')}; border: 2px solid ${concluida ? '#86efac' : (falhada ? '#fecdd3' : '#fed7aa')}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(15,23,42,0.04);">
-                    ${iconeVisual}
-                </div>
+            <div class="missao-kids-cabecalho">
+                <span class="missao-kids-figura" aria-hidden="true">${iconeVisual}</span>
 
-                <div style="flex:1; min-width:0; padding-right:4px;">
-                    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
-                        <span style="font-size:11.5px; font-weight:800; background:#fff7ed; color:#ea580c; border:1px solid #ffedd5; padding:2px 8px; border-radius:999px; display:inline-flex; align-items:center; gap:4px;">
+                <div>
+                    <div class="missao-kids-etiquetas">
+                        <span class="missao-kids-xp">
                             ${obterIconeSeguro('moeda')} ${parcial ? '50% do XP' : `+${xpRecompensa} XP`}
                         </span>
                         ${ehTodosKids ? `
-                            <span style="font-size:10.5px; font-weight:800; background:#e0f2fe; color:#0369a1; padding:2px 7px; border-radius:999px; border:1px solid rgba(2,132,199,0.2);">
-                                Todos Kids
+                            <span>
+                                Para todos
                             </span>
                         ` : ''}
                         ${missao.horario_limite ? `
-                            <span style="font-size:10.5px; font-weight:700; color:#0369a1; background:#e0f2fe; padding:2px 7px; border-radius:999px; display:inline-flex; align-items:center; gap:3px;">
+                            <span>
                                 ${obterIconeSeguro('relogio')} até ${missao.horario_limite.slice(0, 5)}
                             </span>
                         ` : ''}
                     </div>
                     
-                    <strong style="font-size:16.5px; color:#0f172a; line-height:1.3; display:block; ${concluida || falhada ? 'text-decoration:line-through; color:#64748b;' : ''}">
+                    <h4 class="missao-kids-nome">
                         ${tituloMissaoSeguro}
-                    </strong>
+                    </h4>
                     
                     ${grupoAvataresHtml}
                     ${mensagemIrmaoFezHtml}
@@ -322,7 +313,7 @@ window.carregarMissoesKidsExclusiva = function() {
                 </div>
             </div>
 
-            <div class="acoes-missao-kids" style="border-top: 1.5px dashed ${concluida || falhada ? 'transparent' : 'rgba(249, 115, 22, 0.2)'};">
+            <div class="acoes-missao-kids">
                 ${(!concluida && !falhada) ? `
                     <button type="button" class="btn-erro" data-missao-acao="fail" data-missao-id="${esc(missao.id)}">
                         ${obterIconeSeguro('joinhaInvertido')} Não fiz

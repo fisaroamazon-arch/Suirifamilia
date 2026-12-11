@@ -702,44 +702,26 @@ button {
 /* CENÁRIO KIDS & CLIMA INTERATIVO                            */
 /* ========================================================== */
 body.modo-kids-ativo,
-body.modo-kids-ativo.cenario-dia {
-    background-color: #7dd3fc !important; 
-    background-image: 
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='25' fill='%23fde047'/%3E%3Ccircle cx='50' cy='50' r='22' fill='%23facc15'/%3E%3Cpath d='M38 45 A 2 2 0 0 1 44 45' stroke='%23d97706' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M56 45 A 2 2 0 0 1 62 45' stroke='%23d97706' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M44 55 Q 50 65 56 55' stroke='%23d97706' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='36' cy='52' r='3' fill='%23f87171' opacity='0.7'/%3E%3Ccircle cx='64' cy='52' r='3' fill='%23f87171' opacity='0.7'/%3E%3C/svg%3E"),
-        url('../assets/images/amanhecer.jpg'),
-        url('../assets/images/amanhecer.jpg') !important;
-    background-size: 130px 130px, cover, cover !important;
-    background-position: 92% 4%, center bottom, center bottom !important;
-    background-repeat: no-repeat !important;
+body.modo-kids-ativo:is(.cenario-dia, .cenario-tarde, .cenario-noite) {
+    --kids-paisagem: url('../assets/images/amanhecer.jpg');
+    --kids-ceu: #f8f4e8;
+    --kids-veu: #f8f4e8e8;
+    background: linear-gradient(var(--kids-veu), transparent 90vh) top,
+        var(--kids-paisagem) center bottom / cover, var(--kids-ceu) !important;
     background-attachment: fixed !important;
-    min-height: 100vh !important;
-    padding-top: 14px !important;
-    padding-bottom: 270px !important;
-    transition: background-image 1.2s ease-in-out !important;
+    min-height: 100vh;
+    padding-top: 14px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 body.modo-kids-ativo.cenario-tarde {
-    background-color: #fb923c !important;
-    background-image: 
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='26' fill='%23ea580c'/%3E%3Ccircle cx='50' cy='50' r='23' fill='%23f97316'/%3E%3Cpath d='M38 45 A 2 2 0 0 1 44 45' stroke='%237c2d12' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M56 45 A 2 2 0 0 1 62 45' stroke='%237c2d12' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M44 55 Q 50 65 56 55' stroke='%237c2d12' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"),
-        url('../assets/images/tarde.jpg'),
-        url('../assets/images/tarde.jpg') !important;
-    background-size: 130px 130px, cover, cover !important;
-    background-position: 88% 8%, center bottom, center bottom !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
+    --kids-paisagem: url('../assets/images/tarde.jpg');
 }
 
 body.modo-kids-ativo.cenario-noite {
-    background-color: #0f172a !important;
-    background-image: 
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M40 10 A 35 35 0 1 0 85 55 A 30 30 0 0 1 40 10 Z' fill='%23fef08a'/%3E%3C/svg%3E"),
-        url('../assets/images/noite.jpg'),
-        url('../assets/images/noite.jpg') !important;
-    background-size: 95px 95px, cover, cover !important;
-    background-position: 88% 6%, center bottom, center bottom !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
+    --kids-paisagem: url('../assets/images/noite.jpg');
+    --kids-ceu: #202b50;
+    --kids-veu: #202b50dc;
 }
 
 body.modo-kids-ativo.clima-chuva::after {
@@ -835,29 +817,6 @@ body.modo-kids-ativo #tela-kids-exclusiva {
     transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .btn-lojinha-kids-gigante:active { transform: scale(0.96); }
-
-.card-missao-kids {
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1.5px solid rgba(226, 232, 240, 0.9);
-    border-radius: 22px;
-    padding: 14px 18px;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-}
-.card-missao-kids.concluida {
-    background: rgba(240, 253, 244, 0.94) !important;
-    border-color: rgba(134, 239, 172, 0.9) !important;
-    border-left: 8px solid #10b981 !important;
-}
-
-body.modo-kids-ativo .card-missao-kids:nth-child(4n+1) { border-left: 8px solid #38bdf8 !important; border-top: 1.5px solid rgba(186, 230, 253, 0.6) !important; }
-body.modo-kids-ativo .card-missao-kids:nth-child(4n+2) { border-left: 8px solid #f472b6 !important; border-top: 1.5px solid rgba(251, 207, 232, 0.6) !important; }
-body.modo-kids-ativo .card-missao-kids:nth-child(4n+3) { border-left: 8px solid #fbbf24 !important; border-top: 1.5px solid rgba(253, 230, 138, 0.6) !important; }
-body.modo-kids-ativo .card-missao-kids:nth-child(4n+4) { border-left: 8px solid #34d399 !important; border-top: 1.5px solid rgba(167, 243, 208, 0.6) !important; }
 
 /* Partículas */
 .particula-confete-suiri {

@@ -9,7 +9,7 @@
     <title>Suiri Gestão Familiar - Arcade do Chuíri</title>
     <link rel="stylesheet" href="styles/pages/jogos.css?v=9b97da6fab58">
 <link rel="stylesheet" href="styles/themes.css?v=3911cf04fce3">
-    <link rel="stylesheet" href="styles/pages/arcade-vila.css?v=29498e0954dc">
+    <link rel="stylesheet" href="styles/pages/arcade-vila.css?v=db3ca915a82d">
     <link rel="stylesheet" href="styles/pages/piano.css?v=8287380ff6a1">
 </head>
 <body class="arcade-page" data-arcade-tela="menu">
@@ -153,6 +153,7 @@
                 <div class="arcade-mapa-acoes">
                     <button type="button" id="arcade-mapa-jogar">Jogar fase</button>
                     <button type="button" id="arcade-mapa-avulsa">Jogar sem fases</button>
+                    <button type="button" id="arcade-mapa-sala" hidden>Jogar em dois celulares</button>
                 </div>
             </section>
         </main>
@@ -790,6 +791,55 @@
         </dialog>
     </div>
 
+    <aside id="sala-arcade-hud" class="sala-arcade-hud" hidden aria-label="Conexão da partida">
+        <span id="sala-arcade-papel"></span>
+        <small id="sala-arcade-atraso" aria-label="Tempo de resposta"></small>
+        <button type="button" id="sala-arcade-mostrar">Sala</button>
+    </aside>
+
+    <dialog class="sala-arcade-dialogo" id="sala-arcade-dialogo" aria-labelledby="sala-arcade-titulo">
+        <div class="sala-arcade-corpo">
+            <h2 id="sala-arcade-titulo">Jogar em dois celulares</h2>
+            <label>Tipo de sala
+                <select id="sala-arcade-tipo">
+                    <option value="internet">Sala pela internet</option>
+                    <option value="wifi">Mesmo Wi-Fi</option>
+                </select>
+            </label>
+            <div id="sala-arcade-opcoes" class="sala-arcade-linha">
+                <label>Modo de bolhas
+                    <select id="sala-arcade-modo-bolhas">
+                        <option value="duelo">Duelo</option>
+                        <option value="rush">Corrida de bolhas</option>
+                    </select>
+                </label>
+                <label>Total de pares
+                    <select id="sala-arcade-pares">
+                        <option>4</option><option>6</option><option>8</option><option>12</option>
+                        <option>16</option><option>24</option><option>32</option>
+                    </select>
+                </label>
+            </div>
+            <button type="button" id="sala-arcade-criar" class="sala-arcade-primario">Criar sala</button>
+            <p id="sala-arcade-estado" role="status"></p>
+            <canvas id="sala-arcade-qr" aria-label="QR para parear a sala" hidden></canvas>
+            <video id="sala-arcade-video" muted playsinline hidden></video>
+            <div class="sala-arcade-linha">
+                <button type="button" id="sala-arcade-copiar" hidden>Copiar convite ou código</button>
+                <button type="button" id="sala-arcade-ler" hidden>Ler QR</button>
+            </div>
+            <div id="sala-arcade-entrada" class="sala-arcade-linha">
+                <input id="sala-arcade-codigo" type="text" autocomplete="off" aria-label="Convite ou código de sala" placeholder="Cole o convite ou código">
+                <button type="button" id="sala-arcade-confirmar">Entrar</button>
+            </div>
+            <div class="sala-arcade-linha">
+                <button type="button" id="sala-arcade-voltar">Fechar</button>
+                <button type="button" id="sala-arcade-sair" hidden>Sair da sala</button>
+                <button type="button" id="sala-arcade-jogar" class="sala-arcade-primario" hidden>Jogar</button>
+            </div>
+        </div>
+    </dialog>
+
     <!-- DADOS DAS MÚSICAS -->
     <script src="src/data/musicas.js?v=ac86a220bd3b"></script>
     <script src="src/data/partituras.js?v=6f903d6da520"></script>
@@ -801,14 +851,19 @@
     <!-- MOTOR DO PIANO E ESTEIRAS -->
     <script src="src/features/kids/piano-banda.js?v=10bf5debed25"></script>
     <script src="vendor/supabase-2.49.8.js?v=522e844a8554"></script>
-    <script src="src/features/kids/piano-dueto-rede.js?v=821600025349"></script>
+    <script src="src/features/kids/piano-dueto-rede.js?v=c5d69a377afe"></script>
     <script src="src/features/kids/piano.js?v=b18a62e393c6"></script>
 
     <script src="src/data/desenhos-arte.js?v=3ce33393256b"></script>
     <script src="src/pages/arcade-recordes.js?v=a8f65ef958da"></script>
-    <script src="src/pages/arcade.js?v=3fcefa4d6f86"></script>
+    <script src="src/pages/arcade.js?v=406e071124c2"></script>
     <script src="src/pages/arcade-eco.js?v=0952b52a00dd"></script>
     <script src="src/pages/arcade-campo.js?v=b464a9598375"></script>
-    <script src="src/pages/arcade-fases.js?v=f33dc5fac03e"></script>
+    <script src="vendor/jsqr-1.4.0.js?v=41fdad3e08b3"></script>
+    <script src="vendor/qrcode-generator-1.4.4.js?v=18ae399f8118"></script>
+    <script src="src/pages/arcade-sala-conexao.js?v=b9c23f429e91"></script>
+    <script src="src/pages/arcade-sala-jogos.js?v=15f6c3386501"></script>
+    <script src="src/pages/arcade-sala.js?v=a4eee4e63263"></script>
+    <script src="src/pages/arcade-fases.js?v=58d31f8a9592"></script>
 </body>
 </html>

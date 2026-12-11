@@ -1,0 +1,487 @@
+window.SalaArcade = (() => {
+    const intervaloQuadro = 90;
+    const nomes = window.JogosEmSala;
+    const idValido = /^[0-9a-f]{32}$/;
+    const id = chave => document.getElementById('sala-arcade-' + chave);
+    let sala;
+    let escolha;
+    let camera;
+    function dizer(texto) {
+        id('estado').textContent = texto;
+    }
+
+    function atualizar() {
+        const emSala = Boolean(sala);
+        const conectada = Boolean(sala?.par);
+        const jogando = Boolean(sala?.partida && !sala.partida.fim);
+        id('entrada').hidden = emSala && !sala.lendoResposta;
+        id('tipo').disabled = emSala;
+        id('criar').hidden = emSala;
+        id('confirmar').hidden = emSala && !sala.lendoResposta;
+        id('jogar').hidden = !conectada || !sala.anfitriao || jogando;
+        id('jogar').textContent = sala?.partida?.fim ? 'Jogar de novo' : 'Jogar';
+        id('sair').hidden = !emSala;
+        id('voltar').textContent = jogando ? 'Voltar ao jogo' : 'Fechar';
+        id('opcoes').hidden = id('tipo').value !== 'internet' && !conectada;
+        id('modo-bolhas').parentElement.hidden = escolha?.jogo !== 'bolhas' || Boolean(sala && !sala.anfitriao);
+        id('pares').parentElement.hidden = escolha?.jogo !== 'memoria' || Boolean(sala && !sala.anfitriao);
+        id('copiar').hidden = !sala?.codigoExibido;
+        id('ler').hidden = id('tipo').value !== 'wifi' || id('entrada').hidden || !navigator.mediaDevices?.getUserMedia;
+        if (!emSala) id('qr').hidden = true;
+    }
+
+    function abrir(jogo, nivel = 'amador') {
+        if (!Object.hasOwn(nomes, jogo)) return;
+        if (sala && sala.jogo !== jogo) encerrar('', true);
+        escolha = {jogo, nivel};
+        id('titulo').textContent = nomes[jogo].nome + ' em dois celulares';
+        id('codigo').value = '';
+        atualizar();
+        if (!id('dialogo').open) id('dialogo').showModal();
+    }
+
+    function mostrarCodigo(valor, comQr) {
+        sala.codigoExibido = valor;
+        const canvas = id('qr');
+        canvas.hidden = true;
+        if (comQr && window.qrcode) {
+            try {
+                const qr = window.qrcode(0, 'L');
+                qr.addData(valor);
+                qr.make();
+                const modulos = qr.getModuleCount();
+                const escala = Math.max(3, Math.floor(376 / (modulos + 8)));
+                canvas.width = canvas.height = (modulos + 8) * escala;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#161d19';
+                for (let y = 0; y < modulos; y++) {
+                    for (let x = 0; x < modulos; x++) {
+                        if (qr.isDark(y, x)) ctx.fillRect((x + 4) * escala, (y + 4) * escala, escala, escala);
+                    }
+                }
+                canvas.hidden = false;
+            } catch (_) {}
+        }
+        atualizar();
+    }
+
+    function conviteOnline(atual) {
+        const url = new URL(location.href);
+        url.search = '';
+        url.hash = new URLSearchParams({sala:atual.codigo, jogo:atual.jogo}).toString();
+        return url.href;
+    }
+
+    function lerConviteOnline(valor) {
+        try {
+            const url = new URL(valor);
+            const convite = new URLSearchParams(url.hash.slice(1));
+            const jogo = convite.get('jogo');
+            const codigo = convite.get('sala');
+            if (url.origin === location.origin && url.pathname === location.pathname &&
+                Object.hasOwn(nomes, jogo) && idValido.test(codigo || '')) return {jogo,codigo};
+        } catch (_) {}
+        return null;
+    }
+
+    function enviar(tipo, dados = {}) {
+        sala?.conexao?.enviar({de:sala.eu, tipo, ...dados});
+    }
+
+    function criarEstado(jogo, codigo, anfitriao, tipo) {
+        const atual = {jogo, codigo, anfitriao, tipo, eu:crypto.randomUUID().replaceAll('-', ''),
+            rede:new AbortController(), ultimoSinal:performance.now(), latencia:Infinity, diferenca:0, controle:null};
+        sala = atual;
+        atualizar();
+        return atual;
+    }
+
+    function conectado(atual) {
+        if (sala !== atual || atual.conectado) return;
+        atual.conectado = true;
+        atual.lendoResposta = false;
+        clearTimeout(atual.timerConexao);
+        if (atual.anfitriao) {
+            if (atual.tipo === 'internet') mostrarCodigo(conviteOnline(atual), false);
+            dizer('Sala aberta. Aguarde a outra pessoa.');
+        } else {
+            dizer('Encontrando o anfitrião…');
+            enviar('cheguei', {hora:Date.now()});
+            atual.timerConexao = setTimeout(() => {
+                if (sala === atual && !atual.par) encerrar('Sala não encontrada. Peça ao anfitrião para manter a sala aberta.');
+            }, 18000);
+        }
+        atual.relogio = setInterval(() => {
+            if (sala !== atual) return;
+            if (!atual.par && !atual.anfitriao) enviar('cheguei', {hora:Date.now()});
+            if (atual.par) {
+                if (performance.now() - atual.ultimoSinal > 11000) encerrar('A outra pessoa perdeu a conexão.');
+                else enviar('ping', {hora:Date.now()});
+            }
+        }, 1700);
+        atualizar();
+    }
+
+    async function conectarInternet(codigo, anfitriao) {
+        const atual = criarEstado(escolha.jogo, codigo, anfitriao, 'internet');
+        dizer('Conectando à sala pela internet…');
+        try {
+            atual.conexao = await ConexaoArcade.internet(codigo, msg => receber(atual, msg),
+                () => conectado(atual), () => { if (atual === sala) encerrar('A conexão com a sala caiu.'); }, atual.rede.signal);
+        } catch (erro) {
+            if (atual === sala) encerrar(erro.message);
+        }
+    }
+
+    async function conectarWifi(convite) {
+        const anfitriao = !convite;
+        const atual = criarEstado(escolha.jogo, convite?.codigo || crypto.randomUUID().replaceAll('-', ''), anfitriao, 'wifi');
+        dizer('Preparando a conexão direta…');
+        try {
+            atual.conexao = ConexaoArcade.wifi(anfitriao, msg => receber(atual, msg),
+                () => conectado(atual), () => { if (sala === atual) encerrar('A conexão Wi-Fi com o outro celular caiu.'); });
+            if (anfitriao) {
+                const sdp = await atual.conexao.convite();
+                if (sala !== atual) return;
+                atual.lendoResposta = true;
+                mostrarCodigo(ConexaoArcade.codigoWifi('convite', atual.jogo, atual.codigo, sdp), true);
+                dizer('A outra pessoa lê este QR. Depois, leia aqui o QR de resposta que aparecer no celular dela.');
+            } else {
+                const sdp = await atual.conexao.responder(convite.sdp);
+                if (sala !== atual) return;
+                mostrarCodigo(ConexaoArcade.codigoWifi('resposta', atual.jogo, atual.codigo, sdp), true);
+                dizer('Mostre este QR de resposta ao anfitrião.');
+                atual.timerConexao = setTimeout(() => {
+                    if (sala === atual && !atual.conectado) encerrar('A resposta expirou. Gere um novo convite no mesmo Wi-Fi.');
+                }, 90000);
+            }
+        } catch (erro) {
+            if (sala === atual) encerrar(erro.message);
+        }
+    }
+
+    async function usarCodigo(valor) {
+        if (id('tipo').value === 'internet') {
+            if (sala) return;
+            const convite = lerConviteOnline(valor);
+            if (!convite) return dizer('Cole o link de convite da sala do Arcade.');
+            escolha.jogo = convite.jogo;
+            id('titulo').textContent = nomes[convite.jogo].nome + ' em dois celulares';
+            return conectarInternet(convite.codigo, false);
+        }
+        const dados = ConexaoArcade.lerWifi(valor);
+        if (!dados || !Object.hasOwn(nomes, dados.jogo)) return dizer('Leia ou cole um código Wi-Fi do Arcade.');
+        id('codigo').value = '';
+        if (!sala && dados.tipo === 'convite') {
+            escolha.jogo = dados.jogo;
+            id('titulo').textContent = nomes[dados.jogo].nome + ' em dois celulares';
+            return conectarWifi(dados);
+        }
+        const atual = sala;
+        if (!atual?.lendoResposta || dados.tipo !== 'resposta' || dados.codigo !== atual.codigo || dados.jogo !== atual.jogo) {
+            return dizer('Este código pertence a outra etapa ou sala.');
+        }
+        try {
+            await atual.conexao.confirmar(dados.sdp);
+            if (sala !== atual) return;
+            atual.lendoResposta = false;
+            atualizar();
+            dizer('Conectando os dois celulares…');
+            if (!atual.conectado) atual.timerConexao = setTimeout(() => {
+                if (sala === atual && !atual.conectado) encerrar('Os celulares não se encontraram no Wi-Fi. Gere um novo convite.');
+            }, 16000);
+        } catch (_) {
+            dizer('Não foi possível ler a resposta. Confira o código enviado.');
+        }
+    }
+
+    function fecharCamera() {
+        if (!camera) return;
+        camera.getTracks().forEach(track => track.stop());
+        camera = null;
+        const video = id('video');
+        video.srcObject = null;
+        video.hidden = true;
+    }
+
+    async function lerCamera() {
+        if (camera) return fecharCamera();
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+            const video = id('video');
+            if (!id('dialogo').open) return stream.getTracks().forEach(track => track.stop());
+            camera = stream;
+            video.srcObject = stream;
+            video.hidden = false;
+            await video.play();
+            const pixels = document.createElement('canvas');
+            const ctx = pixels.getContext('2d', {willReadFrequently:true});
+            function ler() {
+                if (camera !== stream) return;
+                if (video.videoWidth) {
+                    pixels.width = Math.min(640, video.videoWidth);
+                    pixels.height = Math.round(video.videoHeight * pixels.width / video.videoWidth);
+                    ctx.drawImage(video, 0, 0, pixels.width, pixels.height);
+                    const bytes = ctx.getImageData(0, 0, pixels.width, pixels.height);
+                    const codigo = window.jsQR?.(bytes.data, bytes.width, bytes.height)?.data;
+                    if (codigo?.startsWith('suiri:')) {
+                        fecharCamera();
+                        usarCodigo(codigo);
+                        return;
+                    }
+                }
+                setTimeout(ler, 125);
+            }
+            ler();
+        } catch (_) {
+            fecharCamera();
+            dizer('Não foi possível usar a câmera. Você ainda pode colar o código da sala.');
+        }
+    }
+
+    function configValida(config) {
+        return config && ['amador','moderado','avancado'].includes(config.nivel)
+            && ['duelo','rush'].includes(config.bolhas) && [4,6,8,12,16,24,32].includes(config.pares);
+    }
+
+    function iniciar() {
+        if (!sala?.par || !sala.anfitriao || (sala.partida && !sala.partida.fim)) return;
+        const partida = {chave:crypto.randomUUID(), inicio:Date.now() + 950,
+            config:{nivel:escolha.nivel, bolhas:id('modo-bolhas').value, pares:Number(id('pares').value)}};
+        enviar('partida', partida);
+        agendar(sala, partida);
+    }
+
+    function agendar(atual, partida) {
+        const espera = partida.inicio - (atual.anfitriao ? 0 : atual.diferenca) - Date.now();
+        if (!configValida(partida.config) || !Number.isFinite(espera) || espera > 6500 || espera < -7000) return;
+        clearTimeout(atual.timerPartida);
+        dizer('Preparando a partida…');
+        atual.timerPartida = setTimeout(() => {
+            if (sala !== atual) return;
+            const jogo = nomes[atual.jogo];
+            if (GerenciadorArcade.telaAtiva !== 'menu' && GerenciadorArcade.telaAtiva !== jogo.tela) {
+                encerrar('Volte ao mapa para abrir a sala.');
+                return;
+            }
+            atual.partida = {chave:partida.chave, jogo, motor:jogo.motor?.(), ultimoQuadro:0, numero:0};
+            atual.controle = null;
+            document.body.dataset.arcadeSala = atual.jogo;
+            id('dialogo').close();
+            id('hud').hidden = false;
+            id('papel').textContent = 'Você · ' + (jogo.papeis?.[atual.anfitriao ? 0 : 1] || 'Piano');
+            GerenciadorArcade.abrirJogo(jogo.tela, atual.jogo === 'simon' && MotorMusica.telaInteiraNativa());
+
+            if (atual.jogo === 'simon') {
+                MotorMusica.trocarModo('dueto');
+                const ampliarId = valor => valor.slice(0, 8) + '-' + valor.slice(8, 12) + '-' + valor.slice(12, 16) + '-' + valor.slice(16, 20) + '-' + valor.slice(20);
+                DuetoPiano.usarSalaArcade(atual.anfitriao, ampliarId(atual.eu), ampliarId(atual.par), atual.diferenca, dados => enviar('piano', {dados}));
+                return;
+            }
+            jogo.preparar(atual.partida.motor, partida.config, atual.anfitriao);
+            if (atual.anfitriao) {
+                publicar(atual, true);
+                if (!jogo.campo) atual.timerQuadros = setInterval(() => publicar(atual), 130);
+            }
+        }, Math.max(0, espera));
+    }
+
+    function publicar(atual, forcar = false) {
+        const partida = atual.partida;
+        if (!partida?.motor || !atual.anfitriao) return;
+        const agora = performance.now();
+        if (!forcar && (partida.fim || agora - partida.ultimoQuadro < intervaloQuadro)) return;
+        partida.ultimoQuadro = agora;
+        const quadro = partida.jogo.quadro(partida.motor);
+        if (!partida.jogo.campo) {
+            const serial = JSON.stringify(quadro);
+            if (!forcar && partida.estado === serial) return;
+            partida.estado = serial;
+        }
+        enviar('quadro', {chave:partida.chave, numero:++partida.numero, quadro, fim:Boolean(partida.fim)});
+    }
+
+    function receber(atual, msg) {
+        if (sala !== atual || !msg || !idValido.test(msg.de || '') || msg.de === atual.eu) return;
+        if (msg.tipo === 'cheguei' && atual.anfitriao && (!atual.par || atual.par === msg.de)) {
+            atual.par = msg.de;
+            atual.ultimoSinal = performance.now();
+            enviar('aceito', {para:msg.de, eco:msg.hora, hora:Date.now()});
+            dizer('A dupla chegou. Inicie a partida quando estiverem prontos.');
+            atualizar();
+            return;
+        }
+        if (!atual.anfitriao && msg.tipo === 'aceito' && msg.para === atual.eu && !atual.par) {
+            atual.par = msg.de;
+            clearTimeout(atual.timerConexao);
+            medirRede(atual, msg);
+            dizer('A dupla chegou. Aguardando o anfitrião iniciar.');
+            atualizar();
+            return;
+        }
+        if (msg.de !== atual.par) return;
+        atual.ultimoSinal = performance.now();
+        if (msg.tipo === 'ping') enviar('pong', {eco:msg.hora, hora:Date.now()});
+        if (msg.tipo === 'pong') medirRede(atual, msg);
+        if (msg.tipo === 'sair') encerrar('A outra pessoa saiu da sala.');
+        if (msg.tipo === 'partida' && !atual.anfitriao && (!atual.partida || atual.partida.fim)) {
+            agendar(atual, msg);
+            return;
+        }
+        const partida = atual.partida;
+        if (!partida) return;
+        if (msg.tipo === 'piano' && atual.jogo === 'simon') DuetoPiano.receberSalaArcade(msg.dados);
+        if (msg.chave !== partida.chave || partida.fim) return;
+        if (msg.tipo === 'comando' && atual.anfitriao && Array.isArray(msg.dados) && msg.dados.length <= 2) {
+            partida.jogo.jogar(partida.motor, 2, msg.comando, ...msg.dados);
+            if (!partida.jogo.campo) publicar(atual, true);
+        }
+        if (msg.tipo === 'quadro' && !atual.anfitriao && Number.isInteger(msg.numero) &&
+            msg.numero > partida.numero && msg.quadro) {
+            partida.numero = msg.numero;
+            partida.anterior = partida.quadro;
+            partida.quadro = msg.quadro;
+            partida.recebido = performance.now();
+            if (!partida.jogo.campo || msg.fim) partida.jogo.desenhar(partida.motor, msg.quadro, null, 1, null);
+            if (msg.fim) terminar(atual);
+        }
+    }
+
+    function medirRede(atual, msg) {
+        if (!Number.isFinite(msg.eco) || !Number.isFinite(msg.hora)) return;
+        const atraso = Date.now() - msg.eco;
+        if (atraso < 0 || atraso > 11000) return;
+        id('atraso').textContent = atraso + ' ms';
+        if (atraso < atual.latencia) {
+            atual.latencia = atraso;
+            atual.diferenca = msg.hora - msg.eco - atraso / 2;
+        }
+    }
+
+    function comando(motor, nome, ...dados) {
+        const partida = sala?.partida;
+        if (!partida || partida.motor !== motor) return false;
+        if (partida.fim) return true;
+        if (sala.anfitriao) {
+            partida.jogo.jogar(motor, 1, nome, ...dados);
+            if (!partida.jogo.campo) publicar(sala, true);
+        } else if (nome === 'skate') {
+            sala.controle = dados[0];
+            if (!sala.timerControle) {
+                const atual = sala;
+                atual.timerControle = setTimeout(() => {
+                    atual.timerControle = null;
+                    if (atual === sala && partida === atual.partida && !partida.fim) {
+                        enviar('comando', {chave:partida.chave, comando:nome, dados:[atual.controle]});
+                    }
+                }, 55);
+            }
+        } else enviar('comando', {chave:partida.chave, comando:nome, dados});
+        return true;
+    }
+
+    function reproduzir(motor, agora) {
+        const partida = sala?.partida;
+        if (sala?.anfitriao || partida?.motor !== motor || !partida.jogo.campo) return false;
+        if (partida.quadro) {
+            const fracao = Math.min(1, Math.max(0, (agora - partida.recebido) / intervaloQuadro));
+            partida.jogo.desenhar(motor, partida.quadro, partida.anterior, fracao, sala.controle);
+        }
+        return true;
+    }
+
+    function terminar(atual) {
+        const partida = atual.partida;
+        if (partida.fim) return;
+        partida.fim = true;
+        clearInterval(atual.timerQuadros);
+        partida.motor.parar();
+        if (atual.anfitriao) publicar(atual, true);
+        dizer(partida.jogo.resultado(partida.motor));
+        atualizar();
+        if (!id('dialogo').open) id('dialogo').showModal();
+    }
+
+    function finalizar(motor) {
+        if (sala?.partida?.motor !== motor) return false;
+        terminar(sala);
+        return true;
+    }
+
+    function encerrar(texto = '', avisar = false, voltando = false) {
+        const atual = sala;
+        if (atual && avisar && atual.par) enviar('sair');
+        sala = null;
+        fecharCamera();
+        delete document.body.dataset.arcadeSala;
+        id('hud').hidden = true;
+        if (atual) {
+            atual.rede.abort();
+            clearInterval(atual.relogio);
+            clearInterval(atual.timerQuadros);
+            clearTimeout(atual.timerConexao);
+            clearTimeout(atual.timerPartida);
+            clearTimeout(atual.timerControle);
+            atual.conexao?.fechar();
+            if (lerConviteOnline(location.href)?.codigo === atual.codigo) {
+                history.replaceState(null, '', '#fases/' + atual.jogo);
+            }
+        }
+        if (atual?.jogo === 'simon') DuetoPiano.sair('', false);
+        if (atual?.partida && !voltando && GerenciadorArcade.telaAtiva !== 'menu') {
+            GerenciadorArcade.voltarAcao();
+        }
+        dizer(texto);
+        atualizar();
+        if (texto && !id('dialogo').open) id('dialogo').showModal();
+    }
+
+    function entrarPeloLink() {
+        const convite = lerConviteOnline(location.href);
+        if (!convite || sala?.codigo === convite.codigo) return;
+        if (GerenciadorArcade.telaAtiva !== 'menu') GerenciadorArcade.voltarAcao();
+        if (sala) encerrar('', true);
+        abrir(convite.jogo);
+        id('tipo').value = 'internet';
+        conectarInternet(convite.codigo, false);
+    }
+
+    function montar() {
+        if (!id('dialogo')) return;
+        id('criar').addEventListener('click', () => id('tipo').value === 'wifi' ? conectarWifi() :
+            conectarInternet(crypto.randomUUID().replaceAll('-', ''), true));
+        id('tipo').addEventListener('change', atualizar);
+        id('confirmar').addEventListener('click', () => usarCodigo(id('codigo').value));
+        id('jogar').addEventListener('click', iniciar);
+        id('ler').addEventListener('click', lerCamera);
+        id('copiar').addEventListener('click', async () => {
+            if (!sala?.codigoExibido) return;
+            try { await navigator.clipboard.writeText(sala.codigoExibido); dizer('Convite copiado.'); }
+            catch (_) {
+                id('entrada').hidden = false;
+                id('codigo').value = sala.codigoExibido;
+                id('codigo').select();
+            }
+        });
+        id('mostrar').addEventListener('click', () => { if (sala && !id('dialogo').open) id('dialogo').showModal(); });
+        id('voltar').addEventListener('click', () => id('dialogo').close());
+        id('sair').addEventListener('click', () => { encerrar('', true); id('dialogo').close(); });
+        id('dialogo').addEventListener('close', fecharCamera);
+        window.addEventListener('pagehide', () => { if (sala) encerrar('', true, true); });
+        window.addEventListener('hashchange', entrarPeloLink);
+        entrarPeloLink();
+    }
+
+    window.addEventListener('DOMContentLoaded', montar);
+    return {
+        abrir, comando, reproduzir, finalizar,
+        tem(jogo) { return Object.hasOwn(nomes, jogo); },
+        jogador(motor) { return sala?.partida?.motor === motor ? (sala.anfitriao ? 1 : 2) : 0; },
+        campo(motor) { return sala?.partida?.motor === motor ? sala.partida.jogo.campo : null; },
+        atualizarMotor(motor) { if (sala?.partida?.motor === motor) publicar(sala); },
+        sairDoPiano() { if (sala?.jogo === 'simon') encerrar('', true); },
+        aoVoltar() { if (sala) encerrar('', true, true); }
+    };
+})();

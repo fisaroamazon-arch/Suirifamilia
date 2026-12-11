@@ -166,6 +166,7 @@ window.ArcadeFases = (() => {
         const acao = feitas.includes(fase.id) ? 'Rejogar' : atual > 0 ? 'Continuar' : 'Jogar';
         elemento('arcade-mapa-jogar').textContent = acao + ' · Fase ' + (atual + 1);
         elemento('arcade-mapa-avulsa').textContent = nomesModos[jogo] || 'Partida livre';
+        elemento('arcade-mapa-sala').hidden = !window.SalaArcade?.tem(jogo);
 
         let personagem;
         const placas = [];
@@ -383,6 +384,7 @@ window.ArcadeFases = (() => {
             mostrarMapa();
         });
         elemento('arcade-mapa-jogar').addEventListener('click', () => iniciar());
+        elemento('arcade-mapa-sala').addEventListener('click', () => window.SalaArcade?.abrir(escolha.jogo, escolha.nivel));
         elemento('arcade-mapa-avulsa').addEventListener('click', () => {
             const jogo = escolha.jogo;
             if (jogo === 'arte') {

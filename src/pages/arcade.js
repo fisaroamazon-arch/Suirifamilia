@@ -241,6 +241,7 @@
         function animarArcade(motor, timestamp = performance.now()) {
             if (!motor.rodando) return;
             motor.anim = requestAnimationFrame(instante => motor.loop(instante));
+            if (window.SalaArcade?.reproduzir(motor, timestamp)) return;
             const intervalo = motor.fpsIntervalo;
             const quadros = Math.floor((timestamp - motor.ultimoFrame) / intervalo);
             if (quadros < 1) return;
@@ -251,6 +252,7 @@
                 motor.atualizar();
             }
             if (motor.rodando) motor.desenhar();
+            window.SalaArcade?.atualizarMotor(motor);
         }
 
         const niveisAcao = {
@@ -333,12 +335,12 @@
 
             atualizarControlePausa: function(ativo, motor) {
                 const botao = motor?.canvas?.parentElement.querySelector('[data-arcade-pausar]');
-                if (botao) botao.hidden = !ativo;
+                if (botao) botao.hidden = !ativo || Boolean(window.SalaArcade?.jogador(motor));
             },
 
             pausar: function() {
                 const motor = this.motorAtivo();
-                if (!motor?.rodando || this.partidaPausada) return;
+                if (!motor?.rodando || this.partidaPausada || window.SalaArcade?.jogador(motor)) return;
                 const dialogo = document.getElementById('arcade-pausa');
                 if (!dialogo?.showModal) return;
                 const agora = performance.now();
@@ -451,6 +453,7 @@
             },
 
             voltarAcao: function() {
+                window.SalaArcade?.aoVoltar();
                 this.controlarBarraSuperior(true);
                 if (this.telaAtiva === 'simon') window.MotorMusica?.fecharPiano();
                 if (this.partidaPausada) {
@@ -824,7 +827,7 @@
                 this.estadoSemente = this.sementeVoo;
                 this.passosVoo = 0;
                 this.saltosVoo = [];
-                this.ajustarCampo(voo);
+                this.ajustarCampo(voo || window.SalaArcade?.campo(this));
                 this.preverCenario(this.cenarioEscolhido);
                 this.obstaculos = [];
                 this.moedasNoAr = [];
@@ -904,8 +907,9 @@
                 this.loop(this.ultimoFrame);
             },
 
-            pular: function(jogador = 1) {
+            pular: function(jogador = 1, pelaSala = false) {
                 if (!this.rodando) return;
+                if (!pelaSala && window.SalaArcade?.comando(this, 'pulo')) return;
                 const p = (jogador === 1) ? this.p1 : this.p2;
                 if (!p.vivo) return;
                 if (this.modo === 1 && this.saltosVoo.length <= 25000 &&
@@ -1374,6 +1378,7 @@
             },
 
             fim: function() {
+                if (window.SalaArcade?.finalizar(this)) return;
                 const modalidade = this.modo === 2 ? 'Dupla' : 'Solo';
                 window.RecordesArcade?.registrar('flappy', `${modalidade} · ${niveisAcao[this.nivel].nome} · Percurso atual`,
                     this.obstaculosPassados, `${this.obstaculosPassados} troncos`);
@@ -1446,7 +1451,8 @@
                 const mover = e => {
                     if (!this.rodando || !ponteiros.has(e.pointerId)) return;
                     const rect = this.canvas.getBoundingClientRect();
-                    this.moverSkate(ponteiros.get(e.pointerId), (e.clientX - rect.left) * this.canvas.width / rect.width);
+                    const centro = Math.max(0, Math.min(this.canvas.width, (e.clientX - rect.left) * this.canvas.width / rect.width));
+                    if (!window.SalaArcade?.comando(this, 'skate', centro)) this.moverSkate(ponteiros.get(e.pointerId), centro);
                 };
                 this.canvas.onpointerdown = e => {
                     if (!this.rodando || e.button !== 0) return;
@@ -1474,6 +1480,14 @@
                     }
                     if (!['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) return;
                     e.preventDefault();
+                    const jogador = window.SalaArcade?.jogador(this);
+                    if (jogador) {
+                        const skate = jogador === 2 ? this.skateTopo : this.skate;
+                        const passo = ['ArrowLeft','KeyA'].includes(e.code) ? -12 : 12;
+                        const centro = Math.max(0, Math.min(this.canvas.width, skate.x + skate.w / 2 + passo));
+                        window.SalaArcade.comando(this, 'skate', centro);
+                        return;
+                    }
                     this.teclas.add(e.code);
                 };
                 this.canvas.onkeyup = e => this.teclas.delete(e.code);
@@ -1537,8 +1551,9 @@
                 document.getElementById('over-quebrablocos').style.display = 'none';
 
                 const arena = this.canvas.parentElement.getBoundingClientRect();
-                this.canvas.width = Math.round(arena.width);
-                this.canvas.height = Math.round(arena.height);
+                const campo = window.SalaArcade?.campo(this);
+                this.canvas.width = campo?.largura ?? Math.round(arena.width);
+                this.canvas.height = campo?.altura ?? Math.round(arena.height);
                 this.skate.w = Math.min(this.modo === 1 ? nivel.skate : nivel.skate - 18, this.canvas.width * .4);
                 this.skateTopo.w = this.skate.w;
                 this.teclas.clear();
@@ -1939,6 +1954,7 @@
             },
 
             fim: function() {
+                if (window.SalaArcade?.finalizar(this)) return;
                 if (this.modo === 2) {
                     window.RecordesArcade?.registrar('quebrablocos', `Skate Pong · ${niveisAcao[this.nivel].nome}`,
                         this.pontosJ1 - this.pontosJ2, `${this.pontosJ1} × ${this.pontosJ2}`, 'Base × Topo');
@@ -2017,8 +2033,9 @@
                     if (!this.rodando || e.button !== 0) return;
                     e.preventDefault();
                     const rect = this.canvas.getBoundingClientRect();
-                    this.estourarNaPosicao((e.clientX - rect.left) * this.canvas.width / rect.width,
-                        (e.clientY - rect.top) * this.canvas.height / rect.height);
+                    const x = (e.clientX - rect.left) * this.canvas.width / rect.width;
+                    const y = (e.clientY - rect.top) * this.canvas.height / rect.height;
+                    if (!window.SalaArcade?.comando(this, 'bolha', x, y)) this.estourarNaPosicao(x, y);
                 };
 
                 const overEl = document.getElementById('over-bolhas');
@@ -2029,8 +2046,9 @@
             ajustarCanvasDimensoes: function() {
                 if (!this.canvas || !this.canvas.parentElement) return;
                 const r = this.canvas.parentElement.getBoundingClientRect();
-                this.canvas.width = Math.round(r.width || window.innerWidth);
-                this.canvas.height = Math.round(r.height || window.innerHeight);
+                const campo = window.SalaArcade?.campo(this);
+                this.canvas.width = campo?.largura ?? Math.round(r.width || window.innerWidth);
+                this.canvas.height = campo?.altura ?? Math.round(r.height || window.innerHeight);
             },
 
             iniciarModo: function(modoEscolhido = 'solo') {
@@ -2238,7 +2256,7 @@
                 return moedas;
             },
 
-            estourarNaPosicao: function(x, y) {
+            estourarNaPosicao: function(x, y, jogador = 0) {
                 const bomba = this.bomba;
                 if (bomba && Math.hypot(x - bomba.x, y - bomba.y) <= bomba.r + 12) {
                     const naTela = this.bolhas.filter(b => b.x + b.r >= 0 && b.x - b.r <= this.canvas.width &&
@@ -2262,6 +2280,7 @@
                 const margem = niveisAcao[this.nivel].bolhas.margem;
                 for (let i = this.bolhas.length - 1; i >= 0; i--) {
                     const b = this.bolhas[i];
+                    if (jogador && b.dono !== ('j' + jogador)) continue;
                     if (Math.hypot(x - b.x, y - b.y) > b.r + margem) continue;
                     const rosa = b.dono === 'j2';
                     this.gerarGotas(b.x, b.y, rosa ? '#f6a6ca' : '#8af2f7');
@@ -2475,6 +2494,7 @@
             },
 
             fim: function() {
+                if (window.SalaArcade?.finalizar(this)) return;
                 const modos = {solo:'Sobrevivência', duelo:'Duelo', rush:'Rush'};
                 const bolhas = this.estouradasJ1 + (this.modo === 'rush' ? this.estouradasJ2 : 0);
                 window.RecordesArcade?.registrar('bolhas', `${modos[this.modo]} · ${niveisAcao[this.nivel].nome}`, bolhas, `${bolhas} bolhas`);
@@ -2672,8 +2692,9 @@
                 this.atualizarDica();
             },
 
-            jogada: function(i) {
+            jogada: function(i, pelaSala = false) {
                 if (this.fim || this.tabuleiro[i] !== '') return;
+                if (!pelaSala && window.SalaArcade?.comando(this, 'casa', i)) return;
                 const nomeJ1 = GerenciadorArcade.obterNomeUsuario();
 
                 if (this.modo === '2p') {
@@ -2839,6 +2860,12 @@
             },
 
             vitoria: function(p, vInfo) {
+                if (window.SalaArcade?.jogador(this)) {
+                    this.fim = true;
+                    this.riscarLinhaVitoria(vInfo);
+                    window.SalaArcade.finalizar(this);
+                    return;
+                }
                 if (p === 'X' || this.modo === '2p') {
                     const jogadas = this.tabuleiro.filter(Boolean).length;
                     const modalidade = this.modo === '2p' ? 'Dois jogadores' : `Contra Chuíri · ${this.niveis[this.dificuldade].nome}`;
@@ -2869,6 +2896,7 @@
 
             empate: function() {
                 this.fim = true;
+                if (window.SalaArcade?.finalizar(this)) return;
                 this.atualizarDica();
                 document.getElementById('status-velha').innerHTML = '<strong>Deu velha! Ninguém riscou a trinca.</strong>';
                 if (this.modo === 'ia') this.resultadoFase(true);
@@ -2968,13 +2996,15 @@
 
             atualizarPlacar: function() {
                 if (this.modo === '2p') {
-                    const nomeJ1 = GerenciadorArcade.obterNomeUsuario();
+                    const online = window.SalaArcade?.jogador(this);
+                    const nomeJ1 = online ? 'Jogador 1' : GerenciadorArcade.obterNomeUsuario();
+                    const nomeJ2 = online ? 'Jogador 2' : 'Shuiri';
                     const elJ1 = document.getElementById('memoria-placar-j1');
                     const elJ2 = document.getElementById('memoria-placar-j2');
                     const elTurno = document.getElementById('memoria-turno-vez');
 
                     if (elJ1) elJ1.textContent = `${nomeJ1} (Azul): ${this.paresJ1}`;
-                    if (elJ2) elJ2.innerHTML = `Shuiri (Vermelho): <strong>${this.paresJ2}</strong>`;
+                    if (elJ2) elJ2.textContent = `${nomeJ2} (Vermelho): ${this.paresJ2}`;
 
                     if (elTurno) {
                         if (this.turno === 1) {
@@ -2983,7 +3013,7 @@
                             elTurno.style.color = "#0284c7";
                             elTurno.style.borderColor = "#38bdf8";
                         } else {
-                            elTurno.textContent = "Vez de Shuiri (Vermelho)";
+                            elTurno.textContent = `Vez de ${nomeJ2} (Vermelho)`;
                             elTurno.style.background = "#fee2e2";
                             elTurno.style.color = "#dc2626";
                             elTurno.style.borderColor = "#f87171";
@@ -3071,8 +3101,9 @@
                 }, 2000);
             },
 
-            virar: function(idx) {
+            virar: function(idx, pelaSala = false) {
                 if (this.bloqueado || this.viradas.length >= 2) return;
+                if (!pelaSala && window.SalaArcade?.comando(this, 'carta', idx)) return;
                 const el = document.getElementById(`carta-memoria-${idx}`);
                 if (!el || el.getAttribute('data-v') === '1') return;
                 document.getElementById('memoria-espiar').disabled = true;
@@ -3125,6 +3156,7 @@
             },
 
             fimDeJogo: function(premio) {
+                if (window.SalaArcade?.finalizar(this)) return;
                 const modalidade = `${this.totalPares} pares · ${this.modo === '2p' ? 'Dupla' : 'Solo'}${this.usouDica ? ' · Com dica' : ''}`;
                 if (this.modo === '2p') {
                     window.RecordesArcade?.registrar('memoria', modalidade, this.paresJ1,
