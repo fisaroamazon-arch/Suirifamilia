@@ -41,7 +41,6 @@ window.DuetoPiano = (() => {
     function tocarRemoto(chave, nota, timbre) {
         if (!/^[A-G]#?-?\d{1,2}$/.test(nota || '') || !/^[\w#-]{1,48}$/.test(chave || '')) return;
         const piano = window.MotorMusica;
-        if (piano.orientacaoAmpla?.matches === false) return;
         const dados = piano.infoNota(nota);
         if (!dados || vozesRemotas.size >= 32) return;
         const voz = 'dueto-remoto-' + chave;
@@ -57,7 +56,6 @@ window.DuetoPiano = (() => {
             ![.5, .75, 1].includes(partida.velocidade) || typeof partida.movimento !== 'string' ||
             !Object.hasOwn(piano.niveis, nivel) ||
             !Number.isFinite(partida.inicio) || !Number.isFinite(partida.posicao)) return;
-        if (piano.orientacaoAmpla?.matches === false) return pausarPartida(true);
         const atraso = partida.inicio - (atual.ajusteRelogio || 0) - Date.now();
         if (atraso > 8000 || atraso < -2000) return;
         clearTimeout(atual.inicio);
@@ -72,7 +70,6 @@ window.DuetoPiano = (() => {
         mostrar('Preparando para tocar…');
         atual.inicio = setTimeout(() => {
             if (sala !== atual) return;
-            if (piano.orientacaoAmpla?.matches === false) return pausarPartida(true);
             atual.inicio = null;
             document.getElementById('piano-configuracoes')?.close();
             mostrar('Dueto em dois celulares');

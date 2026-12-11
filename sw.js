@@ -1,5 +1,5 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-v7200';
+const CACHE='suiri-family-v7201';
 const SHELL=[
   "./src/features/finances/graficos.js?v=954c9ad9ad28",
   "./src/features/finances/planejamento.js?v=a3c6addcc380",
@@ -36,6 +36,7 @@ const SHELL=[
   "./assets/images/kids/padrao-parado.webp",
   "./assets/images/kids/padrao.webp",
   "./assets/images/kids/piano-acerto.webp",
+  "./assets/images/kids/piano-acerto-preta.webp",
   "./assets/images/kids/triste-parado.webp",
   "./assets/images/kids/triste.webp",
   "./assets/images/kids/voando-parado.webp",
@@ -72,7 +73,7 @@ const SHELL=[
   "./assets/images/arte/ursinho.svg",
   "./src/core/config.js?v=50eb0e2f989b",
   "./src/core/foundation.js?v=134013abdc96",
-  "./styles/pages/piano.css?v=05f14408abad",
+  "./styles/pages/piano.css?v=8287380ff6a1",
   "./styles/pages/jogos.css?v=9b97da6fab58",
   "./styles/themes.css?v=3911cf04fce3",
   "./src/data/musicas.js?v=ac86a220bd3b",
@@ -81,10 +82,10 @@ const SHELL=[
   "./src/data/partituras-extras.js?v=cf58d3b9dbee",
   "./src/features/kids/piano-fases.js?v=93059932c07a",
   "./src/features/kids/piano-banda.js?v=10bf5debed25",
-  "./src/features/kids/piano-dueto-rede.js?v=20fbbe0e8760",
-  "./src/features/kids/piano.js?v=68e5ee26086b",
+  "./src/features/kids/piano-dueto-rede.js?v=821600025349",
+  "./src/features/kids/piano.js?v=00deb2537fda",
   "./src/pages/arcade-recordes.js?v=a8f65ef958da",
-  "./src/pages/arcade.js?v=a610cd59aa92",
+  "./src/pages/arcade.js?v=3fcefa4d6f86",
   "./src/pages/arcade-eco.js?v=0952b52a00dd",
   "./src/pages/arcade-campo.js?v=b464a9598375",
   "./src/pages/arcade-fases.js?v=f33dc5fac03e",
