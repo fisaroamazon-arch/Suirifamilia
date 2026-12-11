@@ -148,6 +148,38 @@ try {
     assert.equal(tecla.dataset.oitavaTocada, undefined);
     assert.deepEqual(soltaram, ['E5_1']);
 
+    // O rastro de uma nota acertada continua sendo desenhado mesmo após o avanço da partitura.
+    const efeito = motor.efeitosEsteira[0];
+    const layoutRastro = motor.layoutSolo || motor.layoutOitava4;
+    const centroRastro = 126;
+    const escalaRastro = motor.obterPixelsPorSegundo(160);
+    const geometriaRastro = motor.geometriaBolinha(layoutRastro[motor.mapearNota(efeito.nota).tecla], 812, 160);
+    const desenhosOriginais = Object.fromEntries(['desenharRastro', 'desenharAlvo', 'desenharAcerto', 'desenharBolinha']
+        .map(nome => [nome, motor[nome]]));
+    function medirRastroAposSoltar(ms) {
+        const rastros = [];
+        Object.assign(motor, {
+            desenharAlvo() {}, desenharAcerto() {}, desenharBolinha() {},
+            desenharRastro(_ctx, x, y, raio, comprimento, cor, quadrada) {
+                if (x === geometriaRastro.x && y === centroRastro) rastros.push({raio, comprimento, cor, quadrada});
+            }
+        });
+        try {
+            motor.desenharNotasDaPista({}, layoutRastro, coluna => coluna, 812, 160, centroRastro, escalaRastro,
+                false, efeito.soltura + ms);
+            return rastros[0];
+        } finally {
+            Object.assign(motor, desenhosOriginais);
+        }
+    }
+    const rastroDoAcerto = medirRastroAposSoltar(32);
+    assert(rastroDoAcerto, 'O rastro permanece visível após soltar a tecla.');
+    assert.equal(rastroDoAcerto.cor, motor.figuraDaNota(efeito.item.durTempos).cor);
+    assert.equal(rastroDoAcerto.raio, geometriaRastro.raio);
+    assert.equal(rastroDoAcerto.quadrada, false);
+    assert(medirRastroAposSoltar(150).comprimento < rastroDoAcerto.comprimento);
+    assert.equal(medirRastroAposSoltar(480), undefined);
+
     motor.alterarTreino(true);
     const alvo = motor.notasNaEsteira[motor.passoNota];
     const vidas = motor.vidas;

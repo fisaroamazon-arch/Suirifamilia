@@ -1,5 +1,5 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-v7202';
+const CACHE='suiri-family-v7203';
 const SHELL=[
   "./src/features/finances/graficos.js?v=954c9ad9ad28",
   "./src/features/finances/planejamento.js?v=a3c6addcc380",
@@ -83,7 +83,7 @@ const SHELL=[
   "./src/features/kids/piano-fases.js?v=93059932c07a",
   "./src/features/kids/piano-banda.js?v=10bf5debed25",
   "./src/features/kids/piano-dueto-rede.js?v=821600025349",
-  "./src/features/kids/piano.js?v=00deb2537fda",
+  "./src/features/kids/piano.js?v=b8cbdec6922c",
   "./src/pages/arcade-recordes.js?v=a8f65ef958da",
   "./src/pages/arcade.js?v=3fcefa4d6f86",
   "./src/pages/arcade-eco.js?v=0952b52a00dd",
