@@ -10,7 +10,6 @@ import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Insets;
@@ -57,8 +56,7 @@ public final class MainActivity extends Activity {
     private WebView web;
     private FrameLayout content;
     private boolean pianoTelaInteira;
-    private boolean pianoPaisagem;
-    private int orientacaoAntesDoPiano;
+    private boolean pianoAberto;
     private int flagsAntesDoPiano;
     private ValueCallback<Uri[]> gallery;
     private PermissionRequest camera;
@@ -86,7 +84,7 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 definirTelaInteiraPiano(false);
-                definirPaisagemPiano(false);
+                pianoAberto = false;
             }
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -114,14 +112,14 @@ public final class MainActivity extends Activity {
                             break;
                         case "piano-fullscreen":
                             if ("/Suirifamilia/jogos.html".equals(pagina.getPath())) {
-                                definirPaisagemPiano(true);
+                                pianoAberto = true;
                                 definirTelaInteiraPiano(true);
                             }
                             break;
                         case "piano-exit-fullscreen":
                             definirTelaInteiraPiano(false);
-                            definirPaisagemPiano("/Suirifamilia/jogos.html".equals(pagina.getPath()) &&
-                                    "1".equals(url.getQueryParameter("piano")));
+                            pianoAberto = "/Suirifamilia/jogos.html".equals(pagina.getPath()) &&
+                                    "1".equals(url.getQueryParameter("piano"));
                             break;
                         case "speak-tour": lerPassoTour(); break;
                         case "stop-tour": pararTourFalado(); break;
@@ -208,13 +206,6 @@ public final class MainActivity extends Activity {
         String tela = intent == null ? null : intent.getStringExtra("suiri_tela");
         if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(SITE + "index.html#" + tela);
         else if (web.getUrl() == null) web.loadUrl(SITE);
-    }
-
-    private void definirPaisagemPiano(boolean ativar) {
-        if (pianoPaisagem == ativar) return;
-        pianoPaisagem = ativar;
-        if (ativar) orientacaoAntesDoPiano = getRequestedOrientation();
-        setRequestedOrientation(ativar ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : orientacaoAntesDoPiano);
     }
 
     private void definirTelaInteiraPiano(boolean ativar) {
@@ -615,7 +606,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (pianoTelaInteira || pianoPaisagem) {
+        if (pianoAberto) {
             web.evaluateJavascript("(() => { const menu = document.getElementById('piano-configuracoes'); "
                     + "if (menu?.open) menu.close(); else GerenciadorArcade.voltarAcao(); })()", null);
             return;
