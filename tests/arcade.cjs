@@ -53,8 +53,45 @@ try {
         abrirJogo() {},
         voltarAcao() { tela.ArcadeFases.aoVoltar(); }
     };
+    tela.eval(fs.readFileSync('src/pages/arcade-sala-conexao.js', 'utf8'));
+    tela.eval(fs.readFileSync('src/pages/arcade-sala-jogos.js', 'utf8'));
+    const jogosEmDupla = ['flappy', 'pong', 'bolhas', 'velha', 'memoria', 'simon'];
+    assert.deepEqual(Object.keys(tela.JogosEmSala), jogosEmDupla);
+    const {velha, memoria} = tela.JogosEmSala;
+    const tabuleiro = Array(9).fill('');
+    const partidaVelha = {tabuleiro, turno:'X', fim:false};
+    assert.equal(velha.vez(partidaVelha).jogador, 1);
+    assert.equal(velha.vez(partidaVelha).rodada, 0);
+    tabuleiro[0] = 'X';
+    partidaVelha.turno = 'O';
+    assert.equal(velha.vez(partidaVelha).jogador, 2);
+    assert.equal(velha.vez(partidaVelha).rodada, 1);
+
+    const partidaMemoria = {turno:2, bloqueado:false, jogadas:3};
+    assert.equal(memoria.vez(partidaMemoria).rodada, 3);
+    partidaMemoria.bloqueado = true;
+    assert.equal(memoria.vez(partidaMemoria), null);
+    partidaMemoria.bloqueado = false;
+    partidaMemoria.jogadas++;
+    assert.equal(memoria.vez(partidaMemoria).rodada, 4);
+
+    let escolhaDaSala;
+    tela.SalaArcade = {
+        tem: jogo => jogosEmDupla.includes(jogo),
+        abrir: (...dados) => { escolhaDaSala = dados; }
+    };
     tela.eval(fs.readFileSync('src/pages/arcade-fases.js', 'utf8'));
     tela.document.dispatchEvent(new tela.Event('DOMContentLoaded'));
+
+    const codigo = '0123456789abcdef0123456789abcdef';
+    const sdp = 'v=0\r\na=candidate:1 1 udp 2122260223 127.0.0.1 4567 typ host\r\n';
+    const {codigoWifi, lerWifi} = tela.ConexaoArcade;
+    const convite = lerWifi(codigoWifi('convite', 'flappy', codigo, sdp));
+    assert.equal(convite.jogo, 'flappy');
+    assert.equal(convite.codigo, codigo);
+    assert.equal(convite.sdp, sdp);
+    assert.equal(lerWifi(codigoWifi('resposta', 'flappy', codigo, sdp.replace('typ host', 'typ relay'))), null);
+    assert.equal(lerWifi('suiri:invalido'), null);
 
     const trocarPerfil = id => tela.localStorage.setItem('suiri_perfil_ativo', JSON.stringify({ id }));
     trocarPerfil('primeiro');
@@ -63,6 +100,9 @@ try {
     assert.equal(tela.document.querySelectorAll('[data-arcade-jogo]').length, 10);
     tela.document.querySelector('[data-arcade-jogo="flappy"]').click();
     assert.equal(tela.location.hash, '#fases/flappy');
+    assert.equal(buscar('arcade-mapa-sala').hidden, false);
+    buscar('arcade-mapa-sala').click();
+    assert.deepEqual(escolhaDaSala, ['flappy', 'amador']);
     assert.equal(buscar('arcade-escolher-jogo').hidden, true);
     assert.equal(buscar('rotulo-voltar-arcade').textContent, 'Jogos');
     buscar('arcade-mapa-jogar').click();
@@ -86,6 +126,8 @@ try {
     assert.equal(tela.ArcadeFases.voltarDoMapa(), true);
     assert.equal(tela.location.hash, '');
     assert.equal(buscar('arcade-escolher-jogo').hidden, false);
+    tela.document.querySelector('[data-arcade-jogo="quebrablocos"]').click();
+    assert.equal(buscar('arcade-mapa-sala').hidden, true);
 } finally {
     tela.close();
 }

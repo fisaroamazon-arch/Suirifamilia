@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" href="assets/images/icone.jpg">
 
     <!-- Buster Absoluto: Obriga o Telemóvel a Descarregar o Novo Design -->
-    <link rel="stylesheet" href="styles/base.css?v=dbcb5e9d2dbe">
+    <link rel="stylesheet" href="styles/base.css?v=69d7f56573a6">
     <link rel="stylesheet" href="styles/modulos.css?v=8893fc8f4fa5">
     <link rel="stylesheet" href="styles/modais.css?v=65463f7da52f">
 
@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="styles/visual-v73.css?v=a991b6979eed">
 <link rel="stylesheet" href="styles/visual-v74.css?v=b3d44e521ae0">
 <link rel="stylesheet" href="styles/visual-v75.css?v=43775077c5a9">
-<link rel="stylesheet" href="styles/espaco-kids.css?v=09f2b2a80a07">
+<link rel="stylesheet" href="styles/espaco-kids.css?v=9beefb1b28c2">
     <link rel="stylesheet" href="styles/financas.css?v=61fc75219cc0">
     <link rel="stylesheet" href="styles/ajustes-v76.css?v=d488e32f795c">
     <link rel="stylesheet" href="styles/tema-principal.css?v=821dc84ce744">
@@ -651,11 +651,6 @@
                             </button>
                         </div>
                     </div>
-                    <div class="chuiri-vila-atalhos">
-                        <button type="button" onclick="window.abrirModalRankingEquipe()"><img src="assets/icons-modern/icone-loja.svg" alt=""> Lojinha</button>
-                        <button type="button" data-chuiri-som aria-pressed="false" onclick="TamagotchiKids.alternarSom()"><svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#voice"></use></svg> <span>Voz ligada</span></button>
-                        <button type="button" onclick="window.iniciarTourInstrucoes()">Manual Kids</button>
-                    </div>
                 </section>
 
                 <a class="chuiri-atalho-arcade" href="jogos.html?v=7189">
@@ -665,6 +660,12 @@
                     <span><strong>Jogar no Arcade</strong><small>Voo, bolhas, música e mais</small></span>
                     <span class="chuiri-atalho-seta" aria-hidden="true">›</span>
                 </a>
+
+                <nav class="chuiri-vila-atalhos" aria-label="Atalhos da Vila">
+                    <button type="button" onclick="window.abrirModalRankingEquipe()"><img src="assets/icons-modern/icone-loja.svg" alt=""> Lojinha</button>
+                    <button type="button" data-chuiri-som aria-pressed="false" onclick="TamagotchiKids.alternarSom()"><svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#voice"></use></svg> <span>Voz ligada</span></button>
+                    <button type="button" onclick="window.iniciarTourInstrucoes()"><img src="assets/icons-modern/icone-manual.svg" alt=""> Manual Kids</button>
+                </nav>
 
                 <div class="chuiri-missoes-titulo">
                     <h3>Missões de hoje</h3>
@@ -1787,7 +1788,7 @@
 <script src="src/features/shopping/nota-fiscal.js?v=7afb14f98c4f"></script>
 <script src="src/features/agenda/recorrencia.js?v=bbe9de936651"></script>
     <script src="src/features/missions/state-and-ui.js?v=4570e0e54391"></script>
-<script src="src/features/missions/kids.js?v=c5f55c894ec8"></script>
+<script src="src/features/missions/kids.js?v=ee66d9589540"></script>
 <script src="src/core/swipe.js?v=14267843cb50"></script>
 <script src="src/features/missions/missoes.js?v=44c347a263f3"></script>
 <script src="src/ui/emoji-selector.js?v=51099e79ed38"></script>

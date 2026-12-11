@@ -7,6 +7,76 @@
     --arcade-foco: #6745ac;
 }
 .arcade-page [hidden] { display: none !important; }
+.arcade-mapa-acoes #arcade-mapa-sala {
+    grid-column: 1 / -1;
+    border-color: #b9cbac;
+    color: #254b36;
+    background: #eaf1db;
+}
+.sala-arcade-dialogo {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(440px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0;
+    border: 1px solid #d4d6be;
+    border-radius: 22px;
+    background: #fffdf4;
+    color: #2c4637;
+    box-shadow: 0 20px 64px #233b3360;
+}
+.sala-arcade-dialogo::backdrop { background: #192b2499; }
+.sala-arcade-corpo { padding: 16px; display: grid; gap: 10px; }
+.sala-arcade-corpo h2 { font: 700 1.4rem 'Fraunces Arcade', Georgia, serif; }
+.sala-arcade-corpo label { display: grid; gap: 5px; font-size: .78rem; font-weight: 700; }
+.sala-arcade-corpo :is(button, input, select), .sala-arcade-hud button {
+    min-height: 44px;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 1px solid #d5d9be;
+    border-radius: 11px;
+    background: #f3f3e3;
+    color: #2c4637;
+    font: 700 .86rem 'DM Sans Arcade', system-ui, sans-serif;
+}
+.sala-arcade-corpo input { flex: 1; user-select: text; }
+.sala-arcade-corpo button, .sala-arcade-hud button { cursor: pointer; }
+.sala-arcade-corpo .sala-arcade-primario { color: #fffdf4; background: #276347; border-color: #276347; }
+.sala-arcade-linha { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+#sala-arcade-opcoes:not(:has(label:not([hidden]))), #sala-arcade-estado:empty { display: none; }
+#sala-arcade-estado { font: .88rem/1.42 'DM Sans Arcade', system-ui, sans-serif; }
+.sala-arcade-corpo :is(canvas, video) {
+    display: block;
+    width: min(100%, 290px);
+    height: auto;
+    margin-inline: auto;
+    border: 1px solid #e0ddca;
+    border-radius: 12px;
+    image-rendering: pixelated;
+}
+.sala-arcade-hud {
+    position: fixed;
+    z-index: 41;
+    right: max(6px, env(safe-area-inset-right));
+    bottom: max(6px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 4px 4px 9px;
+    border: 1px solid #d6dcc5;
+    border-radius: 14px;
+    background: #fffdf4;
+    color: #254b36;
+    font-size: .72rem;
+    font-weight: 700;
+}
+.sala-arcade-hud button { min-height: 34px; font-size: .74rem; }
+body[data-arcade-sala="simon"] #sala-arcade-hud,
+body:is([data-arcade-sala="velha"], [data-arcade-sala="memoria"]) .area-jogo [data-partida-avulsa],
+body[data-arcade-sala="velha"] #tela-velha > .btn-acao-jogo { display: none !important; }
 .arcade-page button:focus-visible,
 .arcade-page a:focus-visible {
     outline: 3px solid var(--arcade-foco);

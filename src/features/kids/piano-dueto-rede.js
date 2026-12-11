@@ -12,7 +12,7 @@ window.DuetoPiano = (() => {
         ajustes.hidden = !recado;
         ajustes.textContent = recado;
         document.querySelector('[data-piano-criar]').hidden = Boolean(sala);
-        document.querySelector('[data-piano-convidar]').hidden = !sala?.anfitriao || !sala.conectada;
+        document.querySelector('[data-piano-convidar]').hidden = !sala?.anfitriao || !sala.conectada || Boolean(sala.envioSala);
         document.querySelector('[data-piano-sair]').hidden = !sala;
         document.querySelector('[data-piano-entrar]').hidden = Boolean(sala);
         const convidado = sala && !sala.anfitriao;
@@ -28,8 +28,9 @@ window.DuetoPiano = (() => {
 
     function enviar(tipo, dados = {}) {
         if (!sala?.conectada) return;
-        return sala.canal.send({type: 'broadcast', event: 'piano',
-            payload: {de: sala.eu, tipo, ...dados}});
+        const payload = {de: sala.eu, tipo, ...dados};
+        if (sala.envioSala) return sala.envioSala(payload);
+        return sala.canal.send({type: 'broadcast', event: 'piano', payload});
     }
 
     function pararNota(chave) {
@@ -234,6 +235,7 @@ window.DuetoPiano = (() => {
         if (piano.tocandoMusica) piano.pausarMusica();
         piano.mudarFatorVelocidade(atual.velocidadeAnterior);
         mostrar(texto);
+        if (atual.envioSala && avisar) window.SalaArcade?.sairDoPiano();
     }
 
     function pausarPartida(reiniciar = false) {
@@ -280,6 +282,15 @@ window.DuetoPiano = (() => {
     window.addEventListener('pagehide', () => sair());
     return {
         criar, entrar, convidar, sair, controlarPartida, pausarPartida,
+        usarSalaArcade(anfitriao, eu, par, ajusteRelogio, envioSala) {
+            if (sala) sair();
+            const piano = window.MotorMusica;
+            sala = {anfitriao, eu, par, ajusteRelogio, envioSala, conectada:true,
+                velocidadeAnterior:piano.fatorVelocidade};
+            if (piano.fatorVelocidade === 'toque') piano.mudarFatorVelocidade(.5);
+            mostrar(anfitriao ? 'A dupla está pronta. O anfitrião começa a música.' : 'Aguarde o anfitrião começar a música.');
+        },
+        receberSalaArcade(dados) { if (sala?.envioSala) receber(dados, sala); },
         estadoMenu() {
             return {emSala: Boolean(sala), convidado: Boolean(sala && !sala.anfitriao), aguardando: Boolean(sala && !sala.par)};
         },
