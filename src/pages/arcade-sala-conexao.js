@@ -1,5 +1,10 @@
 window.ConexaoArcade = (() => {
     let cliente;
+    const wifiNoApp = Boolean(window.Suiri?.appLocal && navigator.userAgent.includes('SuiriFamiliaLan/1'));
+
+    function comandoWifi(comando, chave, dados = {}) {
+        if (wifiNoApp) location.href = 'suiri-native://arcade-wifi-' + comando + '?' + new URLSearchParams({chave, ...dados});
+    }
 
     async function internet(codigo, receber, conectado, falha, sinal) {
         if (!window.supabase?.createClient || !window.SuiriConfig) {
@@ -115,5 +120,5 @@ window.ConexaoArcade = (() => {
         }
     }
 
-    return {internet, wifi, codigoWifi, lerWifi};
+    return {internet, wifi, codigoWifi, lerWifi, wifiNoApp, comandoWifi};
 })();

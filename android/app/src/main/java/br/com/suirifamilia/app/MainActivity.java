@@ -57,6 +57,7 @@ public final class MainActivity extends Activity {
     private static final int PDF_CHUNK = 65536, MAX_PDF_BASE64 = 16000000;
     private WebView web;
     private FrameLayout content;
+    private ArcadeWifi arcadeWifi;
     private boolean pianoTelaInteira;
     private boolean pianoAberto;
     private int flagsAntesDoPiano;
@@ -78,18 +79,20 @@ public final class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
-        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaLocal/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1";
+        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaLocal/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1 SuiriFamiliaLan/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1";
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + recursosAndroid);
         ConteudoLocal conteudo = new ConteudoLocal(this);
+        arcadeWifi = new ArcadeWifi(this, this::mostrarEventoWifi);
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return conteudo.responder(request);
             }
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                arcadeWifi.parar();
                 definirTelaInteiraPiano(false);
                 pianoAberto = false;
             }
@@ -138,6 +141,12 @@ public final class MainActivity extends Activity {
                         case "stop-tour": pararTourFalado(); break;
                         case "save-pdf": startPdfExport(view.getUrl(), false); break;
                         case "save-drawing": startPdfExport(view.getUrl(), true); break;
+                        default:
+                            if ((ConteudoLocal.CAMINHO + "jogos.html").equals(pagina.getPath())
+                                    && url.getHost() != null && url.getHost().startsWith("arcade-wifi-")) {
+                                arcadeWifi.tratar(url);
+                            }
+                            break;
                     }
                 } else if (request.hasGesture() && "https".equals(url.getScheme())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, url)); }
@@ -252,6 +261,13 @@ public final class MainActivity extends Activity {
 
     private static boolean isSite(Uri url) {
         return ConteudoLocal.local(url);
+    }
+
+    private void mostrarEventoWifi(String chave, String evento, String dado) {
+        Uri pagina = Uri.parse(web.getUrl() == null ? "" : web.getUrl());
+        if (!isSite(pagina) || !(ConteudoLocal.CAMINHO + "jogos.html").equals(pagina.getPath())) return;
+        web.evaluateJavascript("window.SalaArcade?.receberWifi(" + JSONObject.quote(chave) + ","
+                + JSONObject.quote(evento) + "," + JSONObject.quote(dado) + ")", null);
     }
 
     private String versaoInstalada() {
@@ -515,10 +531,12 @@ public final class MainActivity extends Activity {
 
     @Override protected void onPause() {
         pararTourFalado();
+        arcadeWifi.suspender();
         super.onPause();
     }
 
     @Override protected void onDestroy() {
+        arcadeWifi.destruir();
         if (vozTour != null) {
             vozTour.shutdown();
             vozTour = null;

@@ -1,5 +1,5 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-v7205';
+const CACHE='suiri-family-v7206';
 const SHELL=[
   "./src/features/finances/graficos.js?v=954c9ad9ad28",
   "./src/features/finances/planejamento.js?v=a3c6addcc380",
@@ -24,7 +24,7 @@ const SHELL=[
   "./assets/fonts/local/GreatVibes.ttf",
   "./assets/fonts/local/AlexBrush.ttf",
   "./assets/fonts/local/PlayfairDisplay-Italic.ttf",
-  "./styles/pages/arcade-vila.css?v=db3ca915a82d",
+  "./styles/pages/arcade-vila.css?v=d2e818d5cfa0",
   "./assets/images/kids/banho-parado.webp",
   "./assets/images/kids/banho.webp",
   "./assets/images/kids/casa-parado.webp",
@@ -91,9 +91,9 @@ const SHELL=[
   "./src/features/kids/piano-dueto-rede.js?v=f3b5c46f85d5",
   "./src/features/kids/piano.js?v=b18a62e393c6",
   "./vendor/qrcode-generator-1.4.4.js?v=18ae399f8118",
-  "./src/pages/arcade-sala-conexao.js?v=b9c23f429e91",
+  "./src/pages/arcade-sala-conexao.js?v=df83b697ac90",
   "./src/pages/arcade-sala-jogos.js?v=a5c7b47c3611",
-  "./src/pages/arcade-sala.js?v=62f99daf391e",
+  "./src/pages/arcade-sala.js?v=f74bfc607b0a",
   "./src/pages/arcade-recordes.js?v=a8f65ef958da",
   "./src/pages/arcade.js?v=406e071124c2",
   "./src/pages/arcade-eco.js?v=0952b52a00dd",
