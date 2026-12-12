@@ -3,9 +3,12 @@ window.SalaArcade = (() => {
     const nomes = window.JogosEmSala;
     const idValido = /^[0-9a-f]{32}$/;
     const id = chave => document.getElementById('sala-arcade-' + chave);
+    const wifiNoApp = ConexaoArcade.wifiNoApp;
     let sala;
     let escolha;
     let camera;
+    let wifi;
+    let exibirQr = false;
     function dizer(texto) {
         id('estado').textContent = texto;
     }
@@ -14,10 +17,19 @@ window.SalaArcade = (() => {
         const emSala = Boolean(sala);
         const conectada = Boolean(sala?.par);
         const jogando = Boolean(sala?.partida && !sala.partida.fim);
-        id('entrada').hidden = emSala && !sala.lendoResposta;
-        id('tipo').disabled = emSala;
-        id('criar').hidden = emSala;
-        id('confirmar').hidden = emSala && !sala.lendoResposta;
+        const descoberta = wifiNoApp && id('tipo').value === 'wifi';
+        const entrando = wifi?.modo === 'entrando';
+        const buscando = wifi?.modo === 'busca';
+        id('entrada').hidden = (descoberta && !exibirQr) || (emSala && !sala.lendoResposta) || entrando;
+        id('tipo').disabled = emSala || entrando;
+        id('criar').hidden = emSala || entrando;
+        id('criar').textContent = descoberta ? 'Criar sala no Wi-Fi' : 'Criar sala';
+        id('buscar').hidden = !descoberta || emSala || entrando;
+        id('buscar').disabled = buscando;
+        id('buscar').textContent = buscando ? 'Buscando…' : 'Buscar salas';
+        id('lista').hidden = !buscando || !wifi.salas.size;
+        id('usar-qr').hidden = !descoberta || exibirQr || entrando || (emSala && !sala.lendoResposta);
+        id('confirmar').hidden = id('entrada').hidden;
         id('jogar').hidden = !conectada || !sala.anfitriao || jogando;
         id('jogar').textContent = sala?.partida?.fim ? 'Jogar de novo' : 'Jogar';
         id('sair').hidden = !emSala;
@@ -27,17 +39,108 @@ window.SalaArcade = (() => {
         id('pares').parentElement.hidden = escolha?.jogo !== 'memoria' || Boolean(sala && !sala.anfitriao);
         id('copiar').hidden = !sala?.codigoExibido;
         id('ler').hidden = id('tipo').value !== 'wifi' || id('entrada').hidden || !navigator.mediaDevices?.getUserMedia;
-        if (!emSala) id('qr').hidden = true;
+        if (!sala?.codigoExibido) id('qr').hidden = true;
     }
 
     function abrir(jogo, nivel = 'amador') {
         if (!Object.hasOwn(nomes, jogo)) return;
         if (sala && sala.jogo !== jogo) encerrar('', true);
+        if (!sala && escolha?.jogo !== jogo) {
+            pararWifi();
+            exibirQr = false;
+            dizer('');
+        }
         escolha = {jogo, nivel};
         id('titulo').textContent = nomes[jogo].nome + ' em dois celulares';
         id('codigo').value = '';
         atualizar();
         if (!id('dialogo').open) id('dialogo').showModal();
+    }
+
+    function pararWifi(notificar = true) {
+        if (!wifi) return;
+        if (notificar) ConexaoArcade.comandoWifi('parar', wifi.chave);
+        wifi = null;
+        id('lista').replaceChildren();
+    }
+
+    function iniciarWifi(modo) {
+        wifi = {modo, chave:crypto.randomUUID().replaceAll('-', ''), salas:new Map()};
+        return wifi;
+    }
+
+    function buscarWifi() {
+        if (sala || wifi || !escolha || id('tipo').value !== 'wifi') return;
+        fecharCamera();
+        exibirQr = false;
+        const busca = iniciarWifi('busca');
+        dizer('Buscando salas do ' + nomes[escolha.jogo].nome + ' no mesmo Wi-Fi…');
+        atualizar();
+        ConexaoArcade.comandoWifi('buscar', busca.chave, {jogo:escolha.jogo});
+    }
+
+    function rotuloSala(nome) {
+        return 'Sala ' + nome.slice(-4).toUpperCase();
+    }
+
+    function listarWifi(evento, nome) {
+        const busca = wifi;
+        if (!nome.startsWith('Suiri-1-' + escolha.jogo + '-') || !/-[0-9a-f]{8}$/.test(nome)) return;
+        if (evento === 'encontrada' && !busca.salas.has(nome)) {
+            const botao = document.createElement('button');
+            botao.type = 'button';
+            botao.textContent = rotuloSala(nome);
+            botao.addEventListener('click', () => {
+                if (wifi !== busca || busca.modo !== 'busca') return;
+                busca.modo = 'entrando';
+                dizer('Entrando na ' + rotuloSala(nome).toLowerCase() + '…');
+                atualizar();
+                ConexaoArcade.comandoWifi('entrar', busca.chave, {nome});
+            });
+            busca.salas.set(nome, botao);
+            id('lista').append(botao);
+        } else if (evento === 'perdida') {
+            busca.salas.get(nome)?.remove();
+            busca.salas.delete(nome);
+        }
+        dizer(busca.salas.size ? 'Toque na sala para entrar.' : 'Aguardando salas no mesmo Wi-Fi…');
+        atualizar();
+    }
+
+    function receberWifi(chave, evento, dado) {
+        if (wifi?.chave !== chave || !id('dialogo').open) return;
+        if (evento === 'erro') {
+            pararWifi(false);
+            if (sala && !sala.anfitriao) encerrar(dado);
+            else dizer(dado);
+            atualizar();
+        } else if (wifi.modo === 'busca' && ['encontrada', 'perdida'].includes(evento)) {
+            listarWifi(evento, dado);
+        } else if (wifi.modo === 'anfitriao' && evento === 'publicada') {
+            dizer(rotuloSala(dado) + ' aberta. No outro celular, toque em Buscar salas.');
+        } else if (wifi.modo === 'entrando' && evento === 'oferta' && !sala) {
+            const convite = ConexaoArcade.lerWifi(dado);
+            if (convite?.tipo === 'convite' && convite.jogo === escolha.jogo) conectarWifi(convite, wifi);
+            else encerrar('O convite da sala é inválido. Busque salas novamente.');
+        } else if (wifi.modo === 'anfitriao' && evento === 'resposta') {
+            pararWifi(false);
+            usarCodigo(dado);
+        } else if (wifi.modo === 'entrando' && evento === 'enviada') {
+            pararWifi(false);
+            atualizar();
+        }
+    }
+
+    function abrirQr() {
+        pararWifi();
+        exibirQr = true;
+        if (sala?.conviteWifi && sala.lendoResposta) {
+            mostrarCodigo(sala.conviteWifi, true);
+            dizer('A outra pessoa lê este QR. Depois, leia aqui o QR de resposta que aparecer no celular dela.');
+        } else {
+            dizer('Leia o QR do anfitrião ou cole o código da sala.');
+            atualizar();
+        }
     }
 
     function mostrarCodigo(valor, comQr) {
@@ -104,6 +207,11 @@ window.SalaArcade = (() => {
         atual.conectado = true;
         atual.lendoResposta = false;
         clearTimeout(atual.timerConexao);
+        if (atual.tipo === 'wifi') {
+            pararWifi();
+            atual.codigoExibido = '';
+            exibirQr = false;
+        }
         if (atual.anfitriao) {
             if (atual.tipo === 'internet') mostrarCodigo(conviteOnline(atual), false);
             dizer('Sala aberta. Aguarde a outra pessoa.');
@@ -126,6 +234,7 @@ window.SalaArcade = (() => {
     }
 
     async function conectarInternet(codigo, anfitriao) {
+        pararWifi();
         const atual = criarEstado(escolha.jogo, codigo, anfitriao, 'internet');
         dizer('Conectando à sala pela internet…');
         try {
@@ -136,8 +245,10 @@ window.SalaArcade = (() => {
         }
     }
 
-    async function conectarWifi(convite) {
+    async function conectarWifi(convite, descoberta) {
         const anfitriao = !convite;
+        const publicarWifi = anfitriao && wifiNoApp && !exibirQr;
+        if (!descoberta) pararWifi();
         const atual = criarEstado(escolha.jogo, convite?.codigo || crypto.randomUUID().replaceAll('-', ''), anfitriao, 'wifi');
         dizer('Preparando a conexão direta…');
         try {
@@ -147,16 +258,28 @@ window.SalaArcade = (() => {
                 const sdp = await atual.conexao.convite();
                 if (sala !== atual) return;
                 atual.lendoResposta = true;
-                mostrarCodigo(ConexaoArcade.codigoWifi('convite', atual.jogo, atual.codigo, sdp), true);
-                dizer('A outra pessoa lê este QR. Depois, leia aqui o QR de resposta que aparecer no celular dela.');
+                atual.conviteWifi = ConexaoArcade.codigoWifi('convite', atual.jogo, atual.codigo, sdp);
+                if (publicarWifi) {
+                    const anuncio = iniciarWifi('anfitriao');
+                    dizer('Abrindo a sala para quem estiver no mesmo Wi-Fi…');
+                    atualizar();
+                    ConexaoArcade.comandoWifi('publicar', anuncio.chave, {jogo:atual.jogo, codigo:atual.conviteWifi});
+                } else abrirQr();
             } else {
                 const sdp = await atual.conexao.responder(convite.sdp);
                 if (sala !== atual) return;
-                mostrarCodigo(ConexaoArcade.codigoWifi('resposta', atual.jogo, atual.codigo, sdp), true);
-                dizer('Mostre este QR de resposta ao anfitrião.');
+                const resposta = ConexaoArcade.codigoWifi('resposta', atual.jogo, atual.codigo, sdp);
+                if (descoberta) {
+                    if (wifi !== descoberta) return;
+                    ConexaoArcade.comandoWifi('responder', descoberta.chave, {codigo:resposta});
+                    dizer('Conectando os dois celulares…');
+                } else {
+                    mostrarCodigo(resposta, true);
+                    dizer('Mostre este QR de resposta ao anfitrião.');
+                }
                 atual.timerConexao = setTimeout(() => {
-                    if (sala === atual && !atual.conectado) encerrar('A resposta expirou. Gere um novo convite no mesmo Wi-Fi.');
-                }, 90000);
+                    if (sala === atual && !atual.conectado) encerrar('Os celulares não se encontraram no Wi-Fi. Busque a sala novamente.');
+                }, descoberta ? 18000 : 90000);
             }
         } catch (erro) {
             if (sala === atual) encerrar(erro.message);
@@ -181,20 +304,27 @@ window.SalaArcade = (() => {
             return conectarWifi(dados);
         }
         const atual = sala;
+        if (atual?.confirmando) return;
         if (!atual?.lendoResposta || dados.tipo !== 'resposta' || dados.codigo !== atual.codigo || dados.jogo !== atual.jogo) {
             return dizer('Este código pertence a outra etapa ou sala.');
         }
         try {
+            atual.confirmando = true;
             await atual.conexao.confirmar(dados.sdp);
             if (sala !== atual) return;
             atual.lendoResposta = false;
+            pararWifi();
             atualizar();
-            dizer('Conectando os dois celulares…');
-            if (!atual.conectado) atual.timerConexao = setTimeout(() => {
-                if (sala === atual && !atual.conectado) encerrar('Os celulares não se encontraram no Wi-Fi. Gere um novo convite.');
-            }, 16000);
+            if (!atual.conectado) {
+                dizer('Conectando os dois celulares…');
+                atual.timerConexao = setTimeout(() => {
+                    if (sala === atual && !atual.conectado) encerrar('Os celulares não se encontraram no Wi-Fi. Crie uma nova sala.');
+                }, 16000);
+            }
         } catch (_) {
-            dizer('Não foi possível ler a resposta. Confira o código enviado.');
+            if (sala === atual) dizer('Não foi possível ler a resposta. Confira o código enviado.');
+        } finally {
+            atual.confirmando = false;
         }
     }
 
@@ -419,6 +549,8 @@ window.SalaArcade = (() => {
         const atual = sala;
         if (atual && avisar && atual.par) enviar('sair');
         sala = null;
+        pararWifi();
+        exibirQr = false;
         fecharCamera();
         delete document.body.dataset.arcadeSala;
         id('hud').hidden = true;
@@ -455,9 +587,18 @@ window.SalaArcade = (() => {
 
     function montar() {
         if (!id('dialogo')) return;
+        if (wifiNoApp) id('tipo').value = 'wifi';
         id('criar').addEventListener('click', () => id('tipo').value === 'wifi' ? conectarWifi() :
             conectarInternet(crypto.randomUUID().replaceAll('-', ''), true));
-        id('tipo').addEventListener('change', atualizar);
+        id('buscar').addEventListener('click', buscarWifi);
+        id('usar-qr').addEventListener('click', abrirQr);
+        id('tipo').addEventListener('change', () => {
+            pararWifi();
+            fecharCamera();
+            exibirQr = false;
+            dizer('');
+            atualizar();
+        });
         id('confirmar').addEventListener('click', () => usarCodigo(id('codigo').value));
         id('jogar').addEventListener('click', iniciar);
         id('ler').addEventListener('click', lerCamera);
@@ -473,20 +614,23 @@ window.SalaArcade = (() => {
         id('mostrar').addEventListener('click', () => { if (sala && !id('dialogo').open) id('dialogo').showModal(); });
         id('voltar').addEventListener('click', () => id('dialogo').close());
         id('sair').addEventListener('click', () => { encerrar('', true); id('dialogo').close(); });
-        id('dialogo').addEventListener('close', fecharCamera);
-        window.addEventListener('pagehide', () => { if (sala) encerrar('', true, true); });
+        id('dialogo').addEventListener('close', () => {
+            fecharCamera();
+            if (wifiNoApp && (!sala || (sala.tipo === 'wifi' && !sala.conectado))) encerrar();
+        });
+        window.addEventListener('pagehide', () => { if (sala || wifi) encerrar('', true, true); });
         window.addEventListener('hashchange', entrarPeloLink);
         entrarPeloLink();
     }
 
     window.addEventListener('DOMContentLoaded', montar);
     return {
-        abrir, comando, reproduzir, finalizar,
+        abrir, comando, reproduzir, finalizar, receberWifi,
         tem(jogo) { return Object.hasOwn(nomes, jogo); },
         jogador(motor) { return sala?.partida?.motor === motor ? (sala.anfitriao ? 1 : 2) : 0; },
         campo(motor) { return sala?.partida?.motor === motor ? sala.partida.jogo.campo : null; },
         atualizarMotor(motor) { if (sala?.partida?.motor === motor) publicar(sala); },
         sairDoPiano() { if (sala?.jogo === 'simon') encerrar('', true); },
-        aoVoltar() { if (sala) encerrar('', true, true); }
+        aoVoltar() { if (sala || wifi) encerrar('', true, true); }
     };
 })();

@@ -9,7 +9,7 @@
     <title>Suiri Gestão Familiar - Arcade do Chuíri</title>
     <link rel="stylesheet" href="styles/pages/jogos.css?v=9b97da6fab58">
 <link rel="stylesheet" href="styles/themes.css?v=3911cf04fce3">
-    <link rel="stylesheet" href="styles/pages/arcade-vila.css?v=db3ca915a82d">
+    <link rel="stylesheet" href="styles/pages/arcade-vila.css?v=d2e818d5cfa0">
     <link rel="stylesheet" href="styles/pages/piano.css?v=8287380ff6a1">
 </head>
 <body class="arcade-page" data-arcade-tela="menu">
@@ -820,8 +820,13 @@
                     </select>
                 </label>
             </div>
-            <button type="button" id="sala-arcade-criar" class="sala-arcade-primario">Criar sala</button>
+            <div class="sala-arcade-linha">
+                <button type="button" id="sala-arcade-criar" class="sala-arcade-primario">Criar sala</button>
+                <button type="button" id="sala-arcade-buscar" hidden>Buscar salas</button>
+            </div>
             <p id="sala-arcade-estado" role="status"></p>
+            <div id="sala-arcade-lista" class="sala-arcade-lista" role="group" aria-label="Salas no mesmo Wi-Fi" hidden></div>
+            <button type="button" id="sala-arcade-usar-qr" hidden>Usar QR ou código</button>
             <canvas id="sala-arcade-qr" aria-label="QR para parear a sala" hidden></canvas>
             <video id="sala-arcade-video" muted playsinline hidden></video>
             <div class="sala-arcade-linha">
@@ -861,9 +866,9 @@
     <script src="src/pages/arcade-campo.js?v=b464a9598375"></script>
     <script src="vendor/jsqr-1.4.0.js?v=41fdad3e08b3"></script>
     <script src="vendor/qrcode-generator-1.4.4.js?v=18ae399f8118"></script>
-    <script src="src/pages/arcade-sala-conexao.js?v=b9c23f429e91"></script>
+    <script src="src/pages/arcade-sala-conexao.js?v=df83b697ac90"></script>
     <script src="src/pages/arcade-sala-jogos.js?v=a5c7b47c3611"></script>
-    <script src="src/pages/arcade-sala.js?v=62f99daf391e"></script>
+    <script src="src/pages/arcade-sala.js?v=f74bfc607b0a"></script>
     <script src="src/pages/arcade-fases.js?v=58d31f8a9592"></script>
 </body>
 </html>
