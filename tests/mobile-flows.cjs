@@ -6,6 +6,8 @@ async function testarAtualizacoes() {
     const script = fs.readFileSync('src/ui/download-android.js', 'utf8');
     const html = fs.readFileSync('index.html', 'utf8');
     const tick = () => new Promise(resolve => setImmediate(resolve));
+    const lancado = { versao: '1.0.9', sha256: 'a'.repeat(64) };
+    const oficial = 'https://github.com/fisaroamazon-arch/Suirifamilia/releases/download/android-v1.0.9/suiri-familia-1.0.9.apk';
     const casos = [
         { ua: '', disponivel: '1.2.10', link: 'https://suiri.test/downloads/suiri-familia.apk?v=1.2.10' },
         { ua: 'SuiriFamiliaAndroid/1', disponivel: '1.2.10', link: 'https://raw.githubusercontent.com/' },
@@ -17,21 +19,33 @@ async function testarAtualizacoes() {
         { ua: 'SuiriFamiliaAndroid/1', disponivel: '1.0.4', reinstalar: '1.0.3', link: 'https://raw.githubusercontent.com/', aviso: true },
         { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.3 SuiriFamiliaAtualizacoes/1', disponivel: '1.0.4', reinstalar: '1.0.3', link: 'https://raw.githubusercontent.com/', aviso: true },
         { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.4 SuiriFamiliaAtualizacoes/1', disponivel: '1.0.4', reinstalar: '1.0.3', link: null },
-        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.4 SuiriFamiliaAtualizacoes/1', disponivel: '1.0.5', reinstalar: '1.0.3', link: 'suiri-native://download-update?version=1.0.5' }
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.4 SuiriFamiliaAtualizacoes/1', disponivel: '1.0.5', reinstalar: '1.0.3', link: 'suiri-native://download-update?version=1.0.5' },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.5 SuiriFamiliaAtualizacoes/1', disponivel: '1.0.5', lancamento: lancado, link: oficial },
+        { ua: '', disponivel: '1.0.5', lancamento: lancado, link: oficial },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.8 SuiriFamiliaAtualizacoes/1', disponivel: '1.0.5', lancamento: lancado, link: oficial, local: true },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.8 SuiriFamiliaAtualizacoes/1 SuiriFamiliaLancamentos/1', disponivel: '1.0.5', lancamento: lancado, link: 'suiri-native://download-update?version=1.0.9&lancamento=1', local: true },
+        { ua: 'SuiriFamiliaAndroid/1 SuiriFamiliaVersao/1.0.9 SuiriFamiliaAtualizacoes/1 SuiriFamiliaLancamentos/1', disponivel: '1.0.5', lancamento: lancado, link: null, local: true },
+        { ua: '', disponivel: '1.0.5', lancamento: { ...lancado, versao: '../1.0.9' }, link: null },
+        { ua: '', disponivel: '1.0.5', lancamento: { ...lancado, sha256: '' }, link: null },
+        { ua: '', disponivel: '1.0.10', lancamento: lancado, link: 'https://suiri.test/downloads/suiri-familia.apk?v=1.0.10' }
     ];
 
-    for (const { ua, disponivel, reinstalar, link, aviso = false } of casos) {
-        const { window } = new JSDOM(html, { runScripts: 'outside-only', url: 'https://suiri.test/' });
+    for (const { ua, disponivel, reinstalar, lancamento, link, aviso = false, local = false } of casos) {
+        const { window } = new JSDOM(html, { runScripts: 'outside-only', url: local ? 'https://suiri.test/suiri-familia-app/' : 'https://suiri.test/' });
         try {
-            window.Suiri = { version: '7.10.0' };
+            window.Suiri = { version: '7.10.0', appLocal: local, urlPublica: caminho => new URL(caminho, 'https://suiri.test/') };
             Object.defineProperty(window.navigator, 'userAgent', { value: ua });
             if (ua) window.SuiriAndroid = () => {};
             let consultada = '';
             window.fetch = async url => {
                 consultada = url.href;
-                return { ok: true, json: async () => ({ versao: disponivel, reinstalar_ate: reinstalar }) };
+                return { ok: true, json: async () => ({ versao: disponivel, reinstalar_ate: reinstalar, lancamento }) };
             };
             window.eval(script);
+            if (local) {
+                assert.equal(consultada, '');
+                window.document.getElementById('suiri-verificar-atualizacoes').click();
+            }
             await tick();
 
             assert.equal(consultada, 'https://suiri.test/downloads/android.json');
@@ -42,6 +56,11 @@ async function testarAtualizacoes() {
             else assert(!botao.hasAttribute('href'));
             const status = botao.parentElement.querySelector('[data-apk-status]').textContent;
             assert.equal(status.includes('desinstale'), aviso);
+            if (link === oficial && ua) assert.match(status, /download no navegador/);
+            if (local) {
+                assert.match(window.document.getElementById('suiri-status-atualizacao').textContent, /interface.*junto com o APK/);
+                assert(window.document.getElementById('suiri-aplicar-atualizacao').hidden);
+            }
         } finally {
             window.close();
         }

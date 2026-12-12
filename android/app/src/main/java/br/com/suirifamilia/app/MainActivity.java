@@ -82,7 +82,7 @@ public final class MainActivity extends Activity {
         String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaLocal/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1 SuiriFamiliaLan/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1";
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1 SuiriFamiliaLancamentos/1";
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + recursosAndroid);
         ConteudoLocal conteudo = new ConteudoLocal(this);
         arcadeWifi = new ArcadeWifi(this, this::mostrarEventoWifi);
@@ -110,7 +110,8 @@ public final class MainActivity extends Activity {
                 if ("suiri-native".equals(url.getScheme()) && isSite(pagina)) {
                     switch (url.getHost() == null ? "" : url.getHost()) {
                         case "download-update":
-                            if (request.hasGesture()) baixarAtualizacao(url.getQueryParameter("version"));
+                            if (request.hasGesture()) baixarAtualizacao(url.getQueryParameter("version"),
+                                    "1".equals(url.getQueryParameter("lancamento")));
                             break;
                         case "voice":
                             if (has(Manifest.permission.RECORD_AUDIO)) startVoice();
@@ -289,7 +290,7 @@ public final class MainActivity extends Activity {
         return false;
     }
 
-    private void baixarAtualizacao(String versao) {
+    private void baixarAtualizacao(String versao, boolean lancamento) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !versaoMaisNova(versao, versaoInstalada())) return;
 
         try {
@@ -309,7 +310,10 @@ public final class MainActivity extends Activity {
                     }
                 }
             }
-            Uri arquivo = Uri.parse(SITE + "downloads/suiri-familia.apk").buildUpon().appendQueryParameter("v", versao).build();
+            Uri arquivo = lancamento
+                    ? Uri.parse("https://github.com/fisaroamazon-arch/Suirifamilia/releases/download/android-v"
+                        + versao + "/suiri-familia-" + versao + ".apk")
+                    : Uri.parse(SITE + "downloads/suiri-familia.apk").buildUpon().appendQueryParameter("v", versao).build();
             String nome = "suiri-familia-" + versao + "-" + System.currentTimeMillis() + ".apk";
             DownloadManager.Request pedido = new DownloadManager.Request(arquivo)
                     .setTitle("Suiri Família " + versao)
