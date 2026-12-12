@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="styles/pages/jogos.css?v=9b97da6fab58">
 <link rel="stylesheet" href="styles/themes.css?v=3911cf04fce3">
     <link rel="stylesheet" href="styles/pages/arcade-vila.css?v=d2e818d5cfa0">
+    <link rel="stylesheet" href="styles/pages/arcade-amigos.css?v=d2cb958c949b">
     <link rel="stylesheet" href="styles/pages/piano.css?v=8287380ff6a1">
 </head>
 <body class="arcade-page" data-arcade-tela="menu">
@@ -44,6 +45,11 @@
                         <img src="assets/images/kids/padrao-parado.webp" alt="" width="142" height="252">
                     </span>
                 </header>
+
+                <button type="button" class="arcade-amigos-atalho" id="amigos-abrir" aria-haspopup="dialog">
+                    <svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#heart"></use></svg>
+                    Amigos Kids
+                </button>
 
                 <div class="arcade-catalogo-grade">
                     <a class="arcade-cartao" href="#fases/flappy" data-arcade-jogo="flappy">
@@ -282,6 +288,7 @@
                         <svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#play"></use></svg>
                         <span>Jogar</span>
                     </button>
+                    <button type="button" class="piano-abrir-config" id="amigos-figuras-piano" aria-label="Figurinhas" aria-haspopup="dialog" hidden>😄</button>
                     <div class="piano-estado-partida" id="piano-estado-partida">
                         <div data-vidas-piano><span class="piano-coracoes" aria-hidden="true"><svg class="kids-icon cheio" aria-hidden="true"><use href="assets/icons-modern/kids.svg#heart"></use></svg><svg class="kids-icon cheio" aria-hidden="true"><use href="assets/icons-modern/kids.svg#heart"></use></svg><svg class="kids-icon cheio" aria-hidden="true"><use href="assets/icons-modern/kids.svg#heart"></use></svg></span><span class="piano-vidas-numero" role="status"><strong class="piano-total-vidas">3</strong> vidas</span><span class="piano-meta-vida" title="10 acertos valem uma vida extra"><svg class="kids-icon" aria-hidden="true"><use href="assets/icons-modern/kids.svg#note"></use></svg> <span class="piano-acertos">0/10</span> <span aria-label="vale uma vida extra">+1</span></span></div>
                     </div>
@@ -794,6 +801,7 @@
     <aside id="sala-arcade-hud" class="sala-arcade-hud" hidden aria-label="Conexão da partida">
         <span id="sala-arcade-papel"></span>
         <small id="sala-arcade-atraso" aria-label="Tempo de resposta"></small>
+        <button type="button" id="amigos-figuras-jogo" aria-haspopup="dialog" hidden>Figurinhas</button>
         <button type="button" id="sala-arcade-mostrar">Sala</button>
     </aside>
 
@@ -823,6 +831,7 @@
             <div class="sala-arcade-linha">
                 <button type="button" id="sala-arcade-criar" class="sala-arcade-primario">Criar sala</button>
                 <button type="button" id="sala-arcade-buscar" hidden>Buscar salas</button>
+                <button type="button" id="sala-arcade-amigos" aria-haspopup="dialog" hidden>Jogar com um amigo</button>
             </div>
             <p id="sala-arcade-estado" role="status"></p>
             <div id="sala-arcade-lista" class="sala-arcade-lista" role="group" aria-label="Salas no mesmo Wi-Fi" hidden></div>
@@ -840,10 +849,84 @@
             <div class="sala-arcade-linha">
                 <button type="button" id="sala-arcade-voltar">Fechar</button>
                 <button type="button" id="sala-arcade-sair" hidden>Sair da sala</button>
+                <button type="button" id="sala-arcade-reagir" aria-haspopup="dialog" hidden>Figurinhas</button>
                 <button type="button" id="sala-arcade-jogar" class="sala-arcade-primario" hidden>Jogar</button>
             </div>
         </div>
     </dialog>
+
+    <dialog class="sala-arcade-dialogo" id="amigos-dialogo" aria-labelledby="amigos-titulo">
+        <div class="sala-arcade-corpo">
+            <h2 id="amigos-titulo">Amigos Kids</h2>
+            <label id="amigos-perfil-label" hidden>Perfil Kids
+                <select id="amigos-perfil"></select>
+            </label>
+            <p id="amigos-status" role="status"></p>
+            <div class="amigos-conteudo" id="amigos-conteudo" hidden>
+                <div class="amigos-codigo-cartao">
+                    <div><small>Meu Código Kids</small><strong id="amigos-codigo"></strong></div>
+                    <button type="button" id="amigos-copiar">Copiar</button>
+                </div>
+                <p id="amigos-ajuda" class="amigos-ajuda"></p>
+                <div id="amigos-adulto" hidden>
+                    <button type="button" id="amigos-liberar" class="sala-arcade-primario"></button>
+                </div>
+                <form id="amigos-pedir" class="amigos-pedir" hidden>
+                    <label>Código do amigo
+                        <input id="amigos-entrada" type="text" maxlength="16" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
+                    </label>
+                    <button type="submit">Adicionar</button>
+                </form>
+                <div id="amigos-jogos" class="amigos-pedir" hidden>
+                    <label>Jogo <select id="amigos-jogo"></select></label>
+                    <label>Dificuldade
+                        <select id="amigos-nivel">
+                            <option value="amador">Amador</option>
+                            <option value="moderado">Moderado</option>
+                            <option value="avancado">Avançado</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="amigos-convites" class="amigos-conteudo" aria-label="Convites de partida"></div>
+                <div id="amigos-contatos" class="amigos-conteudo" aria-label="Amigos e pedidos"></div>
+            </div>
+            <div class="sala-arcade-linha">
+                <button type="button" id="amigos-ver-figuras" aria-haspopup="dialog">Ver figurinhas</button>
+                <button type="button" id="amigos-fechar">Fechar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="sala-arcade-dialogo" id="amigos-senha" aria-labelledby="amigos-senha-titulo">
+        <form class="sala-arcade-corpo" id="amigos-senha-form">
+            <h2 id="amigos-senha-titulo">Confirmar</h2>
+            <label>Senha do responsável
+                <input id="amigos-senha-texto" type="password" autocomplete="current-password" required>
+            </label>
+            <p id="amigos-senha-status" role="status"></p>
+            <div class="sala-arcade-linha">
+                <button type="button" id="amigos-senha-voltar">Voltar</button>
+                <button type="submit" id="amigos-senha-confirmar" class="sala-arcade-primario">Confirmar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="sala-arcade-dialogo" id="amigos-figuras" aria-labelledby="amigos-figuras-titulo">
+        <div class="sala-arcade-corpo">
+            <h2 id="amigos-figuras-titulo">Figurinhas do Chuíri</h2>
+            <p id="amigos-figuras-status" role="status"></p>
+            <div id="amigos-figuras-lista" class="amigos-figuras-lista"></div>
+            <div class="sala-arcade-linha">
+                <button type="button" id="amigos-silenciar" aria-pressed="false">Silenciar reações</button>
+                <button type="button" id="amigos-figuras-fechar">Fechar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <aside class="amigos-reacao" id="amigos-reacao" role="status" hidden>
+        <span id="amigos-reacao-icone" aria-hidden="true"></span>
+        <strong id="amigos-reacao-texto"></strong>
+    </aside>
 
     <!-- DADOS DAS MÚSICAS -->
     <script src="src/data/musicas.js?v=ac86a220bd3b"></script>
@@ -866,9 +949,10 @@
     <script src="src/pages/arcade-campo.js?v=b464a9598375"></script>
     <script src="vendor/jsqr-1.4.0.js?v=41fdad3e08b3"></script>
     <script src="vendor/qrcode-generator-1.4.4.js?v=18ae399f8118"></script>
-    <script src="src/pages/arcade-sala-conexao.js?v=df83b697ac90"></script>
+    <script src="src/pages/arcade-sala-conexao.js?v=2f3145dad296"></script>
     <script src="src/pages/arcade-sala-jogos.js?v=a5c7b47c3611"></script>
-    <script src="src/pages/arcade-sala.js?v=f74bfc607b0a"></script>
+    <script src="src/pages/arcade-sala.js?v=aaa012d95ce3"></script>
+    <script src="src/pages/arcade-amigos.js?v=fe21f1f89921"></script>
     <script src="src/pages/arcade-fases.js?v=58d31f8a9592"></script>
 </body>
 </html>
