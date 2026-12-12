@@ -12,7 +12,7 @@
         'planos_anuais', 'recados_lar', 'saude_ciclos', 'saude_diario', 'saude_sintomas',
         'suiri_categorias_financeiras', 'suiri_taxas_xp_kids', 'transacoes', 'transacoes_financeiras'
     ]);
-    const cabecalhos = ['accept', 'accept-profile', 'prefer', 'range', 'range-unit'];
+    const cabecalhos = ['accept', 'accept-profile', 'content-profile', 'content-type', 'prefer', 'range', 'range-unit'];
     const camposPerfil = ['id', 'familia_id', 'nome', 'genero', 'sexo', 'papel', 'eh_kids',
         'avatar_url', 'xp_total', 'ofensiva_atual', 'possui_cartao', 'permissoes', 'parentesco'];
     let abertura, sincronizando;
@@ -104,14 +104,20 @@
     function requisicao(url, init) {
         const endereco = new URL(url);
         if (endereco.origin !== base.origin || !endereco.pathname.startsWith('/rest/v1/')) return null;
-        const tabela = endereco.pathname.slice('/rest/v1/'.length);
-        if (!tabelas.has(tabela)) return null;
+        const caminho = endereco.pathname.slice('/rest/v1/'.length);
+        const metodo = init?.method || 'GET';
+        const extrato = caminho === 'rpc/suiri_extrato_v7' && metodo === 'POST' &&
+            typeof init.body === 'string' && init.body.length < 1024;
+        const tabela = extrato ? 'transacoes' : caminho;
+        if (!tabelas.has(tabela) || caminho.startsWith('rpc/') && !extrato) return null;
         const headers = new Headers(init?.headers);
         return {
-            tabela, url: endereco.href, metodo: init?.method || 'GET',
+            tabela, url: endereco.href, metodo, corpoPedido: extrato ? init.body : undefined,
             headers: Object.fromEntries(cabecalhos.filter(h => headers.has(h)).map(h => [h, headers.get(h)]))
         };
     }
+
+    const leitura = pedido => ['GET', 'HEAD'].includes(pedido.metodo) || pedido.corpoPedido !== undefined;
 
     function respostaLocal(registro) {
         return new Response(registro.corpo, {
@@ -136,23 +142,22 @@
 
     function configurarCliente(cliente) {
         if (!cliente) return;
-        const from = cliente.from.bind(cliente);
-        cliente.from = tabela => {
-            const consulta = from(tabela);
-            if (!tabelas.has(tabela) || typeof consulta.fetch !== 'function') return consulta;
+        function configurarConsulta(consulta) {
+            if (typeof consulta?.fetch !== 'function') return consulta;
             const original = consulta.fetch;
             consulta.fetch = async (url, init) => {
                 const ctx = contexto();
                 const pedido = requisicao(url, init);
-                if (!ctx || !pedido) return original(url, init);
-                if (!['GET', 'HEAD'].includes(pedido.metodo)) {
+                const extratoDeOutroPerfil = pedido?.corpoPedido !== undefined && ctx?.perfil !== ctx?.conta;
+                if (!ctx || !pedido || !leitura(pedido) || extratoDeOutroPerfil) {
+                    if (!navigator.onLine) throw new Error('Conecte-se à internet para usar esta função.');
                     const resposta = await original(url, init);
-                    if (resposta.ok && mesmaConsulta(ctx)) await invalidar(tabela);
+                    if (ctx && pedido && !leitura(pedido) && resposta.ok && mesmaConsulta(ctx)) await invalidar(pedido.tabela);
                     return resposta;
                 }
-                const chave = JSON.stringify(['leitura', ctx.escopo, pedido.metodo, pedido.url, pedido.headers]);
+                const chave = JSON.stringify(['leitura', ctx.escopo, pedido.metodo, pedido.url, pedido.headers, pedido.corpoPedido ?? null]);
                 const salvo = await ler(chave).catch(() => null);
-                const alteracao = await ler(invalidacaoChave(ctx, tabela)).catch(() => null);
+                const alteracao = await ler(invalidacaoChave(ctx, pedido.tabela)).catch(() => null);
                 if (!mesmaConsulta(ctx)) throw new Error('O perfil ativo mudou.');
                 if (salvo && (!navigator.onLine || salvo.atualizado >= (alteracao?.atualizado || 0))) return respostaLocal(salvo);
                 if (!navigator.onLine) throw new Error('Abra esta área com internet para baixar os dados.');
@@ -169,7 +174,13 @@
                 return resposta;
             };
             return consulta;
-        };
+        }
+        const from = cliente.from.bind(cliente);
+        cliente.from = (...args) => configurarConsulta(from(...args));
+        if (typeof cliente.rpc === 'function') {
+            const rpc = cliente.rpc.bind(cliente);
+            cliente.rpc = (...args) => configurarConsulta(rpc(...args));
+        }
     }
 
     function fechamento() {
@@ -227,11 +238,11 @@
                 return;
             }
             if (!forcar && registro.atualizado >= inicio.getTime()) return;
-            const seguro = requisicao(registro.url, { method: registro.metodo, headers: registro.headers });
-            if (!seguro || !['GET','HEAD'].includes(seguro.metodo)) return;
+            const seguro = requisicao(registro.url, { method: registro.metodo, headers: registro.headers, body: registro.corpoPedido });
+            if (!seguro || !leitura(seguro) || seguro.corpoPedido !== undefined && registro.perfil !== ctx.conta) return;
             try {
                 const resposta = await fetch(seguro.url, {
-                    method: seguro.metodo, headers: { ...seguro.headers, ...headersBase },
+                    method: seguro.metodo, body: seguro.corpoPedido, headers: { ...seguro.headers, ...headersBase },
                     signal: AbortSignal.timeout(10000)
                 });
                 if ([401, 403].includes(resposta.status)) {

@@ -10,10 +10,15 @@
 // Configuração do Supabase
 const SUPABASE_URL = window.SuiriConfig.supabaseUrl;
 const SUPABASE_KEY = window.SuiriConfig.supabasePublishableKey;
+const retornoDaAutenticacao = location.hash.includes('access_token=') || new URLSearchParams(location.search).has('code');
 
 // Inicialização segura e disponibilização global para todos os módulos
 var cliente = (typeof window.supabase !== 'undefined' && window.supabase.createClient && SUPABASE_URL.startsWith('http'))
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        global: window.Suiri?.appLocal ? {
+            fetch: (url, opcoes) => navigator.onLine
+                ? fetch(url, opcoes) : Promise.reject(new TypeError('Sem conexão com o servidor.'))
+        } : {},
         auth: {
             persistSession: true,
             autoRefreshToken: !window.Suiri?.appLocal,
@@ -801,7 +806,7 @@ window.executarFastPathVisual = function() { return false; };
 window.verificarSessao = async function() {
     try{
         if(!cliente)throw new Error('Não foi possível carregar a conexão. Verifique sua internet.');
-        if (Suiri.dadosLocais && !location.hash.includes('access_token=') && !new URLSearchParams(location.search).has('code')) {
+        if (Suiri.dadosLocais && !retornoDaAutenticacao) {
             const local = await Suiri.dadosLocais.sessaoLocal().catch(() => null);
             if (local) {
                 window.usuarioAtual = local.usuario;
@@ -814,7 +819,8 @@ window.verificarSessao = async function() {
                 return true;
             }
         }
-        const {data,error}=await cliente.auth.getSession();
+        const {data,error}=Suiri.appLocal && !navigator.onLine
+            ? {data:{session:null}} : await cliente.auth.getSession();
         if (!window.document) return false;
         if(error)throw error;
         if(!data?.session?.user){
@@ -980,7 +986,7 @@ window.suiriSessaoPronta = new Promise(resolve => { window._suiriResolveSession 
 document.addEventListener('DOMContentLoaded', async () => {
     const ready=await window.verificarSessao();window._suiriResolveSession(ready);
 });
-if(cliente?.auth?.onAuthStateChange)cliente.auth.onAuthStateChange((event,session)=>{
+if((!Suiri.appLocal || retornoDaAutenticacao) && cliente?.auth?.onAuthStateChange)cliente.auth.onAuthStateChange((event,session)=>{
     // Não aguardar chamadas Auth dentro do callback (evita deadlock do SDK).
     if(event==='PASSWORD_RECOVERY')setTimeout(()=>Suiri.openModal('modal-suiri-nova-senha'),0);
     if(event==='SIGNED_IN'&&window.usuarioAtual?.id&&session?.user?.id!==window.usuarioAtual.id)setTimeout(()=>location.reload(),0);

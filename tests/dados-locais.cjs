@@ -31,6 +31,7 @@ async function testar() {
                 }
                 return { fetch: responder };
             },
+            rpc() { return { fetch: responder }; },
             auth: { getSession: async () => ({ data: { session: { user: { id: perfil.id }, access_token: 'teste' } } }) }
         };
         window.eval(fs.readFileSync('src/core/dados-locais.js', 'utf-8'));
@@ -46,13 +47,22 @@ async function testar() {
         assert.equal((await local.sessaoLocal()).perfil.id, perfil.id);
 
         const consultar = () => cliente.from('missoes').fetch(url, { method: 'GET' });
+        const extrato = () => cliente.rpc('suiri_extrato_v7').fetch('https://banco.suiri.test/rest/v1/rpc/suiri_extrato_v7', {
+            method: 'POST', body: '{"p_membro":null}', headers: { 'content-type': 'application/json' }
+        });
         assert.deepEqual(await (await consultar()).json(), dados);
+        assert.deepEqual(await (await extrato()).json(), dados);
         online = false;
         assert.deepEqual(await (await consultar()).json(), dados);
-        assert.equal(requisicoes, 1);
+        assert.deepEqual(await (await extrato()).json(), dados);
+        await assert.rejects(cliente.rpc('suiri_operacao_v7').fetch('https://banco.suiri.test/rest/v1/rpc/suiri_operacao_v7', {
+            method: 'POST', body: '{}'
+        }), /Conecte-se à internet/);
+        assert.equal(requisicoes, 2);
 
         window.perfilAtual = { id: 'crianca-b' };
         await assert.rejects(consultar(), /Abra esta área com internet/);
+        await assert.rejects(extrato(), /Conecte-se à internet/);
         window.perfilAtual = perfil;
         window.localStorage.setItem(local.storageKey, JSON.stringify({ user: { id: 'outra-conta' } }));
         assert.equal(await local.sessaoLocal(), null);
@@ -61,11 +71,12 @@ async function testar() {
         online = true;
         dados = [{ titulo: 'Guardar os livros' }];
         assert.equal((await local.sincronizar(cliente)).status, 'atualizado');
-        assert.equal(requisicoes, 1);
+        assert.equal(requisicoes, 2);
         assert.equal((await local.sincronizar(cliente, true)).status, 'atualizado');
-        assert.equal(requisicoes, 2);
+        assert.equal(requisicoes, 4);
         assert.deepEqual(await (await consultar()).json(), dados);
-        assert.equal(requisicoes, 2);
+        assert.deepEqual(await (await extrato()).json(), dados);
+        assert.equal(requisicoes, 4);
         await local.limparConta(perfil.id);
         assert.equal(await local.sessaoLocal(), null);
     } finally {
