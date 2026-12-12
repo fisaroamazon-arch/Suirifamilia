@@ -1,6 +1,9 @@
 name: Gerar APK do Suiri Família
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - codex/compilar-amigos-kids-1-0-8
 
 permissions:
   contents: read
