@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="styles/visual-v73.css?v=a991b6979eed">
 <link rel="stylesheet" href="styles/visual-v74.css?v=b3d44e521ae0">
 <link rel="stylesheet" href="styles/visual-v75.css?v=43775077c5a9">
-<link rel="stylesheet" href="styles/espaco-kids.css?v=9beefb1b28c2">
+<link rel="stylesheet" href="styles/espaco-kids.css?v=86694b279ac4">
     <link rel="stylesheet" href="styles/financas.css?v=61fc75219cc0">
     <link rel="stylesheet" href="styles/ajustes-v76.css?v=d488e32f795c">
     <link rel="stylesheet" href="styles/tema-principal.css?v=821dc84ce744">
@@ -696,10 +696,12 @@
         <div id="container-chuiri-ativo" data-comodo="sala">
             <img id="img-chuiri-animado-palco" alt="">
         </div>
-        <button type="button" id="btn-acao-cama" class="chuiri-ponto" onclick="TamagotchiKids.acaoDormirCama()">Cama</button>
-        <button type="button" id="btn-acao-geladeira" class="chuiri-ponto" aria-expanded="false" aria-controls="menu-geladeira-chuiri" onclick="TamagotchiKids.acaoTocarGeladeira()">Geladeira</button>
-        <button type="button" id="btn-acao-banho" class="chuiri-ponto" onclick="TamagotchiKids.acaoTomarBanho()">Banho</button>
-        <a href="jogos.html?v=7189" id="btn-acao-sala" class="chuiri-ponto">Jogos</a>
+        <div class="chuiri-acoes">
+            <button type="button" id="btn-acao-cama" class="chuiri-ponto" onclick="TamagotchiKids.acaoDormirCama()">Cama</button>
+            <button type="button" id="btn-acao-geladeira" class="chuiri-ponto" aria-expanded="false" aria-controls="menu-geladeira-chuiri" onclick="TamagotchiKids.acaoTocarGeladeira()">Geladeira</button>
+            <button type="button" id="btn-acao-banho" class="chuiri-ponto" onclick="TamagotchiKids.acaoTomarBanho()">Banho</button>
+            <a href="jogos.html?v=7189" id="btn-acao-sala" class="chuiri-ponto">Jogos</a>
+        </div>
     </div>
     <section id="menu-geladeira-chuiri" class="chuiri-geladeira" aria-labelledby="chuiri-geladeira-titulo" hidden>
         <header>
@@ -1771,7 +1773,7 @@
     </dialog>
 
     <script src="src/features/help/tour-roteiro.js?v=f1b6afa2d666"></script>
-    <script src="src/features/help/tour.js?v=cbafcc604d1a"></script>
+    <script src="src/features/help/tour.js?v=a75cedc6dd8f"></script>
     <!-- Scripts Modulares -->
     <script src="src/core/session.js?v=fa871de7b992"></script>
 <script src="src/core/offline.js?v=63b990511789"></script>
@@ -1806,7 +1808,7 @@
 <script src="src/features/notifications/painel.js?v=a1c8e18342ce"></script>
 <script src="src/core/realtime.js?v=f81ce057c2e0"></script>
     <script src="src/features/reports/relatorios.js?v=570fc633037d"></script>
-    <script src="src/features/kids/mascote.js?v=eca949f7df4d"></script>
+    <script src="src/features/kids/mascote.js?v=54e199567431"></script>
     <script src="src/features/personal/meu-espaco.js?v=737570a89a4b"></script>
     <script src="src/features/missions/sugestoes.js?v=633f2cd129e1"></script>
 <script src="src/services/operations.js?v=67e1729a6412"></script>

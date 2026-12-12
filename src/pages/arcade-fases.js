@@ -195,7 +195,7 @@ window.ArcadeFases = (() => {
             if (i === atual) {
                 personagem = document.createElement('img');
                 personagem.className = 'arcade-mapa-chuiri';
-                personagem.src = 'assets/images/kids/padrao-parado.webp';
+                personagem.src = 'assets/images/kids/chuiri/padrao-parado.webp';
                 personagem.alt = '';
                 personagem.width = 43;
                 personagem.height = 52;

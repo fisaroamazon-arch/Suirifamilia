@@ -1,10 +1,11 @@
 window.TamagotchiKids = {
-    animacoes: ['padrao', 'dormir', 'dormindo', 'banho', 'comendo', 'feliz', 'triste'],
+    animacoes: ['padrao', 'olhar-direita', 'dormir', 'dormindo', 'acordar', 'banho', 'comendo', 'banquete', 'feliz', 'comemoracao', 'triste'],
+    cenas: ['dormir', 'dormindo', 'acordar', 'banho', 'comendo', 'banquete'],
 
     imagemDoChuiri: function(estado) {
         const nome = this.animacoes.includes(estado) ? estado : 'padrao';
         const parado = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? '-parado' : '';
-        return `assets/images/kids/${nome}${parado}.webp`;
+        return `assets/images/kids/chuiri/${nome}${parado}.webp`;
     },
 
     // 2. CARDÁPIO DA GELADEIRA (USANDO AS MOEDAS DO CHUÍRI)
@@ -82,9 +83,10 @@ window.TamagotchiKids = {
     },
 
     definirEstadoAnimacao: function(estadoNome, duracaoTemporariaMs = 0) {
+        const palco = document.getElementById('img-chuiri-animado-palco');
         const imgs = [
             document.getElementById('img-chuiri-animado-widget'),
-            document.getElementById('img-chuiri-animado-palco')
+            palco
         ].filter(Boolean);
 
         if (imgs.length === 0) return;
@@ -94,23 +96,33 @@ window.TamagotchiKids = {
             this._timeoutAnimacao = null;
         }
 
+        const exibir = animacao => {
+            const cena = this.cenas.includes(animacao);
+            palco?.parentElement?.toggleAttribute('data-cena', cena);
+            const fonte = this.imagemDoChuiri(animacao);
+            imgs.forEach(img => {
+                img.toggleAttribute('data-cena', cena);
+                img.src = fonte;
+            });
+        };
+
         if (estadoNome === 'dormir') {
             const movimentoReduzido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-            imgs.forEach(img => { img.src = this.imagemDoChuiri(movimentoReduzido ? 'dormindo' : 'dormir'); });
+            exibir(movimentoReduzido ? 'dormindo' : 'dormir');
             if (movimentoReduzido) return;
             this._timeoutAnimacao = setTimeout(() => {
-                imgs.forEach(img => { img.src = this.imagemDoChuiri('dormindo'); });
-            }, 7930); // Duração de uma volta da animação original de deitar.
+                this._timeoutAnimacao = null;
+                exibir('dormindo');
+            }, 7930);
             return;
         }
 
-        imgs.forEach(img => { img.src = this.imagemDoChuiri(estadoNome); });
+        exibir(estadoNome);
 
         if (duracaoTemporariaMs > 0) {
             this._timeoutAnimacao = setTimeout(() => {
-                const estado = this.obterEstado();
-                const voltaPara = this.animacaoDeRepouso(estado);
-                imgs.forEach(img => { img.src = this.imagemDoChuiri(voltaPara); });
+                this._timeoutAnimacao = null;
+                exibir(this.animacaoDeRepouso(this.obterEstado()));
             }, duracaoTemporariaMs);
         }
     },
@@ -223,7 +235,7 @@ window.TamagotchiKids = {
         estado.moedas = (estado.moedas || 0) + 15;
         this.salvarEstado(estado, false);
         this.atualizarStatusCompacto();
-        this.definirEstadoAnimacao('feliz', 10000);
+        this.definirEstadoAnimacao('comemoracao', 2600);
         this.tocarAudio('parabens');
     },
 
@@ -259,7 +271,12 @@ window.TamagotchiKids = {
         this.fecharMenuGeladeira(false);
         this.posicionarChuiriNoComodo(estado.dormindo ? 'quarto' : 'sala');
         this.atualizarStatusCompacto();
-        this.definirEstadoAnimacao(this.animacaoDeRepouso(estado));
+        const repouso = this.animacaoDeRepouso(estado);
+        if (repouso === 'padrao' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            this.definirEstadoAnimacao('olhar-direita', 2200);
+        } else {
+            this.definirEstadoAnimacao(repouso);
+        }
         modal.showModal();
         modal.scrollTop = 0;
     },
@@ -327,8 +344,12 @@ window.TamagotchiKids = {
         if (estado.dormindo) estado.energia = Math.min(100, estado.energia + 40);
         this.salvarEstado(estado);
         this.atualizarStatusCompacto();
-        this.executarAcaoNoComodo('quarto', estado.dormindo ? 'dormir' : this.animacaoDeRepouso(estado), estado.dormindo ? 'saudacao' : null, 0);
-        if (!estado.dormindo) this.mostrarRecado('Chuíri acordou!');
+        if (estado.dormindo) {
+            this.executarAcaoNoComodo('quarto', 'dormir', 'saudacao', 0);
+        } else {
+            this.executarAcaoNoComodo('quarto', 'acordar', null, 2800);
+            this.mostrarRecado('Chuíri acordou!');
+        }
     },
 
     acaoTocarGeladeira: function() {
@@ -391,7 +412,11 @@ window.TamagotchiKids = {
         this.fecharMenuGeladeira();
 
         this.mostrarRecado(`${item.nome} servido para o Chuíri!`);
-        this.executarAcaoNoComodo('cozinha', 'comendo', 'comida', 8000);
+        if (item.id === 'festa') {
+            this.executarAcaoNoComodo('cozinha', 'banquete', 'comida', 3100);
+        } else {
+            this.executarAcaoNoComodo('cozinha', 'comendo', 'comida', 7100);
+        }
     },
 
     acaoTomarBanho: function() {
@@ -404,7 +429,7 @@ window.TamagotchiKids = {
         this.atualizarStatusCompacto();
 
         this.mostrarRecado('Chuíri tomou um banho!');
-        this.executarAcaoNoComodo('banheiro', 'banho', 'parabens', 8500);
+        this.executarAcaoNoComodo('banheiro', 'banho', 'parabens', 7200);
     }
 };
 
