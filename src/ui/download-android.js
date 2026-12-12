@@ -9,8 +9,11 @@
     const instalado = navigator.userAgent.match(/\bSuiriFamiliaVersao\/(\d+\.\d+\.\d+)\b/)?.[1];
     const android = Boolean(window.SuiriAndroid);
     const suportaDownloadNativo = android && navigator.userAgent.includes('SuiriFamiliaAtualizacoes/1');
+    const suportaLancamentos = android && navigator.userAgent.includes('SuiriFamiliaLancamentos/1');
     const serviceWorker = navigator.serviceWorker;
-    const metadados = new URL('./downloads/android.json', document.baseURI);
+    const metadados = window.Suiri?.appLocal
+        ? window.Suiri.urlPublica('downloads/android.json')
+        : new URL('./downloads/android.json', document.baseURI);
     let atualizacaoSite = null;
     let pedidoApk = null;
 
@@ -25,10 +28,11 @@
         return atual[0] - outra[0] || atual[1] - outra[1] || atual[2] - outra[2];
     }
 
-    function mostrarApk(versao, reinstalarAte) {
+    function mostrarApk(versao, reinstalarAte, lancamento = false) {
         const atual = instalado ? `Versão instalada ${instalado}.` : '';
         const disponivel = versao && (!instalado || compararVersoes(versao, instalado) > 0);
         const reinstalacao = reinstalarAte && (!instalado || compararVersoes(instalado, reinstalarAte) <= 0);
+        const downloadNativo = !reinstalacao && (lancamento ? suportaLancamentos : suportaDownloadNativo);
         for (const bloco of blocos) {
             if (android && bloco.closest('#tela-login')) continue;
             const link = bloco.querySelector('[data-apk-link]');
@@ -46,8 +50,12 @@
                 continue;
             }
 
-            if (suportaDownloadNativo && !reinstalacao) {
-                link.href = `suiri-native://download-update?version=${encodeURIComponent(versao)}`;
+            if (downloadNativo) {
+                link.href = `suiri-native://download-update?version=${encodeURIComponent(versao)}` +
+                    (lancamento ? '&lancamento=1' : '');
+                link.removeAttribute('download');
+            } else if (lancamento) {
+                link.href = `https://github.com/fisaroamazon-arch/Suirifamilia/releases/download/android-v${versao}/suiri-familia-${versao}.apk`;
                 link.removeAttribute('download');
             } else if (android) {
                 // Os APKs anteriores já enviam links HTTPS de outros sites ao navegador.
@@ -70,7 +78,7 @@
                 continue;
             }
             status.textContent = android
-                ? [atual, suportaDownloadNativo ? 'Abra o APK em Downloads para instalar.' : 'O link abre o download no navegador.'].filter(Boolean).join(' ')
+                ? [atual, downloadNativo ? 'Abra o APK em Downloads para instalar.' : 'O link abre o download no navegador.'].filter(Boolean).join(' ')
                 : `Versão Android ${versao}`;
         }
     }
@@ -81,9 +89,17 @@
                 try {
                     const resposta = await fetch(metadados, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
                     if (!resposta.ok) throw new Error('APK indisponível');
-                    const { versao, reinstalar_ate: reinstalarAte } = await resposta.json();
+                    const { versao, reinstalar_ate: reinstalarAte, lancamento } = await resposta.json();
                     if (typeof versao !== 'string' || !versaoValida.test(versao)) throw new Error('Versão inválida');
-                    mostrarApk(versao, typeof reinstalarAte === 'string' && versaoValida.test(reinstalarAte) ? reinstalarAte : null);
+                    if (lancamento != null && (typeof lancamento.versao !== 'string' ||
+                        !versaoValida.test(lancamento.versao) || typeof lancamento.sha256 !== 'string' ||
+                        !/^[a-f0-9]{64}$/.test(lancamento.sha256))) {
+                        throw new Error('Lançamento inválido');
+                    }
+                    const usarLancamento = lancamento != null && compararVersoes(lancamento.versao, versao) >= 0;
+                    mostrarApk(usarLancamento ? lancamento.versao : versao,
+                        typeof reinstalarAte === 'string' && versaoValida.test(reinstalarAte) ? reinstalarAte : null,
+                        usarLancamento);
                 } catch {
                     mostrarApk(null);
                 }
@@ -115,6 +131,10 @@
         aplicar.hidden = true;
         if (!navigator.onLine) {
             statusSite.textContent = 'Sem internet para verificar atualizações.';
+            return;
+        }
+        if (window.Suiri?.appLocal) {
+            statusSite.textContent = 'A interface é atualizada junto com o APK.';
             return;
         }
         try {
@@ -174,5 +194,5 @@
         atualizacaoSite.postMessage({ type: 'SKIP_WAITING' });
     });
 
-    consultarApk();
+    if (!window.Suiri?.appLocal) consultarApk();
 })();
