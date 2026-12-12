@@ -1,6 +1,9 @@
 name: Gerar APK do Suiri Família
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - codex/publicar-android-1-0-9
 
 permissions:
   contents: read
@@ -95,3 +98,34 @@ jobs:
           path: |
             android/build/suiri-familia.apk
             android/build/android.json
+
+  publicar:
+    needs: apk
+    if: github.repository == 'fisaroamazon-arch/Suirifamilia' && github.ref == 'refs/heads/codex/publicar-android-1-0-9'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: suiri-familia-android
+          path: entrega
+      - name: Publicar o APK assinado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUIRI_RELEASE_COMMIT: 5177fc43f447b5d2d60abba486224b5ebb9cd389
+        shell: bash
+        run: |
+          set -euo pipefail
+          versao=1.0.9
+          [[ "$(jq -er '.versao' entrega/android.json)" == "$versao" ]]
+          resumo=$(jq -er '.sha256 | select(test("^[a-f0-9]{64}$"))' entrega/android.json)
+          sha256sum -c <<< "$resumo  entrega/suiri-familia.apk"
+          arquivo="entrega/suiri-familia-$versao.apk"
+          mv entrega/suiri-familia.apk "$arquivo"
+          cat > "$RUNNER_TEMP/suiri-notas.md" <<'NOTAS'
+          Atualiza o canal de download Android do Suíri Família. Inclui os jogos offline, a busca de salas no mesmo Wi-Fi e a prévia do catálogo de figurinhas em Amigos Kids.
+          NOTAS
+          gh release create "android-v$versao" "$arquivo" --repo "$GITHUB_REPOSITORY" \
+            --target "$SUIRI_RELEASE_COMMIT" --title "Suíri Família Android $versao" \
+            --notes-file "$RUNNER_TEMP/suiri-notas.md" --latest=false
