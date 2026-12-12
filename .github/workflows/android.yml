@@ -1,6 +1,9 @@
 name: Gerar APK do Suiri Família
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - codex/compilar-apk-wifi-1-0-7
 
 permissions:
   contents: read
