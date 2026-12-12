@@ -193,7 +193,8 @@ window.DuetoPiano = (() => {
         let codigo = null;
         try {
             const convite = new URL(campo.value.trim());
-            if (convite.origin === location.origin && convite.pathname === location.pathname) {
+            const caminhoPublico = window.Suiri?.urlPublica?.('jogos.html')?.pathname;
+            if (convite.origin === location.origin && (convite.pathname === location.pathname || convite.pathname === caminhoPublico)) {
                 codigo = codigoDoConvite(convite.hash);
             }
         } catch {}
@@ -207,7 +208,7 @@ window.DuetoPiano = (() => {
 
     async function convidar() {
         if (!sala?.anfitriao) return;
-        const convite = new URL(location.href);
+        const convite = window.Suiri?.appLocal ? window.Suiri.urlPublica('jogos.html') : new URL(location.href);
         convite.hash = 'dueto=' + sala.codigo;
         try {
             await navigator.clipboard.writeText(convite.href);

@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
 <script src="src/core/config.js?v=50eb0e2f989b"></script>
-<script src="src/core/foundation.js?v=134013abdc96"></script>
+<script src="src/core/foundation.js?v=3316df6d6907"></script>
 <script src="src/ui/tema-principal.js?v=9ab0f9a5813c"></script>
     <meta charset="UTF-8">
-    <script src="src/ui/download-android.js?v=63cb1e512787" defer></script>
+    <script src="src/ui/download-android.js?v=1cd10a44c132" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Suiri Gestão Familiar</title>
     
@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" href="assets/images/icone.jpg">
 
     <!-- Buster Absoluto: Obriga o Telemóvel a Descarregar o Novo Design -->
-    <link rel="stylesheet" href="styles/base.css?v=69d7f56573a6">
+    <link rel="stylesheet" href="styles/base.css?v=ab5ac5b498e4">
     <link rel="stylesheet" href="styles/modulos.css?v=8893fc8f4fa5">
     <link rel="stylesheet" href="styles/modais.css?v=65463f7da52f">
 
@@ -66,6 +66,7 @@
                     <a id="link-apk-android" class="suiri-download-android-link" data-apk-link hidden>Baixar APK para Android</a>
                     <span data-apk-status aria-live="polite"></span>
                 </div>
+                <a id="suiri-jogar-sem-conta" class="btn-secundario" href="jogos.html" hidden>Abrir os jogos sem entrar</a>
                 <div style="display: flex; gap: 6px; background: #f8fafc; padding: 6px; border-radius: 18px; border: 1px solid #e2e8f0; margin-bottom: 22px;">
                     <button type="button" class="btn-principal" style="flex:1; border-radius: 14px; padding: 11px; font-size: 13.5px; font-weight: 800;" onclick="window.alternarAbaLoginCadastro('login')">Entrar</button>
                     <button type="button" class="btn-secundario" style="flex:1; border-radius: 14px; padding: 11px; font-size: 13.5px; font-weight: 700;" onclick="window.alternarAbaLoginCadastro('cadastro')">Criar Lar</button>
@@ -752,7 +753,12 @@
         <span data-apk-status role="status"></span>
     </div>
  </section>
- <p id="suiri-offline-status" role="status"></p><button type="button" class="btn-secundario" onclick="window.processarFilaOffline().catch(Suiri.notifyError)">Sincronizar pendências</button>
+ <div id="suiri-fila-web"><p id="suiri-offline-status" role="status"></p><button type="button" class="btn-secundario" onclick="window.processarFilaOffline().catch(Suiri.notifyError)">Sincronizar pendências</button></div>
+ <div id="suiri-sincronizacao-apk" hidden>
+     <p>Os dados deste perfil ficam no aparelho. A sincronização está programada para as 21h.</p>
+     <p id="suiri-sincronizacao-status" role="status"></p>
+     <button id="suiri-sincronizar-agora" class="btn-secundario" type="button">Sincronizar agora</button>
+ </div>
  <p class="suiri-hint">As alterações de foto e as demais gravações exigem conexão. Notificações em segundo plano dependem de configuração do serviço de envio.</p>
  <p class="suiri-hint">Dados pessoais antigos sem identificação foram preservados neste aparelho. Eles não são associados automaticamente a outra pessoa.</p>
  <label for="suiri-config-tema">Aparência</label>
@@ -1773,22 +1779,23 @@
     <script src="src/features/help/tour-roteiro.js?v=f1b6afa2d666"></script>
     <script src="src/features/help/tour.js?v=cbafcc604d1a"></script>
     <!-- Scripts Modulares -->
-    <script src="src/core/session.js?v=fa871de7b992"></script>
-<script src="src/core/offline.js?v=63b990511789"></script>
+    <script src="src/core/dados-locais.js?v=e3f0354610b2"></script>
+    <script src="src/core/session.js?v=55ab4518cf29"></script>
+<script src="src/core/offline.js?v=bd806b9298aa"></script>
     <script src="src/ui/icons.js?v=8be3e6f08036"></script>
     <script src="src/features/rewards/gamificacao.js?v=916057bb2471"></script>
     <script src="src/services/transactions.js?v=2f4ba097446c"></script>
     <script src="src/core/feature-state.js?v=26c990da5517"></script>
-    <script src="src/services/transfers.js?v=9c22817f6ea7"></script>
+    <script src="src/services/transfers.js?v=b811bdb2919b"></script>
 <script src="src/features/finances/extrato.js?v=b6022ebe5434"></script>
 <script src="src/features/shopping/categorias.js?v=dca19b90e847"></script>
-<script src="src/features/shopping/mercado-offline.js?v=69779579e42f"></script>
-<script src="src/features/shopping/mercado.js?v=4aa86e8a1802"></script>
+<script src="src/features/shopping/mercado-offline.js?v=0f4f493ef2a0"></script>
+<script src="src/features/shopping/mercado.js?v=f823e4cb85de"></script>
 <script src="vendor/jsqr-1.4.0.js?v=41fdad3e08b3"></script>
 <script src="src/features/shopping/nota-fiscal.js?v=7afb14f98c4f"></script>
 <script src="src/features/agenda/recorrencia.js?v=bbe9de936651"></script>
     <script src="src/features/missions/state-and-ui.js?v=4570e0e54391"></script>
-<script src="src/features/missions/kids.js?v=ee66d9589540"></script>
+<script src="src/features/missions/kids.js?v=0d5c1c377a3c"></script>
 <script src="src/core/swipe.js?v=14267843cb50"></script>
 <script src="src/features/missions/missoes.js?v=44c347a263f3"></script>
 <script src="src/ui/emoji-selector.js?v=51099e79ed38"></script>
@@ -1804,12 +1811,12 @@
 <script src="src/features/agenda/calendario.js?v=5d3a86357091"></script>
 <script src="src/features/notifications/android.js?v=ce4b671fa373"></script>
 <script src="src/features/notifications/painel.js?v=a1c8e18342ce"></script>
-<script src="src/core/realtime.js?v=f81ce057c2e0"></script>
+<script src="src/core/realtime.js?v=b12b7e69d3ca"></script>
     <script src="src/features/reports/relatorios.js?v=570fc633037d"></script>
     <script src="src/features/kids/mascote.js?v=eca949f7df4d"></script>
     <script src="src/features/personal/meu-espaco.js?v=737570a89a4b"></script>
     <script src="src/features/missions/sugestoes.js?v=633f2cd129e1"></script>
-<script src="src/services/operations.js?v=67e1729a6412"></script>
+<script src="src/services/operations.js?v=6406e2c47784"></script>
 <script src="src/core/personal-state.js?v=b042ebb3c4b6"></script>
 <script src="src/core/navigation.js?v=00e19b0801d4"></script>
 

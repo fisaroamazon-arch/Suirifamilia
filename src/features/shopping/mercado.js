@@ -449,7 +449,7 @@ async function gravarMudancaMercado(tipo, item, dados, remoto) {
     const offline = Suiri.mercadoOffline;
     const pendente = offline && navigator.onLine && await offline.temPendencias().catch(() => false);
     if (!aindaAtual()) return false;
-    if (offline && (!navigator.onLine || pendente)) {
+    if (offline && (Suiri.appLocal || !navigator.onLine || pendente)) {
         await offline.mudar(tipo, item, dados);
         await window.carregarItensMercado();
         return false;
@@ -487,7 +487,7 @@ window.adicionarItemMercado = () => Suiri.once('adicionar-item-mercado', async (
 
     try {
         const categoria = categoriaSelecionada === 'auto'
-            ? (navigator.onLine ? await obterCategoriaAutomaticaMercado(cli, nome, familia) : Suiri.categoriasMercado.resolver(nome))
+            ? (!Suiri.appLocal && navigator.onLine ? await obterCategoriaAutomaticaMercado(cli, nome, familia) : Suiri.categoriasMercado.resolver(nome))
             : categoriaSelecionada;
         if (familia !== window.familiaAtualId || usuario !== obterUsuarioId()) return;
         const foiComprado = unit > 0;
@@ -540,8 +540,9 @@ window.carregarItensMercado = async function() {
     let lista;
     let snapshot = null;
     let semConexao = !navigator.onLine;
-    if (!semConexao) {
-        await offline?.sincronizar().catch(() => {});
+    const jaSalva = Suiri.appLocal && offline && await offline.restaurar(usuario, familia).catch(() => false);
+    if (!semConexao && !jaSalva) {
+        if (!Suiri.appLocal) await offline?.sincronizar().catch(() => {});
         if (!atual()) return;
         const { data: itens, error, status } = await cli.from('itens_mercado')
             .select('*').eq('familia_id', familia).order('criado_em', { ascending: false });

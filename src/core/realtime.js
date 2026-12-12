@@ -1,5 +1,6 @@
 /* Suiri Família 7.0 · domínio extraído de app-painel.js. */
 window.iniciarEscutaRealtimeFamilia = function() {
+    if (window.Suiri.appLocal) return;
     const cli = obterClienteSupabase();
     if (!cli || !window.familiaAtualId) return;
 

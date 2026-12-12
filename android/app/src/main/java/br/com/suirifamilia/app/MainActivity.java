@@ -24,6 +24,7 @@ import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
@@ -47,7 +48,8 @@ import java.util.Collections;
 import java.util.Locale;
 
 public final class MainActivity extends Activity {
-    private static final String SITE = "https://fisaroamazon-arch.github.io/Suirifamilia/";
+    private static final String SITE = ConteudoLocal.SITE;
+    private static final String APP = ConteudoLocal.RAIZ;
     private static final String CHANNEL = "agenda";
     private static final String FORMATO_VERSAO = "[0-9]{1,8}(\\.[0-9]{1,8}){2}";
     private static final int ALERTA_DETALHADO = 2;
@@ -76,12 +78,17 @@ public final class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
-        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1";
+        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaLocal/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1";
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + recursosAndroid);
+        ConteudoLocal conteudo = new ConteudoLocal(this);
         web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return conteudo.responder(request);
+            }
+
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 definirTelaInteiraPiano(false);
                 pianoAberto = false;
@@ -91,6 +98,11 @@ public final class MainActivity extends Activity {
                 if (!request.isForMainFrame()) return false;
                 Uri url = request.getUrl();
                 if (isSite(url)) return false;
+                Uri local = ConteudoLocal.paginaLocal(url);
+                if (local != null) {
+                    view.loadUrl(local.toString());
+                    return true;
+                }
                 Uri pagina = Uri.parse(view.getUrl() == null ? "" : view.getUrl());
                 if ("suiri-native".equals(url.getScheme()) && isSite(pagina)) {
                     switch (url.getHost() == null ? "" : url.getHost()) {
@@ -104,21 +116,22 @@ public final class MainActivity extends Activity {
                         case "notifications": enableNotifications(); break;
                         case "reminder": remind(); break;
                         case "sync-alerts": sincronizarAlertas(); break;
+                        case "programar-sincronizacao": SincronizacaoDiaria.agendar(MainActivity.this, false); break;
                         case "clear-alerts":
                             consultaAlertas++;
                             limparAlertas(getSystemService(NotificationManager.class));
                             getPreferences(MODE_PRIVATE).edit().remove("perfil_alertas").apply();
-                            web.loadUrl(SITE + "index.html");
+                            web.loadUrl(APP + "index.html");
                             break;
                         case "piano-fullscreen":
-                            if ("/Suirifamilia/jogos.html".equals(pagina.getPath())) {
+                            if ((ConteudoLocal.CAMINHO + "jogos.html").equals(pagina.getPath())) {
                                 pianoAberto = true;
                                 definirTelaInteiraPiano(true);
                             }
                             break;
                         case "piano-exit-fullscreen":
                             definirTelaInteiraPiano(false);
-                            pianoAberto = "/Suirifamilia/jogos.html".equals(pagina.getPath()) &&
+                            pianoAberto = (ConteudoLocal.CAMINHO + "jogos.html").equals(pagina.getPath()) &&
                                     "1".equals(url.getQueryParameter("piano"));
                             break;
                         case "speak-tour": lerPassoTour(); break;
@@ -193,7 +206,9 @@ public final class MainActivity extends Activity {
         }
         setContentView(content);
         content.requestApplyInsets();
-        if (state == null || web.restoreState(state) == null) abrirTelaInicial(getIntent());
+        if (state == null || web.restoreState(state) == null || !isSite(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) {
+            abrirTelaInicial(getIntent());
+        }
     }
 
     @Override protected void onNewIntent(Intent intent) {
@@ -204,8 +219,8 @@ public final class MainActivity extends Activity {
 
     private void abrirTelaInicial(Intent intent) {
         String tela = intent == null ? null : intent.getStringExtra("suiri_tela");
-        if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(SITE + "index.html#" + tela);
-        else if (web.getUrl() == null) web.loadUrl(SITE);
+        if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(APP + "index.html#" + tela);
+        else if (!isSite(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) web.loadUrl(APP + "index.html");
     }
 
     private void definirTelaInteiraPiano(boolean ativar) {
@@ -236,9 +251,7 @@ public final class MainActivity extends Activity {
     }
 
     private static boolean isSite(Uri url) {
-        String path = url.getPath();
-        return "https".equals(url.getScheme()) && "fisaroamazon-arch.github.io".equals(url.getHost())
-                && (url.getPort() == -1 || url.getPort() == 443) && path != null && path.startsWith("/Suirifamilia/");
+        return ConteudoLocal.local(url);
     }
 
     private String versaoInstalada() {

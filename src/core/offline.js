@@ -54,6 +54,6 @@
     window.limparFilaOfflinePropria=async owner=>{
         const rows=await list();for(const row of rows)if(row.authUserId===owner)await transaction('readwrite',store=>store.delete(row.id));
     };
-    window.addEventListener('online',()=>window.processarFilaOffline().catch(S.notifyError));
+    window.addEventListener('online',()=>{if(!S.appLocal)window.processarFilaOffline().catch(S.notifyError);});
     window.addEventListener('offline',()=>window.atualizarStatusOfflineSuiri());
 })();

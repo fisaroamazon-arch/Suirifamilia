@@ -10,13 +10,18 @@
 // Configuração do Supabase
 const SUPABASE_URL = window.SuiriConfig.supabaseUrl;
 const SUPABASE_KEY = window.SuiriConfig.supabasePublishableKey;
+const retornoDaAutenticacao = location.hash.includes('access_token=') || new URLSearchParams(location.search).has('code');
 
 // Inicialização segura e disponibilização global para todos os módulos
 var cliente = (typeof window.supabase !== 'undefined' && window.supabase.createClient && SUPABASE_URL.startsWith('http'))
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        global: window.Suiri?.appLocal ? {
+            fetch: (url, opcoes) => navigator.onLine
+                ? fetch(url, opcoes) : Promise.reject(new TypeError('Sem conexão com o servidor.'))
+        } : {},
         auth: {
             persistSession: true,
-            autoRefreshToken: true,
+            autoRefreshToken: !window.Suiri?.appLocal,
             detectSessionInUrl: true,
             storage: window.localStorage
         }
@@ -25,6 +30,7 @@ var cliente = (typeof window.supabase !== 'undefined' && window.supabase.createC
 
 window.cliente = cliente;
 window.clienteSupabase = cliente;
+window.Suiri.dadosLocais?.configurarCliente(cliente);
 
 var esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -269,7 +275,7 @@ window.cadastrarNovaFamiliaADM = async function({nomeFamilia,nomeAdm,emailAdm,cp
             if(!window.validarCPF(cpfAdm))throw new Error('Confira o CPF informado.');
             if(!emailAdm?.includes('@')||!senha||senha.length<8)throw new Error('Informe e-mail e senha com pelo menos 8 caracteres.');
             const cadastro={nome_familia:nomeFamilia.trim(),nome:nomeAdm.trim(),cpf:window.limparCPF(cpfAdm),nacionalidade:nacionalidade||'BR',genero:genero||''};
-            const {data,error}=await cliente.auth.signUp({email:emailAdm.trim().toLowerCase(),password:senha,options:{emailRedirectTo:new URL('index.html',location.href).href,data:{nome:cadastro.nome,suiri_cadastro:cadastro,suiri_mostrar_aviso_privacidade:true}}});
+            const {data,error}=await cliente.auth.signUp({email:emailAdm.trim().toLowerCase(),password:senha,options:{emailRedirectTo:Suiri.urlPublica('index.html').href,data:{nome:cadastro.nome,suiri_cadastro:cadastro,suiri_mostrar_aviso_privacidade:true}}});
             if(error)throw error;
             if(!data?.user)throw new Error('Cadastro não confirmado pelo serviço.');
             if(!data.session){window.mostrarToast('Confira seu e-mail para confirmar o cadastro. Depois entre com sua senha.', 'info');window.alternarAbaLoginCadastro('login');return false;}
@@ -375,6 +381,7 @@ window.abrirModalSenhaAdulto = function(membro) {
             window.fecharJanelaPrincipalQuiosque();
             Suiri.reloadPersonal?.();
             window.aplicarRegrasPerfilKidsOuAdulto();
+            await Suiri.dadosLocais?.guardarSessao().catch(() => {});
 
             window.mostrarToast(`Sessão ativa para ${primeiroNome}!`);
         } catch (e) {
@@ -566,6 +573,7 @@ window.selecionarUsuarioQuiosque = function(membroId) {
         window.fecharJanelaPrincipalQuiosque();
         Suiri.reloadPersonal?.();
         window.aplicarRegrasPerfilKidsOuAdulto();
+        Suiri.dadosLocais?.guardarSessao().catch(() => {});
         window.carregarMissoesDoDia?.();
         if (window.SonsSuiri && typeof window.SonsSuiri.sucessoMissao === 'function') {
             window.SonsSuiri.sucessoMissao();
@@ -714,6 +722,24 @@ window.aplicarRegrasPerfilKidsOuAdulto = function() {
 // =========================================================================
 // 7. INICIALIZAÇÃO DA SESSÃO E DADOS FAMILIARES (ASSÍNCRONO OTIMIZADO)
 // =========================================================================
+async function mostrarPainelFamilia() {
+    window.sessaoMercadoOffline = false;
+    document.body.classList.remove('sessao-mercado-offline');
+    Suiri.reloadPersonal?.();
+    document.getElementById('tela-login')?.classList.add('oculto');
+    document.getElementById('tela-app')?.classList.remove('oculto');
+    const titulo = document.getElementById('nome-familia-topo');
+    if (titulo) titulo.textContent = window.dadosFamiliaAtual?.nome_familia || 'Meu Lar';
+    if (!Suiri.isHome) return;
+    window.aplicarRegrasPerfilKidsOuAdulto();
+    window.atualizarTodosSeletoresMembros?.();
+    window.renderizarMembrosFamiliaPainel?.();
+    if (Suiri.appLocal) await window.iniciarModuloMissoes?.().catch(() => {});
+    else await window.iniciarModuloMissoes?.();
+    await Promise.allSettled([window.carregarItensMercado?.(),window.carregarCarteiraIndividual?.(),window.carregarDadosCalendarioMes?.()]);
+    window.iniciarEscutaRealtimeFamilia?.();
+}
+
 window.iniciarAppFamilia = async function() {
     return Suiri.once('bootstrap-family',async()=>{
         if(!window.usuarioAtual||!cliente)return false;
@@ -743,21 +769,9 @@ window.iniciarAppFamilia = async function() {
         localStorage.setItem('suiri_perfil_ativo',JSON.stringify(minimal(window.perfilAtual)));
         localStorage.setItem('suiri_membros_ativos',JSON.stringify(window.listaMembrosFamilia.map(minimal)));
         localStorage.setItem('suiri_familia_ativa',JSON.stringify({id:familiaId,nome_familia:window.dadosFamiliaAtual?.nome_familia}));
-        window.sessaoMercadoOffline = false;
-        document.body.classList.remove('sessao-mercado-offline');
-        Suiri.reloadPersonal?.();
-        document.getElementById('tela-login')?.classList.add('oculto');
-        document.getElementById('tela-app')?.classList.remove('oculto');
-        const title=document.getElementById('nome-familia-topo');if(title)title.textContent=window.dadosFamiliaAtual?.nome_familia||'Meu Lar';
-        if(Suiri.isHome){
-            window.aplicarRegrasPerfilKidsOuAdulto();
-            window.atualizarTodosSeletoresMembros?.();
-            window.renderizarMembrosFamiliaPainel?.();
-            await window.iniciarModuloMissoes?.();
-            await Promise.allSettled([window.carregarItensMercado?.(),window.carregarCarteiraIndividual?.(),window.carregarDadosCalendarioMes?.()]);
-            window.iniciarEscutaRealtimeFamilia?.();
-        }
-        await window.processarFilaOffline?.();
+        await Suiri.dadosLocais?.guardarSessao().catch(() => {});
+        await mostrarPainelFamilia();
+        if (!Suiri.appLocal) await window.processarFilaOffline?.();
         const contaNova = !membro || window.usuarioAtual.user_metadata?.suiri_mostrar_aviso_privacidade === true;
         if (Suiri.isHome && contaNova && window.perfilAtual.id === window.usuarioAtual.id && !window.modoKidsAtivo) {
             const chaveAviso = 'suiri:privacidade:v1:' + window.usuarioAtual.id;
@@ -772,7 +786,10 @@ window.iniciarAppFamilia = async function() {
 };
 
 window.fazerLogoff = async function() {
-    try{if(cliente)Suiri.check(await cliente.auth.signOut());}
+    try{
+        if (Suiri.dadosLocais && !navigator.onLine) localStorage.removeItem(Suiri.dadosLocais.storageKey);
+        else if(cliente)Suiri.check(await cliente.auth.signOut());
+    }
     catch(error){Suiri.notifyError(error);return;}
     window.usuarioAtual=null;window.perfilAtual=null;window.familiaAtualId=null;
     for(const k of ['suiri_perfil_ativo','suiri_familia_ativa','suiri_membros_ativos','suiri_ultimo_perfil','suiri_usuario_id'])localStorage.removeItem(k);
@@ -789,7 +806,21 @@ window.executarFastPathVisual = function() { return false; };
 window.verificarSessao = async function() {
     try{
         if(!cliente)throw new Error('Não foi possível carregar a conexão. Verifique sua internet.');
-        const {data,error}=await cliente.auth.getSession();
+        if (Suiri.dadosLocais && !retornoDaAutenticacao) {
+            const local = await Suiri.dadosLocais.sessaoLocal().catch(() => null);
+            if (local) {
+                window.usuarioAtual = local.usuario;
+                window.perfilAtual = local.perfil;
+                window.familiaAtualId = local.familia;
+                window.dadosFamiliaAtual = local.dadosFamilia;
+                window.listaMembrosFamilia = local.membros;
+                await mostrarPainelFamilia();
+                document.dispatchEvent(new CustomEvent('suiri:session-ready', { detail: { memberId: local.perfil.id } }));
+                return true;
+            }
+        }
+        const {data,error}=Suiri.appLocal && !navigator.onLine
+            ? {data:{session:null}} : await cliente.auth.getSession();
         if (!window.document) return false;
         if(error)throw error;
         if(!data?.session?.user){
@@ -926,6 +957,8 @@ window.solicitarExclusaoPropriaConta = async function() {
         await cliente.auth.signOut();
         try {
             await window.limparFilaOfflinePropria?.(id);
+            await Suiri.dadosLocais?.limparConta(id);
+            await Suiri.mercadoOffline?.apagarConta(id);
             const prefix=`suiri:v7:member:${memberId}:`;
             Object.keys(localStorage).filter(k=>k.startsWith(prefix)||['suiri_perfil_ativo','suiri_familia_ativa','suiri_membros_ativos'].includes(k)).forEach(k=>localStorage.removeItem(k));
         } catch (e) { console.warn('Limpeza local pendente',e); }
@@ -953,7 +986,7 @@ window.suiriSessaoPronta = new Promise(resolve => { window._suiriResolveSession 
 document.addEventListener('DOMContentLoaded', async () => {
     const ready=await window.verificarSessao();window._suiriResolveSession(ready);
 });
-if(cliente?.auth?.onAuthStateChange)cliente.auth.onAuthStateChange((event,session)=>{
+if((!Suiri.appLocal || retornoDaAutenticacao) && cliente?.auth?.onAuthStateChange)cliente.auth.onAuthStateChange((event,session)=>{
     // Não aguardar chamadas Auth dentro do callback (evita deadlock do SDK).
     if(event==='PASSWORD_RECOVERY')setTimeout(()=>Suiri.openModal('modal-suiri-nova-senha'),0);
     if(event==='SIGNED_IN'&&window.usuarioAtual?.id&&session?.user?.id!==window.usuarioAtual.id)setTimeout(()=>location.reload(),0);

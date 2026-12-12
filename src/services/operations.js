@@ -131,6 +131,7 @@
     window.falharMissaoDomestica=(id, informar)=>mission('fail',id,informar);
     window.reabrirMissaoDomestica=(id, informar)=>mission('reopen',id,informar);
     window.verificarReativacaoAutomaticaMissoes = async () => {
+        if (S.appLocal && !navigator.onLine) return;
         const perfil = window.perfilAtual;
         const familiaId = window.familiaAtualId;
         if (!perfil?.id || !window.usuarioAtual?.id || !familiaId) return;

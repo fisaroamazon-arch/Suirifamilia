@@ -68,7 +68,7 @@ window.SalaArcade = (() => {
     }
 
     function conviteOnline(atual) {
-        const url = new URL(location.href);
+        const url = window.Suiri?.appLocal ? window.Suiri.urlPublica('jogos.html') : new URL(location.href);
         url.search = '';
         url.hash = new URLSearchParams({sala:atual.codigo, jogo:atual.jogo}).toString();
         return url.href;
@@ -80,7 +80,8 @@ window.SalaArcade = (() => {
             const convite = new URLSearchParams(url.hash.slice(1));
             const jogo = convite.get('jogo');
             const codigo = convite.get('sala');
-            if (url.origin === location.origin && url.pathname === location.pathname &&
+            const caminhoPublico = window.Suiri?.urlPublica?.('jogos.html')?.pathname;
+            if (url.origin === location.origin && (url.pathname === location.pathname || url.pathname === caminhoPublico) &&
                 Object.hasOwn(nomes, jogo) && idValido.test(codigo || '')) return {jogo,codigo};
         } catch (_) {}
         return null;

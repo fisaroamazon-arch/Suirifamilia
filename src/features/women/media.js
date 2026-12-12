@@ -59,7 +59,7 @@ window.navegarCarrosselMidiaMulher = function(dir) {
     window.atualizarVisualizacaoMidiaMulher();
 };
 
-// Integração TMDb com Cache no LocalStorage V3 (Provedores com Logo e Link)
+// Dados de catálogo guardados neste aparelho
 window.buscarDadosTmdbMidiaMulher = async function(item) {
     if (!item) return null;
     const chaveItem = item.imdbId || (item.tituloOriginal || item.titulo || '').toLowerCase().trim();
@@ -67,91 +67,6 @@ window.buscarDadosTmdbMidiaMulher = async function(item) {
         return window.cacheTmdbMulher[chaveItem];
     }
 
-    if (!window.TMDB_API_KEY) return null;
-
-    try {
-        let tmdbId = null;
-        let tipoMidia = window.abaMidiaMulherAtiva === 'filmes' ? 'movie' : 'tv';
-        let dadosObra = null;
-
-        if (item.imdbId) {
-            const resFind = await fetch(`https://api.themoviedb.org/3/find/${item.imdbId}?api_key=${window.TMDB_API_KEY}&external_source=imdb_id&language=pt-BR`);
-            const dataFind = await resFind.json();
-            if (dataFind.movie_results && dataFind.movie_results.length > 0) {
-                dadosObra = dataFind.movie_results[0];
-                tipoMidia = 'movie';
-                tmdbId = dadosObra.id;
-            } else if (dataFind.tv_results && dataFind.tv_results.length > 0) {
-                dadosObra = dataFind.tv_results[0];
-                tipoMidia = 'tv';
-                tmdbId = dadosObra.id;
-            }
-        }
-
-        if (!dadosObra) {
-            const termo = encodeURIComponent(item.tituloOriginal || item.titulo);
-            const resBusca = await fetch(`https://api.themoviedb.org/3/search/${tipoMidia}?api_key=${window.TMDB_API_KEY}&query=${termo}&language=pt-BR&page=1`);
-            const dataBusca = await resBusca.json();
-            if (dataBusca.results && dataBusca.results.length > 0) {
-                dadosObra = dataBusca.results[0];
-                tmdbId = dadosObra.id;
-            }
-        }
-
-        if (dadosObra) {
-            let provedoresBR = [];
-            let linkJustWatch = `https://www.themoviedb.org/${tipoMidia}/${tmdbId}/watch?locale=BR`;
-
-            if (tmdbId) {
-                try {
-                    const resWatch = await fetch(`https://api.themoviedb.org/3/${tipoMidia}/${tmdbId}/watch/providers?api_key=${window.TMDB_API_KEY}`);
-                    const dataWatch = await resWatch.json();
-                    if (dataWatch.results && dataWatch.results.BR) {
-                        const regiaoBR = dataWatch.results.BR;
-                        linkJustWatch = regiaoBR.link || linkJustWatch;
-
-                        const listaFlatrate = regiaoBR.flatrate || [];
-                        const listaRent = regiaoBR.rent || [];
-                        const listaBuy = regiaoBR.buy || [];
-
-                        const mapProvedores = new Map();
-                        listaFlatrate.forEach(p => mapProvedores.set(p.provider_name, {
-                            nome: p.provider_name,
-                            logo: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : null
-                        }));
-                        listaRent.forEach(p => {
-                            if (!mapProvedores.has(p.provider_name)) mapProvedores.set(p.provider_name, {
-                                nome: p.provider_name,
-                                logo: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : null
-                            });
-                        });
-                        listaBuy.forEach(p => {
-                            if (!mapProvedores.has(p.provider_name)) mapProvedores.set(p.provider_name, {
-                                nome: p.provider_name,
-                                logo: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : null
-                            });
-                        });
-
-                        provedoresBR = Array.from(mapProvedores.values()).slice(0, 5);
-                    }
-                } catch (errProv) {}
-            }
-
-            const info = {
-                poster: dadosObra.poster_path ? `https://image.tmdb.org/t/p/w780${dadosObra.poster_path}` : null,
-                plot: dadosObra.overview && dadosObra.overview.trim().length > 0 ? dadosObra.overview : null,
-                rating: dadosObra.vote_average ? dadosObra.vote_average.toFixed(1) : null,
-                provedores: provedoresBR,
-                linkJustWatch: linkJustWatch
-            };
-
-            window.cacheTmdbMulher[chaveItem] = info;
-            localStorage.setItem('suiri_tmdb_cache_mulher_v3', JSON.stringify(window.cacheTmdbMulher));
-            return info;
-        }
-    } catch (e) {
-        console.warn("TMDb fetch offline:", e);
-    }
     return null;
 };
 
@@ -177,7 +92,7 @@ window.atualizarVisualizacaoMidiaMulher = function() {
     const btnQueroVer = document.getElementById('btn-quero-ver-mulher');
 
     const capaFallback = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&auto=format&fit=crop&q=80';
-    if (elPosterImg) elPosterImg.src = item.capa || capaFallback;
+    if (elPosterImg) elPosterImg.src = navigator.onLine ? item.capa || capaFallback : 'assets/icons-modern/icone-filme.svg';
 
     if (elCat) elCat.textContent = item.categoria || (item.generos ? item.generos[0] : window.abaMidiaMulherAtiva.toUpperCase());
     if (elTempo) elTempo.textContent = item.ano || item.temporadas || '';
@@ -185,13 +100,15 @@ window.atualizarVisualizacaoMidiaMulher = function() {
     if (elMomento) {
         elMomento.textContent = item.momento || 'Recomendação consagrada do acervo familiar.';
     }
-    if (elDesc) elDesc.textContent = item.desc || 'Carregando sinopse oficial em português...';
+    if (elDesc) elDesc.textContent = item.desc || 'Confira os detalhes na página da obra.';
 
     if (contPosicao) {
         contPosicao.textContent = `${idx + 1} / ${lista.length}`;
     }
 
-    if (boxOndeAssistir) boxOndeAssistir.style.display = 'none';
+    if (boxOndeAssistir) boxOndeAssistir.style.display = 'block';
+    if (provStreaming) provStreaming.textContent = '';
+    if (linkJustWatch) linkJustWatch.href = 'https://www.justwatch.com/br/busca?q=' + encodeURIComponent(item.titulo || '');
 
     if (contGen) {
         const generos = item.generos || [item.categoria || 'Geral'];
@@ -204,7 +121,7 @@ window.atualizarVisualizacaoMidiaMulher = function() {
         if (dadosApi) {
             const atual = window.obterListaMidiaMulherAtual()[window.indiceMidiaMulher[window.abaMidiaMulherAtiva]];
             if (atual === item) {
-                if (dadosApi.poster && elPosterImg) {
+                if (dadosApi.poster && elPosterImg && navigator.onLine) {
                     elPosterImg.src = dadosApi.poster;
                 }
                 if (dadosApi.plot && elDesc) {
@@ -223,7 +140,7 @@ window.atualizarVisualizacaoMidiaMulher = function() {
 
                     provStreaming.innerHTML = dadosApi.provedores.map(p => {
                         const linkDireto = window.obterLinkDiretoStreamingMulher(p.nome, tituloBusca, dadosApi.linkJustWatch);
-                        const tagLogo = p.logo 
+                        const tagLogo = p.logo && navigator.onLine
                             ? `<img src="${p.logo}" alt="${esc(p.nome)}" style="width:18px; height:18px; border-radius:5px; object-fit:cover; display:block; flex-shrink:0; box-shadow:0 1px 3px rgba(0,0,0,0.12);">` 
                             : `<span style="font-size:12px; line-height:1;">📺</span>`;
 

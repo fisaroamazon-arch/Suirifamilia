@@ -69,6 +69,9 @@
             throw new Error('O servidor não confirmou a transferência. Toque em Consultar novamente.');
         }
         forget(ctx, pending.id);
+        if (window.usuarioAtual?.id === ctx.user && window.perfilAtual?.id === ctx.sender) {
+            await S.dadosLocais?.invalidar('transacoes', 'transacoes_financeiras');
+        }
         return result;
     }
     S.transfer = {

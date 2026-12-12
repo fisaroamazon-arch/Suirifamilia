@@ -15,6 +15,7 @@ window.iniciarModuloMissoes = async function() {
 };
 
 window.iniciarRealtimeMissoes = function() {
+    if (window.Suiri.appLocal) return;
     const supabase = obterClienteSupabase();
     if (!window.familiaAtualId || !supabase) return;
 
@@ -40,6 +41,7 @@ window.iniciarRealtimeMissoes = function() {
 };
 
 window.iniciarRealtimeRecados = function() {
+    if (window.Suiri.appLocal) return;
     const supabase = obterClienteSupabase();
     if (!window.familiaAtualId || !supabase) return;
 

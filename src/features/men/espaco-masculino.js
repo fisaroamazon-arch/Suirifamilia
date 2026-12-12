@@ -10,9 +10,6 @@
 // 7. Oficina & Garagem
 // =========================================================================
 
-// CONFIGURAÇÃO DA API TMDB
-window.TMDB_API_KEY = '340bf11ebbaf9247c353e8eb6dc824b4';
-
 // 1. PERSISTÊNCIA E CHAVES DINÂMICAS POR UTILIZADOR
 window.obterIdUsuarioMasc = function() {
     return window.obterUsuarioId ? window.obterUsuarioId() : (window.perfilAtual?.id || 'padrao');
@@ -104,7 +101,7 @@ window.obterLinkDiretoStreaming = function(nomeProvedor, tituloFilme, linkFallba
 };
 
 // =========================================================================
-// 2.1. MOTOR DE ENRIQUECIMENTO TMDB COM CACHE LOCAL V6 (COM LOGOS E STREAMING)
+// 2.1. DADOS DE CATÁLOGO DISPONÍVEIS NO APARELHO
 // =========================================================================
 window.obterDadosTMDbComCache = async function(item) {
     if (!item) return null;
@@ -120,113 +117,6 @@ window.obterDadosTMDbComCache = async function(item) {
                 return objCache;
             }
         } catch (e) {}
-    }
-
-    if (!window.TMDB_API_KEY) return null;
-
-    try {
-        let tmdbId = null;
-        let tipoMidia = (window.abaMidiaAtiva === 'series') ? 'tv' : 'movie';
-        let dadosItem = null;
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 7500);
-
-        if (item.imdbId && item.imdbId.startsWith('tt')) {
-            const urlFind = `https://api.themoviedb.org/3/find/${item.imdbId}?api_key=${window.TMDB_API_KEY}&external_source=imdb_id&language=pt-BR`;
-            const respFind = await fetch(urlFind, { signal: controller.signal });
-            const dataFind = await respFind.json();
-
-            if (dataFind.movie_results && dataFind.movie_results.length > 0) {
-                dadosItem = dataFind.movie_results[0];
-                tipoMidia = 'movie';
-                tmdbId = dadosItem.id;
-            } else if (dataFind.tv_results && dataFind.tv_results.length > 0) {
-                dadosItem = dataFind.tv_results[0];
-                tipoMidia = 'tv';
-                tmdbId = dadosItem.id;
-            }
-        }
-
-        if (!dadosItem) {
-            const queryTitulo = item.tituloOriginal || item.titulo;
-            const urlBusca = `https://api.themoviedb.org/3/search/${tipoMidia}?api_key=${window.TMDB_API_KEY}&query=${encodeURIComponent(queryTitulo)}&language=pt-BR&page=1`;
-            const respBusca = await fetch(urlBusca, { signal: controller.signal });
-            const dataBusca = await respBusca.json();
-
-            if (dataBusca.results && dataBusca.results.length > 0) {
-                dadosItem = dataBusca.results[0];
-                tmdbId = dadosItem.id;
-            }
-        }
-
-        if (!dadosItem || !tmdbId) {
-            clearTimeout(timeoutId);
-            return null;
-        }
-
-        let provedores = [];
-        let linkJustWatch = `https://www.themoviedb.org/${tipoMidia}/${tmdbId}/watch?locale=BR`;
-        try {
-            const urlProviders = `https://api.themoviedb.org/3/${tipoMidia}/${tmdbId}/watch/providers?api_key=${window.TMDB_API_KEY}`;
-            const respProv = await fetch(urlProviders, { signal: controller.signal });
-            const dataProv = await respProv.json();
-
-            if (dataProv.results && dataProv.results.BR) {
-                const regiaoBR = dataProv.results.BR;
-                linkJustWatch = regiaoBR.link || linkJustWatch;
-
-                const listaFlatrate = regiaoBR.flatrate || [];
-                const listaRent = regiaoBR.rent || [];
-                const listaBuy = regiaoBR.buy || [];
-
-                const mapProvedores = new Map();
-                listaFlatrate.forEach(p => mapProvedores.set(p.provider_name, { 
-                    nome: p.provider_name, 
-                    tipo: 'Streaming',
-                    logo: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : null
-                }));
-                listaRent.forEach(p => {
-                    if (!mapProvedores.has(p.provider_name)) mapProvedores.set(p.provider_name, { 
-                        nome: p.provider_name, 
-                        tipo: 'Aluguel',
-                        logo: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : null
-                    });
-                });
-                listaBuy.forEach(p => {
-                    if (!mapProvedores.has(p.provider_name)) mapProvedores.set(p.provider_name, { 
-                        nome: p.provider_name, 
-                        tipo: 'Compra',
-                        logo: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : null
-                    });
-                });
-
-                provedores = Array.from(mapProvedores.values()).slice(0, 5);
-            }
-        } catch (eProviders) {}
-
-        clearTimeout(timeoutId);
-
-        const posterFinal = dadosItem.poster_path ? `https://image.tmdb.org/t/p/w780${dadosItem.poster_path}` : null;
-        const notaTMDb = dadosItem.vote_average ? dadosItem.vote_average.toFixed(1) : (item.imdbRating || '8.0');
-
-        const resultado = {
-            titulo: dadosItem.title || dadosItem.name || item.titulo,
-            ano: (dadosItem.release_date || dadosItem.first_air_date || item.ano || '').substring(0, 4),
-            poster: posterFinal,
-            sinopse: dadosItem.overview && dadosItem.overview.trim().length > 0 ? dadosItem.overview : null,
-            imdbRating: notaTMDb,
-            provedores: provedores,
-            linkOndeAssistir: linkJustWatch
-        };
-
-        try {
-            localStorage.setItem(chaveStorage, JSON.stringify(resultado));
-        } catch (errStorage) {}
-
-        return resultado;
-    } catch (err) {
-        console.warn("TMDb em segundo plano:", err.message);
     }
 
     return null;
@@ -1882,6 +1772,7 @@ window.atualizarVisualizacaoMidia = function() {
     const btnQueroVer = document.getElementById('btn-quero-ver-masc');
     const contProvedores = document.getElementById('midia-provedores-lista');
     const linkJustWatch = document.getElementById('midia-link-justwatch');
+    if (linkJustWatch) linkJustWatch.href = 'https://www.justwatch.com/br/busca?q=' + encodeURIComponent(item.titulo || '');
 
     if (elBadgeCat) elBadgeCat.textContent = item.categoria || window.abaMidiaAtiva.toUpperCase();
     if (elAno) elAno.textContent = item.ano || item.temporadas || '';
@@ -1892,19 +1783,19 @@ window.atualizarVisualizacaoMidia = function() {
     if (elRating) {
         elRating.textContent = `★ ${item.imdbRating || '8.0'}`;
     }
-    if (elDesc) elDesc.textContent = item.desc || "Buscando detalhes da obra...";
+    if (elDesc) elDesc.textContent = item.desc || "Confira os detalhes na página da obra.";
 
     if (contPosicao) {
         contPosicao.textContent = `${idx + 1} / ${lista.length}`;
     }
 
     if (contProvedores) {
-        contProvedores.innerHTML = '<span style="font-size:11px; color:#64748b;">Consultando provedores de streaming...</span>';
+        contProvedores.innerHTML = '<span style="font-size:11px; color:#64748b;">Consulte onde assistir pelo link abaixo.</span>';
     }
 
     const imagemPadrao = item.capa || 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=700&auto=format&fit=crop&q=80';
     if (elImg) {
-        elImg.src = imagemPadrao;
+        elImg.src = navigator.onLine ? imagemPadrao : 'assets/icons-modern/icone-filme.svg';
     }
 
     if (contGeneros) {
@@ -1944,7 +1835,7 @@ window.atualizarVisualizacaoMidia = function() {
         if (!dadosTmdb) return;
         if (window.itemMidiaAtualmenteExibido !== item) return;
 
-        if (dadosTmdb.poster && elImg) {
+        if (dadosTmdb.poster && elImg && navigator.onLine) {
             elImg.src = dadosTmdb.poster;
         }
 
@@ -1965,7 +1856,7 @@ window.atualizarVisualizacaoMidia = function() {
                 // EXIBIÇÃO COM LOGO OFICIAL E LINK DIRETO PARA O STREAMING
                 contProvedores.innerHTML = dadosTmdb.provedores.map(p => {
                     const linkDireto = window.obterLinkDiretoStreaming(p.nome, item.titulo, dadosTmdb.linkOndeAssistir);
-                    const tagLogo = p.logo 
+                    const tagLogo = p.logo && navigator.onLine
                         ? `<img src="${p.logo}" alt="${esc(p.nome)}" style="width:19px; height:19px; border-radius:5px; object-fit:cover; display:block; flex-shrink:0; box-shadow:0 1px 3px rgba(0,0,0,0.15);">` 
                         : `<span style="font-size:12px; line-height:1;">📺</span>`;
 
