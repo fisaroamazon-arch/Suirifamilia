@@ -23,6 +23,8 @@ window.SalaArcade = (() => {
         id('entrada').hidden = (descoberta && !exibirQr) || (emSala && !sala.lendoResposta) || entrando;
         id('tipo').disabled = emSala || entrando;
         id('criar').hidden = emSala || entrando;
+        id('amigos').hidden = emSala || entrando || !window.ArcadeAmigos?.perfilKids();
+        id('reagir').hidden = !sala?.amigos || !conectada;
         id('criar').textContent = descoberta ? 'Criar sala no Wi-Fi' : 'Criar sala';
         id('buscar').hidden = !descoberta || emSala || entrando;
         id('buscar').disabled = buscando;
@@ -213,7 +215,7 @@ window.SalaArcade = (() => {
             exibirQr = false;
         }
         if (atual.anfitriao) {
-            if (atual.tipo === 'internet') mostrarCodigo(conviteOnline(atual), false);
+            if (atual.tipo === 'internet' && !atual.amigos) mostrarCodigo(conviteOnline(atual), false);
             dizer('Sala aberta. Aguarde a outra pessoa.');
         } else {
             dizer('Encontrando o anfitrião…');
@@ -233,16 +235,41 @@ window.SalaArcade = (() => {
         atualizar();
     }
 
-    async function conectarInternet(codigo, anfitriao) {
+    async function conectarInternet(codigo, anfitriao, amigos) {
         pararWifi();
         const atual = criarEstado(escolha.jogo, codigo, anfitriao, 'internet');
+        atual.amigos = amigos;
+        const sessaoAmigos = amigos && {
+            figura: dado => { if (atual === sala) ArcadeAmigos.receberFigura(amigos, dado); },
+            fim: () => { if (atual === sala) encerrar('A sala de amigos foi encerrada.'); }
+        };
+        atualizar();
         dizer('Conectando à sala pela internet…');
         try {
+            if (amigos) await ArcadeAmigos.verificar(amigos);
+            if (atual !== sala) return;
             atual.conexao = await ConexaoArcade.internet(codigo, msg => receber(atual, msg),
-                () => conectado(atual), () => { if (atual === sala) encerrar('A conexão com a sala caiu.'); }, atual.rede.signal);
+                () => conectado(atual), () => { if (atual === sala && (!amigos || !atual.par)) encerrar('A conexão com a sala caiu.'); },
+                atual.rede.signal, sessaoAmigos);
+            if (atual !== sala) { atual.conexao?.fechar(); return; }
+            if (amigos) atual.timerValidacao = setInterval(() => {
+                ArcadeAmigos.verificar(amigos).catch(erro => {
+                    if (atual === sala && erro.code === 'P0001') encerrar('A sala de amigos foi encerrada.');
+                });
+            }, 8000);
         } catch (erro) {
             if (atual === sala) encerrar(erro.message);
         }
+    }
+
+    function abrirEntreAmigos(convite) {
+        if (!Object.hasOwn(nomes, convite.jogo) || !idValido.test(String(convite.id || '').replaceAll('-', ''))) return;
+        if (sala?.amigos?.id === convite.id) return;
+        if (sala) encerrar('', true);
+        if (GerenciadorArcade.telaAtiva !== 'menu') GerenciadorArcade.voltarAcao();
+        abrir(convite.jogo, convite.nivel);
+        id('tipo').value = 'internet';
+        conectarInternet(convite.id, convite.anfitriao, convite);
     }
 
     async function conectarWifi(convite, descoberta) {
@@ -404,6 +431,7 @@ window.SalaArcade = (() => {
             id('hud').hidden = false;
             id('papel').textContent = 'Você · ' + (jogo.papeis?.[atual.anfitriao ? 0 : 1] || 'Piano');
             GerenciadorArcade.abrirJogo(jogo.tela, atual.jogo === 'simon' && MotorMusica.telaInteiraNativa());
+            if (atual.amigos) ArcadeAmigos.ativarPartida(atual.amigos);
 
             if (atual.jogo === 'simon') {
                 MotorMusica.trocarModo('dueto');
@@ -558,10 +586,12 @@ window.SalaArcade = (() => {
             atual.rede.abort();
             clearInterval(atual.relogio);
             clearInterval(atual.timerQuadros);
+            clearInterval(atual.timerValidacao);
             clearTimeout(atual.timerConexao);
             clearTimeout(atual.timerPartida);
             clearTimeout(atual.timerControle);
             atual.conexao?.fechar();
+            if (atual.amigos) ArcadeAmigos.finalizarPartida(atual.amigos);
             if (lerConviteOnline(location.href)?.codigo === atual.codigo) {
                 history.replaceState(null, '', '#fases/' + atual.jogo);
             }
@@ -591,6 +621,13 @@ window.SalaArcade = (() => {
         id('criar').addEventListener('click', () => id('tipo').value === 'wifi' ? conectarWifi() :
             conectarInternet(crypto.randomUUID().replaceAll('-', ''), true));
         id('buscar').addEventListener('click', buscarWifi);
+        id('amigos').addEventListener('click', () => {
+            id('dialogo').close();
+            ArcadeAmigos.abrir(escolha);
+        });
+        id('reagir').addEventListener('click', () => {
+            if (sala?.amigos) ArcadeAmigos.mostrarFiguras(sala.amigos);
+        });
         id('usar-qr').addEventListener('click', abrirQr);
         id('tipo').addEventListener('change', () => {
             pararWifi();
@@ -616,7 +653,8 @@ window.SalaArcade = (() => {
         id('sair').addEventListener('click', () => { encerrar('', true); id('dialogo').close(); });
         id('dialogo').addEventListener('close', () => {
             fecharCamera();
-            if (wifiNoApp && (!sala || (sala.tipo === 'wifi' && !sala.conectado))) encerrar();
+            if (sala?.amigos && (!sala.partida || sala.partida.fim)) encerrar('', true);
+            else if (wifiNoApp && (!sala || (sala.tipo === 'wifi' && !sala.conectado))) encerrar();
         });
         window.addEventListener('pagehide', () => { if (sala || wifi) encerrar('', true, true); });
         window.addEventListener('hashchange', entrarPeloLink);
@@ -625,7 +663,7 @@ window.SalaArcade = (() => {
 
     window.addEventListener('DOMContentLoaded', montar);
     return {
-        abrir, comando, reproduzir, finalizar, receberWifi,
+        abrir, abrirEntreAmigos, comando, reproduzir, finalizar, receberWifi,
         tem(jogo) { return Object.hasOwn(nomes, jogo); },
         jogador(motor) { return sala?.partida?.motor === motor ? (sala.anfitriao ? 1 : 2) : 0; },
         campo(motor) { return sala?.partida?.motor === motor ? sala.partida.jogo.campo : null; },

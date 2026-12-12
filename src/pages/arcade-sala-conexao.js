@@ -6,7 +6,7 @@ window.ConexaoArcade = (() => {
         if (wifiNoApp) location.href = 'suiri-native://arcade-wifi-' + comando + '?' + new URLSearchParams({chave, ...dados});
     }
 
-    async function internet(codigo, receber, conectado, falha, sinal) {
+    function clienteOnline() {
         if (!window.supabase?.createClient || !window.SuiriConfig) {
             throw new Error('Abra o Suíri com internet para usar uma sala online.');
         }
@@ -14,27 +14,48 @@ window.ConexaoArcade = (() => {
         cliente ||= window.supabase.createClient(supabaseUrl, supabasePublishableKey, {
             auth: {detectSessionInUrl: false}
         });
+        return cliente;
+    }
+
+    async function internet(codigo, receber, conectado, falha, sinal, amigos) {
+        const cliente = clienteOnline();
         const {data: {session}} = await cliente.auth.getSession();
         if (!session) throw new Error('Entre na sua conta do Suíri Família para jogar online.');
-        const {data, error} = await cliente.from('membros').select('familia_id').eq('id', session.user.id).maybeSingle();
-        if (error || !/^[0-9a-f-]{36}$/.test(data?.familia_id || '')) {
-            throw new Error('Não foi possível confirmar a família da sua conta.');
+        let topico = 'amigos-jogo:' + codigo;
+        if (!amigos) {
+            const {data, error} = await cliente.from('membros').select('familia_id').eq('id', session.user.id).maybeSingle();
+            if (error || !/^[0-9a-f-]{36}$/.test(data?.familia_id || '')) {
+                throw new Error('Não foi possível confirmar a família da sua conta.');
+            }
+            topico = 'piano:' + data.familia_id + ':' + codigo;
         }
         await cliente.realtime.setAuth(session.access_token);
         if (sinal.aborted) return null;
 
-        // O projeto já autoriza canais privados de família neste formato.
-        // O evento "arcade" tem mensagens próprias, separadas do dueto antigo.
-        const canal = cliente.channel('piano:' + data.familia_id + ':' + codigo, {config: {private: true}});
-        canal.on('broadcast', {event: 'arcade'}, ({payload}) => receber(payload)).subscribe(status => {
+        const config = {config: {private: true}};
+        const canal = cliente.channel(topico, config);
+        const figuras = amigos ? cliente.channel('amigos-figuras:' + codigo, config) : null;
+        const prontos = new Set();
+        function status(canalAtual, estado) {
             if (sinal.aborted) return;
-            if (status === 'SUBSCRIBED') conectado();
-            if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) falha();
+            if (estado === 'SUBSCRIBED') {
+                prontos.add(canalAtual);
+                if (prontos.size === (figuras ? 2 : 1)) conectado();
+            }
+            if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(estado)) falha();
+        }
+        figuras?.on('broadcast', {event:'figurinha'}, ({payload}) => amigos.figura(payload))
+            .on('broadcast', {event:'fim'}, amigos.fim).subscribe(estado => status(figuras, estado));
+        canal.on('broadcast', {event: 'arcade'}, ({payload}) => receber(payload)).subscribe(estado => {
+            status(canal, estado);
         });
 
         return {
             enviar(payload) { canal.send({type:'broadcast', event:'arcade', payload}).catch(falha); },
-            fechar() { cliente.removeChannel(canal); }
+            fechar() {
+                cliente.removeChannel(canal);
+                if (figuras) cliente.removeChannel(figuras);
+            }
         };
     }
 
@@ -120,5 +141,5 @@ window.ConexaoArcade = (() => {
         }
     }
 
-    return {internet, wifi, codigoWifi, lerWifi, wifiNoApp, comandoWifi};
+    return {internet, wifi, codigoWifi, lerWifi, wifiNoApp, comandoWifi, clienteOnline};
 })();
