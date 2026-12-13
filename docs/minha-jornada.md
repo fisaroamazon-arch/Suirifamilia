@@ -13,6 +13,7 @@ A integração usa o projeto Família `apbqjbrqwulgohcjkxae`. A revisão de refe
 ## Validação
 
 - Execute `npm ci` com Node 24 e depois `npm test`. O teste `tests/jornada-db.cjs` aplica SQL em PostgreSQL local com usuários fictícios. A autenticação, o Vault, a rede e os retratos enviados pelo outro servidor são simulados.
+- Para exercitar o desbloqueio sem conectar as contas, a variável opcional `SUIRI_PORTAL_TESTE` deve apontar para uma cópia local da raiz da revisão indicada. O teste lê o HTML, a configuração e os três scripts do portal para conferir o pedido e o desafio. Não inclua a cópia no repositório.
 - Com o Chromium instalado, execute `CHROME_BIN=/caminho/do/chromium npm run test:jornada-mobile`. As páginas locais usam perfis fictícios e respostas interceptadas. O teste avalia contraste, árvore de acessibilidade, busca, largura a partir de 320 pixels, texto a 150%, privacidade e revogação offline.
 - Para concluir a validação real, confirme que a página oficial e seus scripts são os da revisão esperada. A função verifica os arquivos no servidor antes de criar o pedido e mantém o acesso indisponível se houver divergência. Se o portal mudar, revise o contrato antes de atualizar os resumos SHA-256.
 - Em um aparelho de teste, confira TalkBack, retorno da aba do sistema, perda de rede, rotação, troca de perfil, poupança de bateria, horário de silêncio e retirada de avisos. Faça a primeira autorização em contas adultas de teste. Confira que um segundo morador só consegue ver os totais selecionados.

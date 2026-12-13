@@ -112,6 +112,14 @@ async function teste() {
     const geracao = (await eu('estado', {}, u)).geracao;
     return { pedido, chave, geracao };
   };
+  const segundaSessao = id();
+  await q('insert into auth.sessions values ($1,$2,null)', [segundaSessao, ana]);
+  const guest = id(),
+    sg = id();
+  await q('insert into auth.users values ($1)', [guest]);
+  await q('insert into auth.sessions values ($1,$2,null)', [sg, guest]);
+  await assert.rejects(api('ver', guest, { perfil: ana, lar, sessao: sg }));
+  await assert.rejects(api('coletiva', guest, { perfil: guest, lar, sessao: sg }));
   const { pedido, chave, geracao } = await nova();
   assert.deepEqual(
     await one(
@@ -120,6 +128,11 @@ async function teste() {
     [geracao],
   );
   assert.equal(await api('lote', null, { rotina: '1'.repeat(64) }), null);
+  const e2 = await eu('estado', { sessao: segundaSessao });
+  assert.equal(e2.geracao, geracao);
+  assert.equal(e2.estado, 'pendente');
+  assert(!('pedido' in e2 || 'chave' in e2));
+  console.log('Sessão 2 recupera o pedido pelo servidor. Convidado sem lar bloqueado.');
   const consultar = publico(api),
     consulta = () => consultar(req({ acao: 'consultar_pedido', pedido }));
   assert.equal((await consultar(req({ acao: 'ver', pedido }))).status, 404);
@@ -148,7 +161,7 @@ async function teste() {
   const orig = id(),
     dia = fim,
     antes = shift(hoje, -89);
-  let tempo = Date.now() - 60000;
+  let tempo = Math.max(Date.parse(hoje + 'T00:00:00-03:00'), Date.now() - 60000);
   const folha = {
     id: id(),
     inicio,
@@ -213,6 +226,33 @@ async function teste() {
       "select coalesce(sum(case when tipo='entrada' then valor else -valor end),0)::int from transacoes where membro_id=$1",
       [ana],
     );
+  const mensal = normalizar(
+    {
+      ...retrato(),
+      hoje: '2026-12-28',
+      gerado_em: '2026-12-28T15:00:00Z',
+      desde: '2026-10-01T03:00:00Z',
+      campos: ['financeiro'],
+      financeiro: {
+        ...financeiro,
+        debitos: [],
+        folhas: [
+          { ...folha, inicio: '2026-11-27', fim: '2026-12-01', data: '2026-12-15', liquido_centavos: 300000 },
+        ],
+      },
+    },
+    null,
+  );
+  assert.equal(
+    mensal.itens.filter((i) => i.tipo === 'fixa' && ['2026-11', '2026-12'].includes(i.competencia)).length,
+    0,
+  );
+  const diaria = normalizar(
+    { ...retrato(), financeiro: { ...financeiro, folhas: [], debitos: [], renda_fixa_centavos: null } },
+    null,
+  );
+  assert.equal(diaria.itens.length, 0);
+  console.log('Fechamento entre meses e diarista sem folha passaram.');
   const semanaSo = normalizar({ ...retrato(), campos: ['contribuicoes'] }, null);
   assert.deepEqual(
     semanaSo.linhas.map((l) => l.tipo),
@@ -293,6 +333,14 @@ async function teste() {
   assert.equal((await eu('aviso', { tipo: 'semana' })).enviar, false);
   assert.equal((await eu('aviso', { tipo: 'folga' })).enviar, true);
   assert.deepEqual(await eu('aviso', { tipo: 'folga' }), { enviar: false, retirar: false });
+  assert.deepEqual(await eu('aviso', { tipo: 'folga', sessao: segundaSessao }), {
+    enviar: false,
+    retirar: false,
+  });
+  assert.equal((await eu('aviso', { tipo: 'semana', sessao: segundaSessao })).enviar, false);
+  const h = await eu('ver', { sessao: segundaSessao });
+  assert.equal(h.dados.find((x) => x.tipo === 'dia').valor.xp_centesimos, 3600);
+  assert.equal((await eu('coletiva', { sessao: segundaSessao })).cartoes.length, 2);
   const cards = (await eu('coletiva')).cartoes;
   assert.deepEqual(cards, [
     {
@@ -325,6 +373,23 @@ async function teste() {
   const semPonto = (await eu('coletiva')).cartoes[0];
   assert(semPonto.parcial);
   assert(!('segundos_trabalhados' in semPonto));
+  await executar(api, geracao, async () => {
+    throw new TypeError('rede');
+  });
+  assert.equal((await eu('estado')).estado, 'ativo');
+  assert.equal((await eu('coletiva', { sessao: segundaSessao })).cartoes.length, 1);
+  await db.exec('update jornada.vinculo set proxima=now()');
+  await via(retrato());
+  assert.equal((await eu('coletiva', { sessao: segundaSessao })).cartoes.length, 2);
+  await eu('preferencias', { trabalho: false }, ana);
+  assert.equal((await eu('coletiva', { sessao: segundaSessao })).cartoes.length, 1);
+  await eu('preferencias', { trabalho: true, inteira: true, semana }, ana);
+  assert.equal((await eu('coletiva', { sessao: segundaSessao })).cartoes.length, 1);
+  await db.exec('update jornada.preferencia set trabalho=trabalho-7 where trabalho is not null');
+  assert.equal((await eu('coletiva', { sessao: segundaSessao })).cartoes.length, 2);
+  console.log(
+    'Revogação, falha de rede, recuperação, não retroatividade e deduplicação entre sessões passaram.',
+  );
   await executar(api, geracao, async () => new Response('', { status: 401 }));
   assert.equal((await eu('estado')).estado, 'ativo');
   assert.equal((await eu('coletiva')).cartoes.length, 1);
@@ -352,6 +417,21 @@ async function teste() {
   assert.equal(await somar(), 2720);
   await via(retrato());
   assert.equal(await somar(), 2720);
+  await db.exec(`insert into jornada.dados
+   select id,membro,origem,'missao','antiga',jornada.hoje()-90,'{"titulo":"antigo","subtarefas":[{"titulo":"teste"}]}'::jsonb from jornada.vinculo where estado='ativo'
+   union all select id,membro,origem,'dia','passado',jornada.hoje()-90,'{"xp_centesimos":3600,"segundos":3600}'::jsonb from jornada.vinculo where estado='ativo'
+   union all select id,membro,origem,'semana','encerrada',jornada.hoje()-99,'{"missoes_concluidas":3}'::jsonb from jornada.vinculo where estado='ativo';`);
+  await q('select jornada.reter()');
+  await q('select jornada.reter()');
+  assert.equal(
+    await one("select count(*)::int from jornada.dados where id in ('antiga','encerrada','passado')"),
+    0,
+  );
+  assert.equal(await one('select sum(tarefas)::int from jornada.mensal'), 1);
+  const resumo = await eu('ver');
+  assert.equal(resumo.meses[0].xp, 3600);
+  assert(!JSON.stringify(resumo.meses).match(/titulo|valor|centavos|salario|antigo/));
+  console.log('Limite de 90 dias e totais mensais restritos sem texto e sem valores passaram.');
   await via({ ...retrato(), campos: ['contribuicoes'] });
   assert((await eu('ver')).dados.every((x) => x.tipo === 'semana'));
   await via(retrato());
@@ -428,6 +508,40 @@ async function teste() {
   assert.equal((await q('select from jornada.vinculo where id=$1', [cancel.geracao])).length, 0);
   await q('select jornada.reter()');
   assert.equal(await one("select jornada.segunda(date '2027-01-01')::text"), '2026-12-28');
+  assert.equal(await one('select count(*)::int from jornada.mensal'), 0);
+  await q("update auth.sessions set not_after=now()-interval '1 second' where id=$1", [segundaSessao]);
+  await assert.rejects(eu('ver', { sessao: segundaSessao }));
+  // Para testar a liberação, use exclusivamente a pasta da revisão indicada, fora do repositório.
+  // Todos os acessos permanecem locais. O teste não escreve nos arquivos de referência.
+  if (process.env.SUIRI_PORTAL_TESTE) {
+    const lerPortal = pessoal(api, 'https://teste.invalid', 'anon', async (url) => {
+      if (url.endsWith('/user')) return Response.json({ id: ana, email: 'teste@exemplo.invalid' });
+      assert(url.startsWith('https://fisaroamazon-arch.github.io/Suiri-empresa/'));
+      return new Response(
+        fs.readFileSync(
+          require('node:path').join(
+            process.env.SUIRI_PORTAL_TESTE,
+            new URL(url).pathname.slice('/Suiri-empresa/'.length),
+          ),
+        ),
+      );
+    });
+    const checar = await lerPortal(req({ ...perfil, acao: 'portal' }, login));
+    assert((await checar.json()).pronto);
+    const retorno = await lerPortal(req({ ...perfil, acao: 'iniciar', cnpj: '12.abc.345/01DE-35' }, login));
+    const opaco = await retorno.json();
+    assert.deepEqual(Object.keys(opaco), ['pedido']);
+    assert(/^[0-9a-f]{64}$/.test(opaco.pedido));
+    const privada = await api('reservar', null, { id: (await eu('estado')).geracao });
+    assert(/^[0-9a-f]{64}$/.test(privada.chave));
+    assert(privada.chave !== opaco.pedido);
+    const publico2 = await (await consultar(req({ acao: 'consultar_pedido', pedido: opaco.pedido }))).json();
+    assert(publico2.cnpj === '12ABC34501DE35');
+    assert(publico2.desafio === (await hash(privada.chave)));
+    console.log(
+      'Fluxo com os arquivos exatos do portal em cópia isolada, CNPJ alfanumérico e sessão vencida passaram.',
+    );
+  }
   console.log('Jornada OK • duas famílias, permissões, extrato, atrasos, revogação e reconexão');
 }
 teste()
