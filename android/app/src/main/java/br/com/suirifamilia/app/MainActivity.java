@@ -79,7 +79,7 @@ public final class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
-        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaLocal/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1 SuiriFamiliaLan/1";
+        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaLocal/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1 SuiriFamiliaLan/1 SuiriJornada/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1 SuiriFamiliaLancamentos/1";
@@ -107,6 +107,24 @@ public final class MainActivity extends Activity {
                     return true;
                 }
                 Uri pagina = Uri.parse(view.getUrl() == null ? "" : view.getUrl());
+                if ("fisaroamazon-arch.github.io".equals(url.getHost()) &&
+                        "/Suiri-empresa/vincular-familia.html".equals(url.getPath())) {
+                    String fragmento = url.getEncodedFragment();
+                    if (isSite(pagina) && request.hasGesture() && fragmento != null &&
+                            fragmento.matches("pedido=[a-f0-9]{64}") && url.getEncodedQuery() == null) {
+                        Uri portal = Uri.parse("https://fisaroamazon-arch.github.io/Suiri-empresa/vincular-familia.html#" + fragmento);
+                        Intent aba = new Intent(Intent.ACTION_VIEW, portal);
+                        aba.addCategory(Intent.CATEGORY_BROWSABLE);
+                        android.os.Bundle extras = new android.os.Bundle();
+                        extras.putBinder("android.support.customtabs.extra.SESSION", null);
+                        aba.putExtras(extras);
+                        aba.putExtra("android.support.customtabs.extra.SHARE_STATE", 2);
+                        aba.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+                        try { startActivity(aba); }
+                        catch (ActivityNotFoundException erro) { message("Abra um navegador para continuar."); }
+                    }
+                    return true;
+                }
                 if ("suiri-native".equals(url.getScheme()) && isSite(pagina)) {
                     switch (url.getHost() == null ? "" : url.getHost()) {
                         case "download-update":
@@ -118,10 +136,18 @@ public final class MainActivity extends Activity {
                             else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MICROPHONE);
                             break;
                         case "notifications": enableNotifications(); break;
+                        case "jornada-avisos": AvisosJornada.agendar(MainActivity.this, false); break;
+                        case "jornada-revogar": AvisosJornada.agendar(MainActivity.this, true); break;
+                        case "jornada-optar":
+                            enableNotifications();
+                            AvisosJornada.agendar(MainActivity.this, false);
+                            break;
+                        case "jornada-limpar": AvisosJornada.limpar(MainActivity.this); break;
                         case "reminder": remind(); break;
                         case "sync-alerts": sincronizarAlertas(); break;
                         case "programar-sincronizacao": SincronizacaoDiaria.agendar(MainActivity.this, false); break;
                         case "clear-alerts":
+                            AvisosJornada.limpar(MainActivity.this);
                             consultaAlertas++;
                             limparAlertas(getSystemService(NotificationManager.class));
                             getPreferences(MODE_PRIVATE).edit().remove("perfil_alertas").apply();
@@ -229,7 +255,7 @@ public final class MainActivity extends Activity {
 
     private void abrirTelaInicial(Intent intent) {
         String tela = intent == null ? null : intent.getStringExtra("suiri_tela");
-        if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(APP + "index.html#" + tela);
+        if (Arrays.asList("inicio", "calendario", "financeiro", "contribuicoes", "jornada").contains(tela)) web.loadUrl(APP + "index.html#" + tela);
         else if (!isSite(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) web.loadUrl(APP + "index.html");
     }
 
@@ -439,7 +465,7 @@ public final class MainActivity extends Activity {
             if (item == null) continue;
             String id = item.optString("id");
             String tela = item.optString("tela");
-            if (!id.matches("[a-zA-Z0-9_-]{1,110}") || !Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) continue;
+            if (!id.matches("[a-zA-Z0-9_-]{1,110}") || !Arrays.asList("inicio", "calendario", "financeiro", "contribuicoes", "jornada").contains(tela)) continue;
             String tag = grupo + ":" + id;
             ativos.add(tag);
             StatusBarNotification existente = null;
@@ -487,6 +513,7 @@ public final class MainActivity extends Activity {
             camera = null;
         } else if (code == NOTIFICATIONS && granted) {
             enableNotifications();
+            web.evaluateJavascript("window.SuiriJornada?.atualizar()", null);
         }
     }
 
@@ -646,7 +673,10 @@ public final class MainActivity extends Activity {
                     + "if (menu?.open) menu.close(); else GerenciadorArcade.voltarAcao(); })()", null);
             return;
         }
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        web.evaluateJavascript("Boolean(document.getElementById('jornada')?.open)", valor -> {
+            if ("true".equals(valor)) web.evaluateJavascript("window.SuiriJornada?.limpar()", null);
+            else if (web.canGoBack()) web.goBack();
+            else MainActivity.super.onBackPressed();
+        });
     }
 }

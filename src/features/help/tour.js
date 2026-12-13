@@ -156,7 +156,7 @@
             nav.hidden = kids;
             if (kids) {
                 const imagem = vila.querySelector('#img-chuiri-animado-widget');
-                imagem.src = 'assets/images/kids/padrao-parado.webp';
+                imagem.src = 'assets/images/kids/chuiri/padrao-parado.webp';
                 vila.classList.remove('oculto');
             } else {
                 adulto.querySelectorAll('section.secao-conteudo-app').forEach(el => {

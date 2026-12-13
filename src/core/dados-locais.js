@@ -131,6 +131,11 @@
         const corpo = registro.metodo === 'HEAD' || resposta.status === 204 || resposta.status === 205
             ? null : await resposta.clone().text();
         if (corpo?.length > 2_000_000 || !mesmaConta(registro)) return;
+        // Consultas com itens do trabalho nunca ficam no IndexedDB, nem para outro perfil no aparelho.
+        if (corpo && /"suiri_jornada"\s*:\s*true/.test(corpo)) {
+            await apagar(registro.chave);
+            return;
+        }
         const respostaHeaders = ['content-type', 'content-range', 'range-unit'];
         await gravar({
             ...registro, tipo: 'leitura', corpo, status: resposta.status, texto: resposta.statusText,

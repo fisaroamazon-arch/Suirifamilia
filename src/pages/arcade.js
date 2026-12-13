@@ -643,6 +643,9 @@
             }
         }
 
+        const imagemColisaoChuiri = 'assets/images/kids/chuiri/colisao.webp';
+        const duracaoColisaoChuiri = 2667;
+
         const MotorFlappy = {
             canvas: null, ctx: null, anim: null, rodando: false,
             modo: 1, // 1 = Solo, 2 = Cooperativo
@@ -654,7 +657,7 @@
             ultimoFrame: 0,
             fpsIntervalo: 25,
             
-            // Personagem 1: Chuíri (assets/images/animated/voando.gif)
+            // Personagem 1: Chuíri
             p1: { xBase: 45, x: 45, y: 220, w: 68, h: 108, grav: 0.34, imp: -5.8, vy: 0, vivo: true, el: null },
             // Personagem 2: Gato (assets/images/animated/gato.gif)
             p2: { xBase: 75, x: 75, y: 220, w: 64, h: 70, grav: 0.34, imp: -5.8, vy: 0, vivo: true, el: null },
@@ -680,6 +683,15 @@
                 }
                 this.p1.el = document.getElementById('chuiri-voador-gif-el');
                 this.p2.el = document.getElementById('gato-voador-gif-el');
+                if (!this.preparoColisao && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+                    this.preparoColisao = fetch(imagemColisaoChuiri)
+                        .then(resposta => {
+                            if (!resposta.ok) throw new Error('Falha ao carregar a queda do Chuíri');
+                            return resposta.blob();
+                        })
+                        .then(arquivo => { this.arquivoColisao = arquivo; })
+                        .catch(() => { this.preparoColisao = null; });
+                }
 
                 // Multitoque independente: Esquerda = P1 (Chuíri), Direita = P2 (Gato)
                 const capturarPulo = (clientX) => {
@@ -820,6 +832,7 @@
             iniciar: function(modoEscolhido = 1, corrida = false) {
                 const voo = corrida && modoEscolhido === 1 ? this.lerMelhorVoo() : null;
                 if (corrida && !voo) return;
+                this.limparQuedaChuiri();
                 this.modo = modoEscolhido;
                 this.vooParaSuperar = voo;
                 this.chaveVooEmJogo = this.chaveMelhorVoo();
@@ -858,6 +871,7 @@
                 this.p1.y = yInicial;
                 this.p1.vy = 0;
                 this.p1.vivo = true;
+                this.p1.bateuNoTronco = false;
                 this.p1.renascerPendente = false;
                 this.p1.xBase = this.modo === 2 ? 40 : 50;
 
@@ -953,6 +967,7 @@
 
             parar: function() {
                 this.rodando = false;
+                this.limparQuedaChuiri();
                 GerenciadorArcade.atualizarControlePausa(false, this);
                 if (this.anim) cancelAnimationFrame(this.anim);
                 this.anim = null;
@@ -1015,7 +1030,7 @@
                     this.p1.y += this.p1.vy;
                     this.p1.x = this.p1.xBase + (this.modo === 2 ? balancoX : 0);
 
-                    if (this.p1.y + this.p1.h - 18 >= this.canvas.height - 24 || this.p1.y <= -20) {
+                    if (this.p1.y + this.p1.h - 34 >= this.canvas.height - 24 || this.p1.y <= -20) {
                         this.abaterJogador(1);
                     }
 
@@ -1116,10 +1131,10 @@
 
                     // Colisão P1
                     if (this.p1.vivo) {
-                        const mx1 = 18; const my1 = 22;
+                        const mx1 = 18; const my1 = 34;
                         if (this.p1.x + this.p1.w - mx1 > ob.x && this.p1.x + mx1 < ob.x + this.larguraTronco) {
                             if (this.p1.y + my1 < ob.topo || this.p1.y + this.p1.h - my1 > ob.base) {
-                                this.abaterJogador(1);
+                                this.abaterJogador(1, true);
                             }
                         }
                     }
@@ -1134,9 +1149,15 @@
                         }
                     }
 
+                    // O tronco da batida não pode encerrar a fase como uma passagem bem-sucedida.
+                    if (!this.p1.vivo && !this.p2.vivo) {
+                        this.desenhar();
+                        return this.fim();
+                    }
+
                     // Pontuação e renascimento
-                    const refX = Math.max(this.p1.x, this.p2.x);
-                    if (!ob.passou && ob.x + this.larguraTronco < refX + 20) {
+                    const refX = this.modo === 2 ? Math.max(this.p1.x, this.p2.x) : this.p1.x;
+                    if (!ob.passou && ob.x + this.larguraTronco < refX + 18) {
                         ob.passou = true;
                         this.obstaculosPassados++;
                         document.getElementById('placar-flappy').textContent = this.obstaculosPassados;
@@ -1219,12 +1240,56 @@
                 setTimeout(() => efeito.remove(), 520);
             },
 
-            abaterJogador: function(num) {
+            mostrarQuedaChuiri: function(jogador) {
+                if (!this.camadaPersonagens || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+
+                this.limparQuedaChuiri();
+                const imagem = document.createElement('img');
+                imagem.className = 'flappy-colisao';
+                imagem.alt = '';
+                imagem.style.left = `${jogador.x + jogador.w / 2}px`;
+                imagem.style.top = `${jogador.y + jogador.h / 2}px`;
+
+                // Um URL por queda reinicia o WebP mesmo ao jogar de novo sem recarregar a página.
+                const url = this.arquivoColisao ? URL.createObjectURL(this.arquivoColisao) : null;
+                const queda = {imagem, url, timer: null, aoConcluir: null};
+                this.quedaChuiri = queda;
+                const concluir = () => {
+                    if (this.quedaChuiri !== queda) return;
+                    this.limparQuedaChuiri();
+                    queda.aoConcluir?.();
+                };
+                imagem.addEventListener('error', concluir, {once: true});
+                // Limita a espera pela rede e conta a duração a partir da imagem carregada.
+                queda.timer = setTimeout(concluir, 3000);
+                imagem.addEventListener('load', () => {
+                    if (this.quedaChuiri !== queda) return;
+                    clearTimeout(queda.timer);
+                    queda.timer = setTimeout(concluir, duracaoColisaoChuiri);
+                }, {once: true});
+                imagem.src = url || imagemColisaoChuiri;
+                this.camadaPersonagens.appendChild(imagem);
+                return true;
+            },
+
+            limparQuedaChuiri: function() {
+                const queda = this.quedaChuiri;
+                if (!queda) return;
+                this.quedaChuiri = null;
+                clearTimeout(queda.timer);
+                queda.imagem.remove();
+                if (queda.url) URL.revokeObjectURL(queda.url);
+            },
+
+            abaterJogador: function(num, bateuNoTronco = false) {
                 const p = num === 1 ? this.p1 : this.p2;
                 if (!p.vivo) return;
 
-                this.mostrarImpacto(p.x + p.w / 2, p.y + p.h / 2, "obstaculo");
                 p.vivo = false;
+                p.bateuNoTronco = bateuNoTronco;
+                if (num !== 1 || !bateuNoTronco || !this.mostrarQuedaChuiri(p)) {
+                    this.mostrarImpacto(p.x + p.w / 2, p.y + p.h / 2, "obstaculo");
+                }
                 tentarVibrar(45);
                 AudioMotor.tocarEfeito('impacto');
 
@@ -1246,6 +1311,8 @@
                 const outro = num === 1 ? this.p2 : this.p1;
                 p.renascerPendente = false;
                 p.vivo = true;
+                p.bateuNoTronco = false;
+                if (num === 1) this.limparQuedaChuiri();
                 p.y = outro.vivo ? outro.y : (this.canvas.height / 2);
                 p.vy = -3.5;
 
@@ -1378,6 +1445,12 @@
             },
 
             fim: function() {
+                if (this.quedaChuiri) {
+                    this.rodando = false;
+                    GerenciadorArcade.atualizarControlePausa(false, this);
+                    this.quedaChuiri.aoConcluir = () => this.fim();
+                    return;
+                }
                 if (window.SalaArcade?.finalizar(this)) return;
                 const modalidade = this.modo === 2 ? 'Dupla' : 'Solo';
                 window.RecordesArcade?.registrar('flappy', `${modalidade} · ${niveisAcao[this.nivel].nome} · Percurso atual`,

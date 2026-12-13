@@ -143,3 +143,15 @@ window.executarExclusaoAgenda = async function(modo) {
     if (typeof window.atualizarNotificacoesGeraisPainel === 'function') window.atualizarNotificacoesGeraisPainel();
     if (typeof window.carregarAgendaFinanceira === 'function') window.carregarAgendaFinanceira();
 };
+
+// A baixa profissional é confirmada pelo servidor junto com o bruto e os descontos.
+window.SuiriJornadaFinanceiro = async function () {
+    if (window.modoKidsAtivo) return;
+    await window.Suiri?.dadosLocais?.invalidar('transacoes', 'agenda_financeira');
+    if (!window.Suiri?.isHome) return;
+    await Promise.allSettled([
+        window.carregarCarteiraIndividual?.(),
+        window.carregarExtratoPeriodo?.(),
+        window.carregarDadosCalendarioMes?.()
+    ]);
+};

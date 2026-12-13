@@ -13,8 +13,8 @@
     const kid = () => window.perfilAtual?.eh_kids === true || window.perfilAtual?.papel === 'dependente';
     const linha = (rotulo, valor) => valor ? rotulo + valor : '';
     const data = valor => /^\d{4}-\d{2}-\d{2}$/.test(valor || '') ? valor.split('-').reverse().join('/') : '';
-    const visivel = item => (item.escopo !== 'pessoal' && !item.eh_privado) ||
-        (item.membro_id || item.criado_por) === window.perfilAtual.id;
+    const visivel = item => !item.suiri_jornada && ((item.escopo !== 'pessoal' && !item.eh_privado) ||
+        (item.membro_id || item.criado_por) === window.perfilAtual.id);
 
     function publicar() {
         clearTimeout(envio);

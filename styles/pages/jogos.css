@@ -1488,6 +1488,15 @@ body.arcade-page {
 .piano-desafio-livre { display: flex; gap: 8px; justify-content: center; font-weight: 800; font-size: 12px; }
 #erros-livre-piano { color: #a4293e; }
 
+.flappy-colisao {
+    position: absolute;
+    width: 84px;
+    height: 63px;
+    transform: translate(-50%, -50%);
+    z-index: 35;
+    pointer-events: none;
+}
+
 .impacto-voo {
     --cor-impacto: #ffe9a8;
     position: absolute;

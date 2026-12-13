@@ -1,5 +1,9 @@
 {
   "versao": "1.0.5",
   "sha256": "9cc282e3bdd0f80a0a44c3f0ee32179d768b908e6d7bdc700baab034d9ff5c4b",
-  "reinstalar_ate": "1.0.3"
+  "reinstalar_ate": "1.0.3",
+  "lancamento": {
+    "versao": "1.0.9",
+    "sha256": "420a988e587b6c474ac18353332ebc435fea95e38ee19ff142f31a92d1eed220"
+  }
 }

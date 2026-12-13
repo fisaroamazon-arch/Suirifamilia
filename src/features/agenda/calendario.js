@@ -186,7 +186,7 @@ window.abrirDetalhesDiaCalendario = function(dataIso) {
             const label = ehPagamento ? 'A Pagar' : 'A Receber';
             const iconeDot = `<span style="width:8px; height:8px; border-radius:50%; background:${cor}; display:inline-block; margin-right:5px;"></span>`;
 
-            const btnBaixa = !jaLiquidado ? `
+            const btnBaixa = c.suiri_jornada ? '<button type="button" class="btn-secundario" data-j="vinculo">Revisar</button>' : !jaLiquidado ? `
                 <button type="button" id="btn-baixa-cal-${c.id}" class="${ehPagamento ? 'btn-secundario' : 'btn-sucesso'}" 
                         style="padding:6px 10px; font-size:11.5px; font-weight:800; border-radius:10px; display:inline-flex; align-items:center; gap:5px; ${ehPagamento ? 'border:1px solid #ef4444; color:#ef4444; background:#fff1f2;' : ''}" 
                         onclick="window.marcarItemAgendaComoLiquidado('${c.id}', '${c.tipo_evento}', ${c.valor}, '${encodeURIComponent(c.descricao || '').replace(/'/g,'%27')}', '${c.escopo || 'casa'}')">
@@ -200,7 +200,7 @@ window.abrirDetalhesDiaCalendario = function(dataIso) {
             `;
 
             container.innerHTML += `
-                <div id="linha-conta-cal-${c.id}" class="cartao-geral" style="border-left:4px solid ${cor}; padding:12px 14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; border-radius:14px; border:1px solid rgba(226,232,240,0.85); box-shadow:0 1px 3px rgba(15,23,42,0.02); ${jaLiquidado ? 'opacity:0.75; background:#f8fafc;' : ''}">
+                <div ${c.suiri_jornada ? "data-profissional" : ""} id="linha-conta-cal-${c.id}" class="cartao-geral" style="border-left:4px solid ${cor}; padding:12px 14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; border-radius:14px; border:1px solid rgba(226,232,240,0.85); box-shadow:0 1px 3px rgba(15,23,42,0.02); ${jaLiquidado ? 'opacity:0.75; background:#f8fafc;' : ''}">
                     <div>
                         <strong style="display:flex; align-items:center; font-size:13.5px; font-weight:800; color:var(--texto-principal, #0f172a); ${jaLiquidado ? 'text-decoration:line-through; opacity:0.6;' : ''}">
                             ${iconeDot} ${descConta}
@@ -211,7 +211,7 @@ window.abrirDetalhesDiaCalendario = function(dataIso) {
                     </div>
                     <div style="display:flex; align-items:center; gap:6px;">
                         ${btnBaixa}
-                        ${(ehMinhaConta || window.perfilAtual?.papel === 'adm') ? `
+                        ${!c.suiri_jornada && (ehMinhaConta || window.perfilAtual?.papel === 'adm') ? `
                             <button class="btn-erro" style="padding:6px 10px; font-size:11px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center;" onclick="window.excluirContaRecorrenteAgenda('${c.id}', ${c.eh_perpetua})" title="Excluir">
                                 <img src="assets/icons-modern/icone-lixo.svg" alt="Excluir" style="width:13px; height:13px; object-fit:contain;">
                             </button>

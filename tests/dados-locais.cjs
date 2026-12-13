@@ -77,6 +77,14 @@ async function testar() {
         assert.deepEqual(await (await consultar()).json(), dados);
         assert.deepEqual(await (await extrato()).json(), dados);
         assert.equal(requisicoes, 4);
+        // Após importar o extrato, nem o conteúdo nem o resultado anterior deve ficar disponível offline.
+        dados = [{ suiri_jornada: true, valor: 50 }];
+        await new Promise(r => setTimeout(r, 5));
+        await local.invalidar('transacoes');
+        assert.deepEqual(await (await extrato()).json(), dados);
+        online = false;
+        await assert.rejects(extrato(), /Abra esta área com internet/);
+        assert.deepEqual(await (await consultar()).json(), [{ titulo: 'Guardar os livros' }]);
         await local.limparConta(perfil.id);
         assert.equal(await local.sessaoLocal(), null);
     } finally {

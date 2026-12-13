@@ -29,8 +29,8 @@ window.JogosEmSala = (() => {
     }
 
     function jogadorVoo(jogador) {
-        const {x, y, vy, vivo, renascerPendente} = jogador;
-        return {x, y, vy, vivo, renascerPendente};
+        const {x, y, vy, vivo, renascerPendente, bateuNoTronco} = jogador;
+        return {x, y, vy, vivo, renascerPendente, bateuNoTronco};
     }
 
     const jogos = {
@@ -51,7 +51,10 @@ window.JogosEmSala = (() => {
             desenhar(motor, estado, anterior, fracao) {
                 for (const nome of ['p1','p2']) {
                     const p = motor[nome];
+                    const caiu = nome === 'p1' && p.vivo && !estado[nome].vivo && estado[nome].bateuNoTronco === true;
                     Object.assign(p, posicao(anterior?.[nome], estado[nome], fracao));
+                    if (caiu) motor.mostrarQuedaChuiri(p);
+                    if (nome === 'p1' && p.vivo && motor.quedaChuiri) motor.limparQuedaChuiri();
                     p.el.style.display = p.vivo || p.renascerPendente ? 'block' : 'none';
                     p.el.style.opacity = p.vivo ? '1' : '.42';
                     p.el.style.left = p.x + 'px';
