@@ -7,6 +7,11 @@ const ler = caminho => fs.readFileSync(caminho, 'utf8');
 const html = ler('index.html');
 const shell = ler('sw.js');
 
+// Uma URL repetida faz Cache.addAll rejeitar a instalação inteira.
+const arquivos = JSON.parse(shell.match(/const SHELL\s*=\s*(\[[\s\S]*?\]);/)[1]);
+const urls = arquivos.map(arquivo => new URL(arquivo, 'https://suiri.test/Suirifamilia/').href);
+assert.equal(new Set(urls).size, urls.length, 'Há URLs duplicadas no cache offline.');
+
 for (const caminho of ['src/ui/tema-principal.js', 'src/ui/paisagens.js', 'styles/temas-familia.css']) {
     const versao = createHash('sha256').update(ler(caminho)).digest('hex').slice(0, 12);
     const recurso = caminho + '?v=' + versao;

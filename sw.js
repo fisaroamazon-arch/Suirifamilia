@@ -6,7 +6,6 @@ const SHELL=[
   "./styles/jornada.css?v=6370b0163268",
   "./src/features/finances/graficos.js?v=954c9ad9ad28",
   "./src/features/finances/planejamento.js?v=a3c6addcc380",
-  "./src/ui/visual-v73.js?v=c88d53db2674",
   "./styles/financas.css?v=61fc75219cc0",
   "./",
   "./index.html",
@@ -278,7 +277,7 @@ self.addEventListener('fetch',event=>{
  if(req.method!=='GET'||url.origin!==self.location.origin||/\/(supabase|docs|downloads)\//.test(url.pathname))return;
  const navigation=req.mode==='navigate';
  const paginaDemo=/\/(jogos|arte)\.html$/.test(url.pathname);
- const smallAsset=/\.(js|css|png|jpg|webp|svg|json)$/.test(url.pathname);
+ const smallAsset=/\.(js|css|png|jpg|webp|svg|json|woff)$/.test(url.pathname);
  const pianoSample=/\/assets\/audio\/piano\/(piano|cordas|violino-solo|xilofone)\.mp3$/.test(url.pathname)&&!req.headers.has('range');
  if(!navigation&&!smallAsset&&!pianoSample&&!paginaDemo)return;
  event.respondWith((async()=>{
