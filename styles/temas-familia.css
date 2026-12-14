@@ -1,0 +1,646 @@
+/* A aparência geral usa o mesmo par de tokens nos controles antigos e novos.
+   As páginas de jogos e dos espaços pessoais têm folhas próprias. */
+@font-face {
+    font-family: 'DM Sans Suiri';
+    src: url('../assets/fonts/arcade/dm-sans.woff') format('woff');
+    font-weight: 400 549;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'DM Sans Suiri';
+    src: url('../assets/fonts/arcade/dm-sans-bold.woff') format('woff');
+    font-weight: 550 900;
+    font-display: swap;
+}
+html[data-paisagem="lagoa"] {
+    --v73-bg: #edf7f6;
+    --v73-surface: #fff;
+    --v73-surface2: #e0f2ef;
+    --v73-ink: #102f39;
+    --v73-muted: #43616b;
+    --v73-line: #c3e0df;
+    --v73-accent: #006a68;
+    --v73-accent2: #00617a;
+    --sf-ceu: #baebfa;
+    --sf-horizonte: #ffdf9e;
+    --sf-nuvem: #fffcf0b8;
+    --sf-longe: #95b9b1;
+    --sf-morro: #579e9b;
+    --sf-mata: #187576;
+    --sf-orla: #094d58;
+    --sf-agua: #82d7cc;
+    --sf-onda: #10979f;
+    --sf-janela: #245b68;
+    --sf-ave: #1c555d;
+    --sf-luz: #fffbdc;
+}
+html[data-paisagem="lagoa"][data-theme="dark"] {
+    --v73-bg: #081a27;
+    --v73-surface: #102b3b;
+    --v73-surface2: #1a3949;
+    --v73-ink: #edfcff;
+    --v73-muted: #b3cfda;
+    --v73-line: #2d5261;
+    --v73-accent: #78ebcf;
+    --v73-accent2: #76cdf2;
+    --sf-ceu: #13364f;
+    --sf-horizonte: #786498;
+    --sf-nuvem: #a3dfff29;
+    --sf-longe: #495681;
+    --sf-morro: #294969;
+    --sf-mata: #103955;
+    --sf-orla: #062031;
+    --sf-agua: #347e95;
+    --sf-onda: #104363;
+    --sf-janela: #ffde74;
+    --sf-ave: #b9d6ee;
+    --sf-luz: #fff4ba;
+}
+html[data-paisagem="jardim"] {
+    --v73-bg: #fff4ed;
+    --v73-surface: #fffdfa;
+    --v73-surface2: #fbe7e1;
+    --v73-ink: #4a2334;
+    --v73-muted: #75515b;
+    --v73-line: #efd4c7;
+    --v73-accent: #aa3450;
+    --v73-accent2: #a83d2b;
+    --sf-ceu: #ffd9cd;
+    --sf-horizonte: #fff3b1;
+    --sf-nuvem: #fffaeda8;
+    --sf-longe: #f6b488;
+    --sf-morro: #dda177;
+    --sf-mata: #92aa66;
+    --sf-campo: #b4bf63;
+    --sf-orla: #346d50;
+    --sf-folha: #518450;
+}
+html[data-paisagem="jardim"][data-theme="dark"] {
+    --v73-bg: #21141f;
+    --v73-surface: #352231;
+    --v73-surface2: #492e3d;
+    --v73-ink: #fff3ed;
+    --v73-muted: #e6c2c7;
+    --v73-line: #684555;
+    --v73-accent: #ffa6b2;
+    --v73-accent2: #ffc086;
+    --sf-ceu: #432542;
+    --sf-horizonte: #c65c70;
+    --sf-nuvem: #ffb8a324;
+    --sf-longe: #873b65;
+    --sf-morro: #65385e;
+    --sf-mata: #303758;
+    --sf-campo: #445269;
+    --sf-orla: #1a2d3c;
+    --sf-folha: #42746a;
+}
+html[data-paisagem="orbita"] {
+    --v73-bg: #f2f1ff;
+    --v73-surface: #fefeff;
+    --v73-surface2: #e9e6fc;
+    --v73-ink: #231c48;
+    --v73-muted: #5e567c;
+    --v73-line: #d9d4f4;
+    --v73-accent: #6241b1;
+    --v73-accent2: #414aa9;
+    --sf-ceu: #d6ccff;
+    --sf-horizonte: #ac9ceb;
+    --sf-longe: #e4ccff;
+    --sf-morro: #f9d9f4;
+    --sf-mata: #8e81da;
+    --sf-orla: #5c57ba;
+    --sf-anel: #fff9eb;
+}
+html[data-paisagem="orbita"][data-theme="dark"] {
+    --v73-bg: #111027;
+    --v73-surface: #201e40;
+    --v73-surface2: #302d55;
+    --v73-ink: #f6f2ff;
+    --v73-muted: #c6c1e6;
+    --v73-line: #47416c;
+    --v73-accent: #d8b6ff;
+    --v73-accent2: #a8bcff;
+    --sf-ceu: #292251;
+    --sf-horizonte: #514190;
+    --sf-longe: #8354b2;
+    --sf-morro: #6855bb;
+    --sf-mata: #40377d;
+    --sf-orla: #272456;
+    --sf-anel: #ffe2a2;
+}
+
+html[data-paisagem][data-theme] {
+    --v73-contrast: #fff;
+    --v73-shadow: 0 5px 18px color-mix(in srgb, var(--v73-accent) 6%, transparent);
+    --sf-gradiente: linear-gradient(116deg, var(--v73-accent), var(--v73-accent2));
+    --cor-fundo: var(--v73-bg);
+    --bg-ouro-degrade: none;
+    --cor-primaria: var(--v73-accent);
+    --cor-primaria-hover: var(--v73-accent2);
+    --cor-primaria-suave: var(--v73-surface2);
+    --cor-botao: var(--v73-accent);
+    --texto-principal: var(--v73-ink);
+    --cor-texto: var(--v73-ink);
+    --texto-secundario: var(--v73-muted);
+    --texto-suave: var(--v73-muted);
+    --suiri-text-muted-light: var(--v73-muted);
+    --suiri-focus: var(--v73-accent);
+    --suiri-muted: var(--v73-muted);
+    --suiri-surface-light: var(--v73-surface);
+    --suiri-surface: var(--v73-surface);
+    --suiri-surface-secondary-light: var(--v73-surface2);
+    --suiri-surface-subtle: var(--v73-bg);
+    --suiri-outline: var(--v73-line);
+    --pastel-card: var(--v73-surface);
+    --suiri-border-light: var(--v73-line);
+    --suiri-border: var(--v73-line);
+    --borda-delicada: var(--v73-line);
+    --borda-foco: var(--v73-accent);
+    --input-bg: var(--v73-surface);
+    --fin-ink: var(--v73-ink);
+    --fin-muted: var(--v73-muted);
+    --fin-line: var(--v73-line);
+    --fin-surface: var(--v73-surface2);
+    --fin-heading: linear-gradient(120deg, var(--v73-surface), var(--v73-surface2));
+    --fin-plus: var(--v73-accent);
+    --fin-plus-bg: var(--v73-surface2);
+    accent-color: var(--v73-accent);
+    background: var(--v73-bg) !important;
+}
+html[data-paisagem][data-theme="dark"] {
+    --v73-contrast: var(--v73-bg);
+    --v73-shadow: 0 6px 18px #0002;
+    --input-bg: var(--v73-surface2);
+}
+html[data-paisagem] body:not(.modo-kids-ativo) {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--sf-ceu) 47%, var(--v73-bg)), var(--v73-bg) 420px) !important;
+    color: var(--v73-ink) !important;
+}
+html[data-paisagem] :is(#tela-login, #painel-adulto-container, #barra-navegacao-principal, #modal-suiri-config),
+html[data-paisagem] :is(#tela-login, #painel-adulto-container, #barra-navegacao-principal, #modal-suiri-config) :where(button, h1, h2, h3, h4, p, strong, label, span, input, select, textarea, small, summary, a) {
+    font-family: 'DM Sans Suiri', system-ui, sans-serif;
+}
+
+/* Cabeçalho contínuo até a linha do horizonte. */
+html[data-paisagem][data-theme] body #cabecalho-topo-usuario {
+    padding: 0 !important;
+    display: flex;
+    overflow: hidden;
+    background: var(--sf-ceu) !important;
+    border: 1px solid var(--v73-line) !important;
+    box-shadow: var(--v73-shadow) !important;
+    backdrop-filter: none;
+}
+#cabecalho-topo-usuario .usuario-card-linha {
+    padding: 14px 16px 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--v73-surface) 58%, var(--sf-ceu)), var(--sf-ceu) 83%);
+}
+html[data-paisagem][data-theme] body #cabecalho-topo-usuario :is(#nome-membro-topo, #nome-familia-topo, .header-logo-container > span, .avatar-trocar-label) {
+    color: var(--v73-ink) !important;
+}
+html[data-paisagem] body #cabecalho-topo-usuario #nome-membro-topo {
+    font-size: 16px !important;
+}
+html[data-paisagem] body #cabecalho-topo-usuario #nome-familia-topo {
+    font-size: 12px !important;
+    overflow-wrap: anywhere;
+}
+html[data-paisagem][data-theme] body #cabecalho-topo-usuario .avatar-trocar-label {
+    font-size: 9px !important;
+}
+html[data-paisagem][data-theme] body #cabecalho-topo-usuario #img-avatar-topo {
+    width: 48px !important;
+    height: 48px !important;
+    border-color: var(--v73-surface) !important;
+    background: var(--v73-surface);
+    filter: none !important;
+}
+html[data-paisagem] body #cabecalho-topo-usuario #img-avatar-topo[src*="icons-modern/"] {
+    padding: 10px;
+    background: #fff;
+}
+html[data-paisagem][data-theme] body #cabecalho-topo-usuario #btn-sino-notificacoes-topo {
+    background: var(--v73-surface) !important;
+    color: var(--v73-accent) !important;
+    border-color: var(--v73-line) !important;
+    width: 32px !important;
+    height: 32px !important;
+    top: -6px !important;
+    right: -6px !important;
+}
+.sf-cena, .sf-cena > svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 360 / 88;
+    overflow: hidden;
+    pointer-events: none;
+}
+.sf-cena { background: var(--sf-ceu); }
+html[data-theme="light"] .sf-noite, html[data-theme="dark"] .sf-dia { display: none; }
+html[data-paisagem][data-theme] body #suiri-abrir-temas {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    box-shadow: none !important;
+    border-radius: 0;
+    background: var(--sf-ceu) !important;
+    cursor: pointer;
+}
+html[data-paisagem] body #suiri-abrir-temas:focus-visible { outline-offset: -4px !important; }
+html[data-paisagem] body #suiri-abrir-temas .sf-legenda {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: white !important;
+    background: #10192bd9 !important;
+    padding: 5px 10px;
+    border: 1px solid #ffffff65;
+    border-radius: 16px;
+}
+html[data-paisagem] body #cabecalho-topo-usuario .usuario-card-atalhos {
+    gap: 6px;
+    border: 0;
+    margin: 0;
+    padding: 6px 10px;
+    background: var(--v73-surface) !important;
+}
+html[data-paisagem][data-theme] body #cabecalho-topo-usuario .usuario-card-atalhos button {
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--v73-ink) !important;
+    min-height: 44px !important;
+}
+html[data-paisagem] body #cabecalho-topo-usuario .usuario-card-atalhos button span {
+    font-size: 12px !important;
+    color: inherit !important;
+}
+html[data-paisagem][data-theme="dark"] body #cabecalho-topo-usuario .usuario-card-atalhos button img {
+    filter: brightness(0) invert(1) !important;
+}
+@media (max-width: 359px) {
+    #cabecalho-topo-usuario .usuario-card-linha { padding-inline: 10px; }
+    html[data-paisagem] body #cabecalho-topo-usuario #nome-membro-topo { font-size: 14px !important; }
+    html[data-paisagem] body #cabecalho-topo-usuario .usuario-card-atalhos button { gap: 4px; }
+    html[data-paisagem] #painel-adulto-container .sf-filtros-missoes button { padding-inline: 2px !important; font-size: 11px !important; }
+}
+
+/* O seletor é também a prévia animada. */
+html[data-paisagem] #modal-suiri-config .modal-conteudo,
+html[data-paisagem] #modal-suiri-config .modal-header {
+    background: var(--v73-surface) !important;
+    border-color: var(--v73-line) !important;
+    color: var(--v73-ink) !important;
+}
+html[data-paisagem] #modal-suiri-config .modal-header h3 {
+    color: var(--v73-ink) !important;
+    font-size: 19px;
+}
+html[data-paisagem] #modal-suiri-config .modal-header button {
+    background: var(--v73-surface2) !important;
+    color: var(--v73-ink) !important;
+}
+#suiri-aparencia {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--v73-line);
+}
+#suiri-aparencia .sf-cena { border-radius: 16px; }
+.sf-opcoes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+}
+html[data-paisagem] #suiri-aparencia .sf-opcoes button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 65px;
+    padding: 6px 1px;
+    border-radius: 14px;
+    border: 1px solid var(--v73-line);
+    background: var(--v73-surface) !important;
+    color: var(--v73-ink) !important;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.sf-opcoes svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.85;
+}
+html[data-paisagem] #suiri-aparencia .sf-opcoes [aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--sf-gradiente) !important;
+    color: var(--v73-contrast) !important;
+    position: relative;
+}
+#suiri-aparencia .sf-opcoes [aria-pressed="true"]::after {
+    content: '';
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 7px;
+    height: 4px;
+    transform: rotate(-45deg);
+    border-left: 2px solid;
+    border-bottom: 2px solid;
+}
+.sf-ajuste {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+html[data-paisagem] .sf-ajuste label { margin: 0; white-space: nowrap; font: inherit; color: inherit; }
+html[data-paisagem] #suiri-aparencia #suiri-config-tema {
+    appearance: auto;
+    width: min(100%, 214px);
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    border: 1px solid var(--v73-line) !important;
+    background: var(--v73-surface2) !important;
+    color: var(--v73-ink) !important;
+    padding: 6px;
+    font-weight: 600;
+    font-size: 14px !important;
+}
+html[data-paisagem] body #suiri-animacoes {
+    width: 52px;
+    flex: none;
+    height: 44px;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    background: transparent !important;
+    cursor: pointer;
+    position: relative;
+}
+#suiri-animacoes::before, #suiri-animacoes::after {
+    position: absolute;
+    content: '';
+    left: 0;
+    top: 8px;
+    width: 52px;
+    height: 28px;
+    border-radius: 24px;
+    background: var(--v73-muted);
+}
+#suiri-animacoes::after {
+    left: 4px;
+    top: 12px;
+    height: 20px;
+    width: 20px;
+    background: var(--v73-surface);
+    box-shadow: 0 1px 3px #0003;
+}
+#suiri-animacoes[aria-checked="true"]::before { background: var(--v73-accent); }
+#suiri-animacoes[aria-checked="true"]::after { transform: translateX(24px); }
+#suiri-animacoes:disabled { opacity: .68; cursor: default; }
+#suiri-aviso-movimento { margin: -6px 0 0; }
+#suiri-aviso-movimento[hidden] { display: none; }
+#modal-suiri-config .modal-conteudo > .btn-secundario { margin: 6px 0 0; width: 100%; }
+#suiri-offline-status { font-size: 14px; }
+
+/* Controles compartilhados. As cores de valores, avisos e erros mantêm seu significado. */
+html[data-paisagem][data-theme] body:not(.modo-kids-ativo) :is(.btn-principal, .suiri-download-android-link) {
+    background: var(--sf-gradiente) !important;
+    border-color: transparent !important;
+    color: var(--v73-contrast) !important;
+    box-shadow: var(--v73-shadow) !important;
+}
+html[data-paisagem][data-theme] body:not(.modo-kids-ativo) .btn-secundario {
+    background: var(--v73-surface) !important;
+    border-color: var(--v73-line) !important;
+    color: var(--v73-ink) !important;
+    box-shadow: 0 1px 2px #09162908 !important;
+}
+html[data-paisagem][data-theme] body:not(.modo-kids-ativo) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"]),textarea,select) {
+    background-color: var(--input-bg) !important;
+    color: var(--v73-ink) !important;
+    border-color: var(--v73-line) !important;
+}
+html[data-paisagem] body:not(.modo-kids-ativo) :is(input,textarea)::placeholder {
+    color: var(--v73-muted) !important;
+    opacity: 1;
+}
+html[data-paisagem][data-theme] body :is(#tela-login, #painel-adulto-container) :is(.cartao-geral, .painel-missoes-unificado, .btn-atalho-rapido-card) {
+    background: var(--v73-surface) !important;
+    color: var(--v73-ink) !important;
+    border-color: var(--v73-line) !important;
+    box-shadow: var(--v73-shadow) !important;
+}
+html[data-paisagem] #painel-adulto-container .j-atalho, html[data-paisagem] #jornada {
+    --j-tinta: var(--v73-ink);
+    --j-forte: var(--v73-accent);
+    --j-clara: var(--v73-surface2);
+    --j-borda: var(--v73-line);
+    --j-fundo: var(--v73-bg);
+    --j-papel: var(--v73-surface);
+    --j-texto: var(--v73-muted);
+}
+html[data-paisagem] body #jornada button:is([aria-pressed="true"],.j-primary),
+html[data-paisagem] body #jornada .j-dia[data-n="3"] span { color: var(--v73-contrast) !important; }
+html[data-paisagem] #lista-membros-cadastrados h4 > span:has(img) {
+    background: var(--v73-surface2) !important;
+    border-color: var(--v73-line) !important;
+    color: var(--v73-accent) !important;
+}
+html[data-paisagem] #lista-membros-cadastrados strong[style*="--cor-sucesso"] { color: var(--v73-accent) !important; }
+html[data-paisagem][data-theme] body #secao-financeiro .box-carteira-topo {
+    --carteira-texto: var(--v73-ink);
+    --carteira-suave: var(--v73-muted);
+    --carteira-borda: var(--v73-line);
+    --carteira-vidro: var(--v73-surface);
+    background: linear-gradient(125deg, var(--sf-ceu), var(--v73-surface2)) !important;
+    box-shadow: var(--v73-shadow);
+}
+html[data-paisagem][data-theme] body #painel-adulto-container .cartao-geral .cartao-geral {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+html[data-paisagem][data-theme] body #painel-adulto-container .sf-filtros-missoes {
+    background: var(--v73-surface2) !important;
+}
+html[data-paisagem] #secao-inicio :is(.sf-titulo-metas,#lbl-metas-ano-porcentagem) { color: var(--v73-accent) !important; }
+html[data-paisagem] #secao-inicio #barra-metas-ano-fill { background: var(--sf-gradiente) !important; }
+html[data-paisagem] #painel-adulto-container :is(.btn-atalho-rapido-card span, [style*="color: #0f172a"], [style*="color:#0f172a"]) { color: var(--v73-ink) !important; }
+html[data-paisagem] #painel-adulto-container :is([style*="color: #64748b"], [style*="color: #94a3b8"], .descricao-filtro-missoes) { color: var(--v73-muted) !important; }
+html[data-paisagem] #painel-adulto-container :is(span, h3, strong):is([style*="color: #f97316"], [style*="color:#f97316"], [style*="color:#ea580c"], [style*="color: #ea580c"]) { color: var(--v73-accent) !important; }
+html[data-paisagem] #painel-adulto-container :is(.btn-principal,.btn-secundario) :is(span, strong) { color: inherit !important; }
+html[data-paisagem][data-theme] body #barra-navegacao-principal {
+    background: var(--v73-surface) !important;
+    border: 1px solid var(--v73-line) !important;
+    box-shadow: 0 6px 26px #07192624 !important;
+}
+html[data-paisagem][data-theme] body #barra-navegacao-principal :is(.bottom-nav-list,.bottom-nav-item) {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+html[data-paisagem][data-theme] body #barra-navegacao-principal .bottom-nav-item span {
+    color: var(--v73-muted) !important;
+}
+html[data-paisagem][data-theme] body #barra-navegacao-principal .bottom-nav-item.ativo {
+    border-radius: 18px !important;
+    background: var(--v73-surface2) !important;
+}
+html[data-paisagem][data-theme] body #barra-navegacao-principal .bottom-nav-item.ativo span {
+    color: var(--v73-accent) !important;
+}
+html[data-paisagem][data-theme] body #barra-navegacao-principal .bottom-nav-item img { opacity: .8 !important; }
+html[data-paisagem][data-theme] body #barra-navegacao-principal .bottom-nav-item.ativo img { opacity: 1 !important; }
+html[data-paisagem][data-theme] body #pilula-frase-filosofica blockquote {
+    color: var(--v73-ink) !important;
+    background: var(--v73-surface2) !important;
+    border-color: var(--v73-accent) !important;
+    box-shadow: none !important;
+}
+html[data-paisagem] body #pilula-frase-filosofica cite { color: var(--v73-muted) !important; }
+
+.sf-boas-vindas {
+    overflow: hidden;
+    background: var(--sf-ceu);
+    padding-top: 18px;
+    margin: -32px -24px 20px;
+    border-radius: 26px 26px 0 0;
+}
+#tela-login .sf-boas-vindas h1 {
+    margin: 0;
+    font-size: 36px;
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -1.4px;
+}
+#tela-login #lbl-subtitulo-login {
+    display: block;
+    margin: 5px 0 0;
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+html[data-paisagem] #tela-login :is(.sf-boas-vindas, .sf-boas-vindas h1, #lbl-subtitulo-login) {
+    background: var(--sf-ceu) !important;
+    color: var(--v73-ink) !important;
+}
+html[data-paisagem] #tela-login .cartao-geral > div:has([onclick*="alternarAbaLoginCadastro"]) {
+    background: var(--v73-surface2) !important;
+    border-color: var(--v73-line) !important;
+}
+html[data-paisagem] #tela-login [onclick*="abrirModalRecuperarSenha"] { color: var(--v73-accent) !important; }
+
+/* No máximo uma paisagem visível se move. Os ciclos só mudam transform e opacidade. */
+@media (prefers-reduced-motion: no-preference) {
+    html[data-movimento="ativo"] .sf-cena > svg { animation: sf-surgir .42s ease-out; }
+    html[data-movimento="ativo"] .sf-cena g[class^="sf-"] {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+    html[data-movimento="ativo"] .sf-brisa { animation: sf-brisa 11s ease-in-out infinite alternate; }
+    html[data-movimento="ativo"] .sf-cintilar { animation: sf-cintilar 2.3s ease-in-out infinite alternate; }
+    html[data-movimento="ativo"] .sf-veleiro {
+        animation: sf-veleiro 4.2s ease-in-out infinite;
+        transform-origin: 50% 92% !important;
+    }
+    html[data-movimento="ativo"] .sf-reflexo { animation: sf-reflexo 2s ease-in-out infinite alternate; }
+    html[data-movimento="ativo"] .sf-gaivotas { animation: sf-gaivotas 8s ease-in-out infinite alternate; }
+    html[data-movimento="ativo"] .sf-ramo {
+        animation: sf-ramo 3.6s ease-in-out infinite alternate;
+        transform-origin: bottom center !important;
+    }
+    html[data-movimento="ativo"] .sf-petalas { animation: sf-petalas 5s ease-in-out infinite; }
+    html[data-movimento="ativo"] .sf-borboleta { animation: sf-borboleta 6s ease-in-out infinite; }
+    html[data-movimento="ativo"] .sf-asas { animation: sf-asas .48s ease-in-out infinite alternate; }
+    html[data-movimento="ativo"] .sf-lua { animation: sf-lua 4.5s ease-in-out infinite alternate; }
+    html[data-movimento="ativo"] .sf-planeta { animation: sf-planeta 6s ease-in-out infinite alternate; }
+    html[data-movimento="ativo"] .sf-satelite { animation: sf-satelite 8s ease-in-out infinite alternate; }
+    html[data-movimento="ativo"] .sf-cometa { animation: sf-cometa 6s ease-in-out infinite; }
+    .sf-cena.sf-fora-da-tela *, body:has(#modal-suiri-config:not(.oculto)) #suiri-abrir-temas .sf-cena * {
+        animation-play-state: paused !important;
+    }
+    html[data-movimento="ativo"] #barra-navegacao-principal .bottom-nav-item.ativo img,
+    html[data-movimento="ativo"] .sf-opcoes button[aria-pressed="true"] svg {
+        animation: sf-salto .44s ease-out;
+    }
+    html[data-movimento="ativo"] :is(#painel-adulto-container, #modal-suiri-config) :is(.usuario-card-atalhos button, .sf-opcoes button, .sf-legenda, .j-atalho) {
+        transition: scale .18s ease, background-color .2s ease;
+    }
+    html[data-movimento="ativo"] :is(.usuario-card-atalhos button, .sf-opcoes button, #suiri-abrir-temas, .j-atalho):active { scale: .965; }
+    html[data-movimento="ativo"] .sf-opcoes button:hover,
+    html[data-movimento="ativo"] #suiri-abrir-temas:hover .sf-legenda { scale: 1.04; }
+    html[data-movimento="ativo"] .fin-painel[open] > .fin-resumo::after { animation: sf-salto .36s ease; }
+    #suiri-animacoes::after { transition: transform .2s ease; }
+}
+@keyframes sf-surgir {
+    from { opacity: .4; transform: translateY(3px) scale(1.02); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes sf-brisa { from { transform: translateX(-7px); } to { transform: translateX(9px); } }
+@keyframes sf-cintilar { from { opacity: .32; } to { opacity: 1; } }
+@keyframes sf-veleiro {
+    0%,100% { transform: translate(-2px, 0) rotate(-3deg); }
+    32% { transform: translate(1px, -2px) rotate(1.5deg); }
+    62% { transform: translate(3px, 1px) rotate(3deg); }
+    84% { transform: translate(-1px, -1px) rotate(-1deg); }
+}
+@keyframes sf-reflexo {
+    from { opacity: .54; transform: translateX(-3px) scaleX(.88); }
+    to { opacity: 1; transform: translateX(3px) scaleX(1.12); }
+}
+@keyframes sf-gaivotas {
+    from { transform: translate(-13px, 1px); }
+    45% { transform: translate(0, -5px); }
+    to { transform: translate(21px, 1px); }
+}
+@keyframes sf-ramo { from { transform: skewX(-4deg); } to { transform: skewX(5deg); } }
+@keyframes sf-petalas {
+    0% { opacity: 0; transform: translate(-20px, -12px); }
+    15%,70% { opacity: 1; }
+    50% { transform: translate(0, 5px) rotate(-3deg); }
+    100% { opacity: 0; transform: translate(24px, 34px) rotate(4deg); }
+}
+@keyframes sf-borboleta {
+    0%,100% { transform: translate(-16px, 4px) rotate(5deg); }
+    28% { transform: translate(5px,-11px) rotate(16deg); }
+    56% { transform: translate(31px, 2px) rotate(24deg); }
+    78% { transform: translate(18px, 14px) rotate(-12deg); }
+}
+@keyframes sf-asas { from { transform: scaleX(.42); } to { transform: scaleX(1); } }
+@keyframes sf-lua { from { transform: translate(-4px, 3px); } to { transform: translate(5px, -7px); } }
+@keyframes sf-planeta { from { transform: translateY(3px) rotate(-3deg); } to { transform: translateY(-4px) rotate(6deg); } }
+@keyframes sf-satelite { from { transform: translate(17px, -5px); } to { transform: translate(-19px, 9px); } }
+@keyframes sf-cometa {
+    0%,64% { transform: translate(48px, -20px); opacity: 0; }
+    72% { opacity: .95; }
+    85%,100% { transform: translate(-70px, 35px); opacity: 0; }
+}
+@keyframes sf-salto {
+    0% { translate: 0 2px; scale: .9; }
+    40% { translate: 0 -3px; scale: 1.1; }
+    70% { translate: 0 1px; scale: .99; }
+    100% { translate: none; scale: 1; }
+}

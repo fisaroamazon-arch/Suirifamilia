@@ -41,6 +41,7 @@
 
     // Este script roda antes do carregamento do perfil. Os modelos contêm só a interface inicial.
     const inicio = {
+        paisagem: document.documentElement.dataset.paisagem || 'lagoa',
         app: copiar(campo('tela-app')),
         nav: copiar(campo('barra-navegacao-principal')),
         modais: new Map([...document.querySelectorAll('.modal-overlay[id], dialog[id]')]
@@ -138,6 +139,13 @@
 
         const corpo = documento.body;
         documento.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
+        if (pagina === 'inicio') {
+            documento.documentElement.dataset.paisagem = inicio.paisagem;
+            documento.documentElement.dataset.movimento = 'pausado';
+        } else {
+            delete documento.documentElement.dataset.paisagem;
+            delete documento.documentElement.dataset.movimento;
+        }
         corpo.className = 'tour-cena';
         delete corpo.dataset.arcadeTela;
         const app = modelo.app.cloneNode(true);

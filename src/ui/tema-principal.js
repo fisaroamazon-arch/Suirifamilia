@@ -1,37 +1,98 @@
-/* Aparência compartilhada pelo painel e pelo login. */
+/* A aparência é local ao aparelho, inclusive antes do login. */
 (function () {
-    const chave = 'suiri:v7:aparencia-principal';
+    'use strict';
     const tema = Suiri.theme;
+    const modos = ['automatico', 'claro', 'escuro'];
+    const paisagens = ['lagoa', 'jardim', 'orbita'];
+    const chaveModo = 'suiri:v7:aparencia-principal';
+    const chavePaisagem = 'suiri:v7:paisagem';
+    const chavePausa = 'suiri:v7:pausar-paisagem';
     const sistema = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const reduzir = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const raiz = document.documentElement;
+    const campo = id => document.getElementById(id);
+
+    function ler(chave, opcoes) {
+        try {
+            const valor = localStorage.getItem(chave);
+            if (opcoes.includes(valor)) return valor;
+        } catch {}
+        return opcoes[0];
+    }
+
+    // Mesmo sem espaço para gravação, a escolha vale até sair desta página.
+    let modo = ler(chaveModo, modos);
+    let paisagem = ler(chavePaisagem, paisagens);
+    let pausa = ler(chavePausa, ['0', '1']) === '1';
+
+    function salvar(chave, valor) {
+        try {
+            if (valor === null) localStorage.removeItem(chave);
+            else localStorage.setItem(chave, valor);
+        } catch {
+            window.mostrarToast?.('A aparência mudou apenas nesta sessão.', 'erro');
+        }
+        tema.apply();
+    }
 
     tema.apply = function () {
-        let preferencia = 'automatico';
-        try {
-            const salva = localStorage.getItem(chave);
-            if (salva === 'claro' || salva === 'escuro') preferencia = salva;
-        } catch {}
-        const escuro = preferencia === 'escuro' || (preferencia === 'automatico' && sistema?.matches);
-        const raiz = document.documentElement;
+        const escuro = modo === 'escuro' || (modo === 'automatico' && sistema?.matches);
         const esquema = escuro ? 'dark' : 'light';
         const mudou = raiz.dataset.theme !== esquema;
-        raiz.dataset.theme = esquema;
-        raiz.style.colorScheme = esquema;
-        const seletor = document.getElementById('suiri-config-tema');
-        if (seletor) seletor.value = preferencia;
+        if (mudou) {
+            raiz.dataset.theme = esquema;
+            raiz.style.colorScheme = esquema;
+        }
+        raiz.dataset.paisagem = paisagem;
+        raiz.dataset.movimento = pausa || reduzir?.matches ? 'pausado' : 'ativo';
+        tema.desenharPaisagens?.(paisagem);
+
+        const seletor = campo('suiri-config-tema');
+        if (seletor) {
+            seletor.value = modo;
+            document.querySelectorAll('[data-escolher-paisagem]').forEach(botao => {
+                botao.setAttribute('aria-pressed', String(botao.dataset.escolherPaisagem === paisagem));
+            });
+            const animar = campo('suiri-animacoes');
+            animar.setAttribute('aria-checked', String(raiz.dataset.movimento === 'ativo'));
+            animar.disabled = Boolean(reduzir?.matches);
+            campo('suiri-aviso-movimento').hidden = !reduzir?.matches;
+            if (reduzir?.matches) animar.setAttribute('aria-describedby', 'suiri-aviso-movimento');
+            else animar.removeAttribute('aria-describedby');
+        }
         if (mudou) window.renderizarGraficoCategorias?.();
     };
 
     tema.set = function (preferencia) {
-        try {
-            if (preferencia === 'claro' || preferencia === 'escuro') localStorage.setItem(chave, preferencia);
-            else localStorage.removeItem(chave);
-        } catch {
-            window.mostrarToast?.('Não foi possível salvar a preferência de tema.', 'erro');
-        }
-        tema.apply();
+        modo = modos.includes(preferencia) ? preferencia : 'automatico';
+        salvar(chaveModo, modo === 'automatico' ? null : modo);
+    };
+    tema.escolherPaisagem = function (nome) {
+        if (!paisagens.includes(nome)) return;
+        paisagem = nome;
+        salvar(chavePaisagem, nome);
     };
 
-    if (sistema?.addEventListener) sistema.addEventListener('change', tema.apply);
-    else sistema?.addListener?.(tema.apply);
+    function acompanhar(consulta) {
+        if (consulta?.addEventListener) consulta.addEventListener('change', tema.apply);
+        else consulta?.addListener?.(tema.apply);
+    }
+    acompanhar(sistema);
+    acompanhar(reduzir);
     tema.apply();
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-escolher-paisagem]').forEach(botao => {
+            botao.addEventListener('click', () => tema.escolherPaisagem(botao.dataset.escolherPaisagem));
+        });
+        campo('suiri-animacoes')?.addEventListener('click', () => {
+            pausa = !pausa;
+            salvar(chavePausa, pausa ? '1' : null);
+        });
+        campo('suiri-abrir-temas')?.addEventListener('click', () => {
+            window.abrirConfiguracoesSuiri();
+            campo('modal-suiri-config').querySelector('.modal-conteudo').scrollTop = 0;
+        });
+        tema.apply();
+    });
 })();
