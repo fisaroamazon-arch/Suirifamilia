@@ -1,5 +1,5 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-jornada-v1';
+const CACHE='suiri-family-paisagens-v1';
 const SHELL=[
   "./src/features/personal/jornada.js?v=ed46501cd219",
   "./src/features/personal/jornada-metricas.js?v=51679553a87e",
@@ -10,9 +10,11 @@ const SHELL=[
   "./styles/financas.css?v=61fc75219cc0",
   "./",
   "./index.html",
+  "./styles/temas-familia.css?v=d3191c77d10d",
+  "./src/ui/paisagens.js?v=3b2176ef7cf0",
   "./src/ui/download-android.js?v=9e097e9805cc",
   "./styles/tema-principal.css?v=821dc84ce744",
-  "./src/ui/tema-principal.js?v=9ab0f9a5813c",
+  "./src/ui/tema-principal.js?v=20a4156766f5",
   "./styles/espaco-kids.css?v=86694b279ac4",
   "./manifest.json",
   "./jogos.html",
@@ -149,8 +151,8 @@ const SHELL=[
   "./src/core/realtime.js?v=f81ce057c2e0",
   "./src/features/reports/relatorios.js?v=570fc633037d",
   "./styles/tour.css?v=245b93b4ad66",
-  "./src/features/help/tour-roteiro.js?v=f1b6afa2d666",
-  "./src/features/help/tour.js?v=a75cedc6dd8f",
+  "./src/features/help/tour-roteiro.js?v=59393a255e7f",
+  "./src/features/help/tour.js?v=8561ca38ca49",
   "./src/features/kids/mascote.js?v=54e199567431",
   "./src/features/personal/meu-espaco.js?v=737570a89a4b",
   "./src/features/missions/sugestoes.js?v=633f2cd129e1",

@@ -3,7 +3,7 @@
 <head>
 <script src="src/core/config.js?v=50eb0e2f989b"></script>
 <script src="src/core/foundation.js?v=134013abdc96"></script>
-<script src="src/ui/tema-principal.js?v=9ab0f9a5813c"></script>
+<script src="src/ui/tema-principal.js?v=20a4156766f5"></script>
     <meta charset="UTF-8">
     <script src="src/ui/download-android.js?v=9e097e9805cc" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="styles/tema-principal.css?v=821dc84ce744">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
     <link rel="stylesheet" href="styles/jornada.css?v=6370b0163268">
+    <link rel="stylesheet" href="styles/temas-familia.css?v=d3191c77d10d">
 </head>
 <body>
 
@@ -56,12 +57,10 @@
         <!-- TELA 0: AUTENTICAÇÃO REAL -->
         <section id="tela-login" class="secao-conteudo-app oculto" style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px 10px 40px 10px;">
             <div class="cartao-geral" style="width: 100%; max-width: 420px; text-align: center; margin: 10px auto 20px auto; padding: 32px 24px; border-radius: 28px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);">
-                <div style="margin-bottom: 24px;">
-                    <div style="width: 58px; height: 58px; margin: 0 auto 12px auto; border-radius: 20px; background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(249, 115, 22, 0.2);">
-                        <img src="assets/icons-modern/icone-casa-escopo.svg" alt="Suiri" style="width: 32px; height: 32px; object-fit: contain;">
-                    </div>
-                    <h1 style="font-size: 34px; font-weight: 900; letter-spacing: 0.5px; color: #f97316; text-transform: uppercase; margin: 0; line-height: 1.1;">Suiri</h1>
-                    <span id="lbl-subtitulo-login" style="font-size: 11.5px; font-weight: 800; letter-spacing: 3px; color: #94a3b8; text-transform: uppercase; display: block; margin-top: 6px;">Gestão Familiar</span>
+                <div class="sf-boas-vindas">
+                    <h1>Suíri</h1>
+                    <span id="lbl-subtitulo-login">Gestão Familiar</span>
+                    <div class="sf-cena" data-cenario aria-hidden="true"></div>
                 </div>
                 <div class="suiri-download-android" data-suiri-download-android hidden>
                     <a id="link-apk-android" class="suiri-download-android-link" data-apk-link hidden>Baixar APK para Android</a>
@@ -112,6 +111,10 @@
                             <button type="button" id="btn-sino-notificacoes-topo" aria-label="Notificações" onclick="event.stopPropagation();window.abrirModalNotificacoesGerais()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9m-4 13h-2"/></svg><span id="indicador-notificacao-ponto" class="oculto"></span></button>
                         </div>
                     </div>
+                    <button id="suiri-abrir-temas" type="button" aria-label="Temas e aparência" aria-haspopup="dialog" aria-controls="modal-suiri-config">
+                        <span class="sf-cena" data-cenario aria-hidden="true"></span>
+                        <span class="sf-legenda"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c4 0 .4-5 4.5-5H18c5.5 0 4.8-13-6-13Z"/><g fill="currentColor" stroke="none"><circle cx="7.5" cy="10" r="1.45"/><circle cx="12" cy="7" r="1.45"/><circle cx="16.8" cy="9.5" r="1.45"/><circle cx="7.8" cy="15" r="1.45"/></g></svg>Temas</span>
+                    </button>
                     <nav class="usuario-card-atalhos" aria-label="Atalhos do lar">
                         <button type="button" onclick="window.abrirModalPilulaDia()"><img src="assets/icons-modern/icone-lampada-pense.svg" alt=""><span>Pense</span></button>
                         <button type="button" onclick="window.abrirModalRankingEquipe()"><img src="assets/icons-modern/icone-loja.svg" alt=""><span>Loja</span></button>
@@ -182,12 +185,12 @@
                 <section id="secao-inicio" class="secao-conteudo-app">
                     <button type="button" class="j-atalho" data-j="coletiva" data-j-destaque hidden><span>Veja a semana do seu lar<small>Contribuições da última semana</small></span></button>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px; gap: 8px;">
-                        <div style="display:flex; background:#f1f5f9; padding:4px; border-radius:14px; flex:1;">
+                        <div class="sf-filtros-missoes" style="display:flex; background:#f1f5f9; padding:4px; border-radius:14px; flex:1;">
                             <button id="btn-filtro-missao-todas" class="btn-filtro-missao ativo" style="flex:1; border:none; box-shadow:none; padding:8px; border-radius:10px; font-size:12px; color:#0f172a; font-weight:800;" onclick="window.filtrarMissoesPorAba('todas')">Todas</button>
                             <button id="btn-filtro-missao-minhas" class="btn-filtro-missao" style="flex:1; border:none; box-shadow:none; padding:8px; border-radius:10px; font-size:12px; background:transparent;" onclick="window.filtrarMissoesPorAba('minhas')">Minhas</button>
                         </div>
                         <div style="display:flex; gap:6px;">
-                            <button type="button" class="btn-secundario" style="padding:8px 12px; border-radius:12px;" onclick="window.abrirModalSugestoes()" title="Sugestões"><img src="assets/icons-modern/icone-lampada-pense.svg" style="width:16px;"></button>
+                            <button type="button" class="btn-secundario" style="padding:8px 12px; border-radius:12px;" onclick="window.abrirModalSugestoes()" title="Sugestões" aria-label="Sugestões"><img src="assets/icons-modern/icone-lampada-pense.svg" alt="" style="width:16px;"></button>
                             <button type="button" class="btn-principal" style="padding:8px 14px; border-radius:12px; font-size:13px;" onclick="document.getElementById('modal-nova-missao').classList.remove('oculto')">+ Tarefa</button>
                         </div>
                     </div>
@@ -240,7 +243,7 @@
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                             <div style="display: flex; align-items: center; gap: 7px;">
                                 <img src="assets/icons-modern/icones-missao.svg" alt="Metas" style="width: 18px;">
-                                <span style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: #10b981;">Planos & Metas do Ano</span>
+                                <span class="sf-titulo-metas" style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: #10b981;">Planos & Metas do Ano</span>
                             </div>
                             <button type="button" class="btn-secundario" style="padding: 4px 9px; font-size: 10.5px; border-radius: 8px;" onclick="window.abrirModalMetasAnuais()">Ver Todos</button>
                         </div>
@@ -746,8 +749,43 @@
     </div>
 </div>
 
+<div id="modal-suiri-nova-senha" class="modal-overlay oculto"><div class="modal-conteudo"><h3>Definir nova senha</h3><label for="suiri-nova-senha">Nova senha</label><input id="suiri-nova-senha" type="password" autocomplete="new-password" minlength="8"><button type="button" class="btn-principal" onclick="window.salvarNovaSenhaSuiri()">Salvar senha</button></div></div>
+
+</main>
+
 <div id="modal-suiri-config" class="modal-overlay oculto"><div class="modal-conteudo modal-bottom-sheet">
  <div class="modal-header"><h3>Configurações</h3><button type="button" aria-label="Fechar configurações" onclick="Suiri.closeModal('modal-suiri-config')">✕</button></div>
+ <section id="suiri-aparencia" aria-labelledby="sf-titulo">
+    <h4 id="sf-titulo">Aparência</h4>
+    <div class="sf-cena" data-cenario aria-hidden="true"></div>
+    <div class="sf-opcoes" role="group" aria-label="Tema">
+        <button type="button" data-escolher-paisagem="lagoa" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12a5 5 0 0 1 10 0M12 3v1m7 1-1 1M5 5l1 1M2 12h2m16 0h2M2 16q2.5-2 5 0t5 0 5 0 5 0M2 20q2.5-2 5 0t5 0 5 0 5 0"/></svg>
+            Lagoa
+        </button>
+        <button type="button" data-escolher-paisagem="jardim" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18c-5.4 0-8-3.5-9-9q5-.2 7 3m2 6c5.4 0 8-3.5 9-9q-5-.2-7 3M12 18Q5 11 12 3q7 8 0 15Zm0 0v3"/></svg>
+            Jardim
+        </button>
+        <button type="button" data-escolher-paisagem="orbita" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12Q-3 20 8 16c5-1.7 11-5.1 13-8q2-3-4-2"/></svg>
+            Órbita
+        </button>
+    </div>
+    <div class="sf-ajuste">
+        <label for="suiri-config-tema">Modo</label>
+        <select id="suiri-config-tema" onchange="Suiri.theme.set(this.value)">
+            <option value="automatico">Automático (sistema)</option>
+            <option value="claro">Claro</option>
+            <option value="escuro">Escuro</option>
+        </select>
+    </div>
+    <div class="sf-ajuste">
+        <span id="sf-rotulo-movimento">Animações do tema</span>
+        <button type="button" id="suiri-animacoes" role="switch" aria-checked="true" aria-labelledby="sf-rotulo-movimento"></button>
+    </div>
+    <p id="suiri-aviso-movimento" class="suiri-hint" hidden>O aparelho está configurado para reduzir o movimento.</p>
+ </section>
  <section class="suiri-atualizacoes" aria-labelledby="suiri-atualizacoes-titulo">
     <h4 id="suiri-atualizacoes-titulo">Atualizações</h4>
     <p id="suiri-versao-interface" class="suiri-hint"></p>
@@ -762,19 +800,10 @@
  <p id="suiri-offline-status" role="status"></p><button type="button" class="btn-secundario" onclick="window.processarFilaOffline().catch(Suiri.notifyError)">Sincronizar pendências</button>
  <p class="suiri-hint">As alterações de foto e as demais gravações exigem conexão. Notificações em segundo plano dependem de configuração do serviço de envio.</p>
  <p class="suiri-hint">Dados pessoais antigos sem identificação foram preservados neste aparelho. Eles não são associados automaticamente a outra pessoa.</p>
- <label for="suiri-config-tema">Aparência</label>
- <select id="suiri-config-tema" onchange="Suiri.theme.set(this.value)">
-    <option value="automatico">Automático (sistema)</option>
-    <option value="claro">Modo claro</option>
-    <option value="escuro">Modo escuro</option>
- </select>
  <button type="button" class="btn-secundario" onclick="Suiri.closeModal('modal-suiri-config'); window.abrirAvisoPrivacidade()">Privacidade dos dados</button>
  <button type="button" class="btn-secundario" onclick="window.exportarDadosLocaisSuiri()">Exportar dados locais antigos</button>
  <button type="button" class="btn-secundario" onclick="window.importarDadosLocaisSuiri()">Importar meus dados antigos</button><p class="suiri-hint"><a href="docs/LEIA_PRIMEIRO.html" target="_blank" rel="noopener">Guia desta versão</a></p>
 </div></div>
-<div id="modal-suiri-nova-senha" class="modal-overlay oculto"><div class="modal-conteudo"><h3>Definir nova senha</h3><label for="suiri-nova-senha">Nova senha</label><input id="suiri-nova-senha" type="password" autocomplete="new-password" minlength="8"><button type="button" class="btn-principal" onclick="window.salvarNovaSenhaSuiri()">Salvar senha</button></div></div>
-
-</main>
 
     <!-- BARRA DE NAVEGAÇÃO FLUTUANTE INFERIOR (C/ EMOJIS ORGÂNICOS) -->
     <nav class="bottom-nav-fixa-inferior" id="barra-navegacao-principal" aria-label="Navegação principal">
@@ -1777,8 +1806,9 @@
         </section>
     </dialog>
 
-    <script src="src/features/help/tour-roteiro.js?v=f1b6afa2d666"></script>
-    <script src="src/features/help/tour.js?v=a75cedc6dd8f"></script>
+    <script src="src/ui/paisagens.js?v=3b2176ef7cf0"></script>
+    <script src="src/features/help/tour-roteiro.js?v=59393a255e7f"></script>
+    <script src="src/features/help/tour.js?v=8561ca38ca49"></script>
     <!-- Scripts Modulares -->
     <script src="src/core/session.js?v=bb75737fe77b"></script>
 <script src="src/core/offline.js?v=63b990511789"></script>
