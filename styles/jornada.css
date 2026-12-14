@@ -1,0 +1,382 @@
+/* O diálogo mantém o contraste mesmo nos temas dos espaços pessoais. */
+#jornada,
+.j-atalho {
+  --j-tinta: #153b37;
+  --j-forte: #146257;
+  --j-clara: #e0f2eb;
+  --j-borda: #ccdeda;
+  --j-fundo: #f5faf8;
+  --j-papel: #fff;
+  --j-texto: #43615d;
+}
+html.j-feminino :is(#jornada, .j-atalho) {
+  --j-tinta: #442953;
+  --j-forte: #76396d;
+  --j-clara: #f8e6f3;
+  --j-borda: #e5d2e3;
+  --j-fundo: #fff8fc;
+  --j-texto: #64465e;
+}
+html[data-console='playstation'] :is(#jornada, .j-atalho) {
+  --j-forte: #25488a;
+  --j-clara: #e2efff;
+  --j-tinta: #173763;
+  --j-fundo: #f5f9ff;
+  --j-texto: #425777;
+}
+html[data-console='xbox'] :is(#jornada, .j-atalho) {
+  --j-forte: #215e3e;
+  --j-clara: #dcf6db;
+}
+html[data-women-mode='foco'] :is(#jornada, .j-atalho) {
+  --j-forte: #563a79;
+  --j-clara: #f3eafd;
+}
+html body button.j-atalho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--j-papel) !important;
+  color: var(--j-tinta) !important;
+  border: 1px solid var(--j-borda);
+  border-radius: 18px;
+  text-align: left;
+  box-shadow: 0 3px 12px #14383109;
+  padding: 14px 16px;
+  min-height: 52px;
+  width: 100%;
+  margin: 0 0 14px;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.j-atalho:before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  flex: none;
+  border: 4px solid var(--j-forte);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--j-papel);
+  background: var(--j-clara);
+}
+.j-atalho:after {
+  content: '›';
+  margin-left: auto;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.j-atalho small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--j-texto) !important;
+}
+html body button.j-atalho[hidden],
+#jornada [hidden] {
+  display: none !important;
+}
+html body #jornada {
+  position: fixed;
+  inset: 0;
+  margin: auto auto 0;
+  box-sizing: border-box;
+  width: min(100%, 38rem);
+  height: auto;
+  max-width: 100%;
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 25px 25px 0 0;
+  background: var(--j-fundo) !important;
+  color: var(--j-tinta) !important;
+  font:
+    500 1rem/1.5 'Plus Jakarta Sans',
+    system-ui,
+    sans-serif;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  text-align: left;
+  box-shadow: 0 0 65px #172c3926;
+}
+#jornada::backdrop {
+  background: rgba(10, 24, 37, 0.56);
+}
+body.j-rolagem {
+  overflow: hidden;
+}
+#jornada * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html body #jornada header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--j-papel) !important;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--j-borda);
+}
+#jornada .j-miolo {
+  padding: 0 clamp(12px, 4vw, 24px) calc(26px + env(safe-area-inset-bottom));
+}
+html body #jornada :is(h2, h3, h4, p, small, label, summary, b, strong, span, footer, legend) {
+  color: var(--j-tinta) !important;
+  text-shadow: none !important;
+  line-height: 1.45;
+}
+#jornada h2 {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.24rem;
+  letter-spacing: -0.03em;
+  outline: none;
+}
+#jornada h3,
+#jornada h4 {
+  font-size: 1.04rem;
+  margin: 8px 0;
+}
+#jornada p {
+  margin: 10px 0;
+}
+#jornada .j-chamada {
+  font-size: 1.08rem;
+  font-weight: 650;
+  padding: 6px 0;
+}
+#jornada :is(footer, small, .j-info) {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--j-texto) !important;
+}
+#jornada footer {
+  margin: 16px 0;
+}
+#jornada :is(.j-row, .j-stats) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 10px;
+}
+#jornada .j-row :is(h3, strong, label) {
+  flex: 1;
+}
+#jornada nav strong {
+  text-align: center;
+  font-size: 0.91rem;
+}
+html body #jornada button,
+html body #jornada :is(input:not([type='checkbox']), select) {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+  margin: 2px 0;
+  letter-spacing: normal;
+  border: 1px solid var(--j-borda) !important;
+  background: var(--j-papel) !important;
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: 13px;
+  color: var(--j-forte) !important;
+  box-shadow: none;
+  padding: 9px 12px;
+  white-space: normal;
+  cursor: pointer;
+  line-height: 1.3;
+}
+#jornada .j-row button {
+  flex: 1 0 auto;
+}
+#jornada header button,
+#jornada nav button {
+  width: 44px;
+  flex: 0 0 44px !important;
+  font-size: 1.5rem !important;
+  padding: 4px !important;
+}
+html body #jornada button:is([aria-pressed='true'], .j-primary) {
+  background: var(--j-forte) !important;
+  color: #fff !important;
+}
+#jornada button.j-primary {
+  width: 100%;
+  margin-top: 12px;
+}
+#jornada button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+html body #jornada :focus-visible:not(h2),
+.j-atalho:focus-visible {
+  outline: 3px solid var(--j-forte);
+  outline-offset: 2px;
+}
+#jornada .j-cartao,
+#jornada details {
+  background: var(--j-papel);
+  border: 1px solid var(--j-borda);
+  border-radius: 18px;
+  margin: 12px 0;
+  padding: 14px;
+}
+#jornada details {
+  padding-block: 6px;
+}
+#jornada details[open] {
+  padding-bottom: 12px;
+}
+#jornada summary {
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 9px 0;
+}
+#jornada .j-cartao .j-row {
+  margin-top: 0;
+}
+#jornada .j-cartao :is(img, i) {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--j-clara);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  color: var(--j-forte);
+  font-weight: 800;
+}
+#jornada .j-cartao button {
+  font-size: 0.88rem !important;
+  flex-grow: 0;
+}
+#jornada .j-stats {
+  align-items: stretch;
+  margin-bottom: 0;
+}
+#jornada .j-stats > div {
+  border-radius: 12px;
+  padding: 10px 8px;
+  flex: 1 1 5.35rem;
+  text-align: center;
+  background: var(--j-clara);
+}
+#jornada .j-stats b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+#jornada .j-stats span {
+  font-size: 1.22rem;
+}
+#jornada .j-stats small {
+  font-size: 0.83rem;
+}
+#jornada .j-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+#jornada fieldset {
+  border: 1px solid var(--j-borda);
+  border-radius: 12px;
+}
+#jornada input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--j-forte);
+}
+#jornada label {
+  display: block;
+  font-size: 0.92rem;
+  margin: 5px 0;
+}
+#jornada label :is(select, input:not([type='checkbox'])) {
+  display: block;
+  width: 100%;
+}
+#jornada .j-row label {
+  flex: 1 1 7.8rem;
+}
+#jornada .j-bar {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.89rem;
+}
+#jornada meter {
+  width: 100%;
+  accent-color: var(--j-forte);
+}
+#jornada meter::-webkit-meter-optimum-value {
+  background: var(--j-forte);
+}
+#jornada .j-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 10px;
+}
+#jornada .j-dia {
+  background: var(--j-fundo);
+  font-size: 0.84rem;
+  border-radius: 6px;
+  text-align: center;
+  padding: 5px 0;
+}
+#jornada .j-dia:first-child {
+  grid-column: var(--inicio);
+}
+#jornada .j-dia[data-n='1'] {
+  background: var(--j-clara);
+}
+#jornada .j-dia[data-n='2'] {
+  background: var(--j-borda);
+}
+#jornada .j-dia[data-n='3'] {
+  background: var(--j-forte);
+}
+html body #jornada .j-dia[data-n='3'] span {
+  color: #fff !important;
+}
+.j-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#j-aviso:empty {
+  display: none;
+}
+@media (min-width: 640px) {
+  html body #jornada {
+    margin: auto;
+    border-radius: 24px;
+  }
+}
+@media (max-width: 360px) {
+  #jornada .j-cartao {
+    padding: 10px;
+  }
+  #jornada .j-cartao .j-row button {
+    flex-basis: 100%;
+  }
+}
+#jornada .j-stats b {
+  font-size: 0.93rem;
+  letter-spacing: -0.02em;
+}
+#jornada .j-stats + small {
+  margin-top: 8px;
+}

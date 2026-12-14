@@ -1,0 +1,5 @@
+[functions.suiri-empresa]
+verify_jwt = false
+[functions.minha-jornada]
+# Valida o JWT em Auth e a sessão no banco. A rotina usa HMAC efêmero.
+verify_jwt = false

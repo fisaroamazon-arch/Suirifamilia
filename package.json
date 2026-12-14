@@ -4,12 +4,15 @@
   "private": true,
   "description": "Suiri Família: site estático e verificações sem credenciais reais",
   "scripts": {
-    "test": "node tests/static.cjs && node tests/arcade.cjs && node tests/dom.cjs && node tests/database.cjs && node tests/transfers-client.cjs && node tests/transfers-database.cjs && node tests/v72.cjs && node tests/v73.cjs && node tests/v74.cjs && node tests/v75.cjs && node tests/v76.cjs && node tests/mobile-flows.cjs && node tests/piano.cjs"
+    "test": "node tests/static.cjs && node tests/arcade.cjs && node tests/dom.cjs && node tests/database.cjs && node tests/transfers-client.cjs && node tests/transfers-database.cjs && node tests/v72.cjs && node tests/v73.cjs && node tests/v74.cjs && node tests/v75.cjs && node tests/v76.cjs && node tests/mobile-flows.cjs && node tests/piano.cjs && node tests/jornada-db.cjs",
+    "test:jornada-mobile": "node tests/jornada-mobile.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.16",
+    "axe-core": "4.14.1",
+    "fake-indexeddb": "6.2.8",
     "jsdom": "26.1.0",
-    "fake-indexeddb": "6.2.8"
+    "playwright-core": "1.66.0"
   },
   "engines": {
     "node": ">=24"

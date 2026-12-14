@@ -613,6 +613,7 @@ window.aplicarRegrasPerfilKidsOuAdulto = function() {
 
     const ehKids = window.perfilAtual.eh_kids === true || window.perfilAtual.papel === 'dependente';
     window.modoKidsAtivo = ehKids;
+    window.SuiriJornada?.sessao();
     window.SuiriAlertasAndroid?.sincronizarPerfil();
 
     const telaKids = document.getElementById('tela-kids-exclusiva');

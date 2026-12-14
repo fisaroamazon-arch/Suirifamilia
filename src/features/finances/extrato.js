@@ -219,7 +219,15 @@ window.filtrarListaExtratoMemoria = function() {
             produtos.addEventListener('click', () => window.verItensNotaFiscal(t.id));
             item.querySelector('.fin-extrato-acoes').append(produtos);
         }
-        if (ehMeuLancamento && !Suiri.ehTransferenciaInterna(t)) {
+        if (t.suiri_jornada && ehMeuLancamento) {
+            item.dataset.profissional = '1';
+            const revisar = document.createElement('button');
+            revisar.type = 'button';
+            revisar.className = 'btn-secundario';
+            revisar.dataset.j = 'vinculo';
+            revisar.textContent = 'Revisar pagamento';
+            item.querySelector('.fin-extrato-acoes').append(revisar);
+        } else if (ehMeuLancamento && !Suiri.ehTransferenciaInterna(t)) {
             const acoes = item.querySelector('.fin-extrato-acoes');
             for (const [rotulo, icone, estilo, acao] of [
                 ['Editar', 'editar', 'btn-secundario', () => window.abrirModalEditarTransacao(t)],

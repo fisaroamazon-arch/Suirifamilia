@@ -36,6 +36,7 @@ window.atualizarNotificacoesGeraisPainel = async function() {
     const relacao = window.perfilAtual;
     const temAcesso = !window.modoKidsAtivo && String(relacao?.permissoes?.gastos).toLowerCase() !== 'false';
     const listaContas = temAcesso ? (contas || []).filter(item => {
+        if (item.suiri_jornada) return false;
         const privada = item.escopo === 'pessoal' || item.eh_privado === true;
         return !privada || (item.membro_id || item.criado_por) === perfil;
     }) : [];
