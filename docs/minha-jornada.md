@@ -17,4 +17,9 @@ A integração usa o projeto Família `apbqjbrqwulgohcjkxae`. A revisão de refe
 - Com o Chromium instalado, execute `CHROME_BIN=/caminho/do/chromium npm run test:jornada-mobile`. As páginas locais usam perfis fictícios e respostas interceptadas. O teste avalia contraste, árvore de acessibilidade, busca, largura a partir de 320 pixels, texto a 150%, privacidade e revogação offline.
 - Para concluir a validação real, confirme que a página oficial e seus scripts são os da revisão esperada. A função verifica os arquivos no servidor antes de criar o pedido e mantém o acesso indisponível se houver divergência. Se o portal mudar, revise o contrato antes de atualizar os resumos SHA-256.
 - Em um aparelho de teste, confira TalkBack, retorno da aba do sistema, perda de rede, rotação, troca de perfil, poupança de bateria, horário de silêncio e retirada de avisos. Faça a primeira autorização em contas adultas de teste. Confira que um segundo morador só consegue ver os totais selecionados.
-- O APK inclui o código Android da linha 1.0.9. A compilação de preparação na branch `codex/jornada-android-1-0-10` confere o certificado anterior e gera um artefato assinado, sem publicar uma atualização automática.
+
+## Distribuição Android
+
+O [APK 1.0.10](https://github.com/fisaroamazon-arch/Suirifamilia/releases/download/android-v1.0.10/suiri-familia-1.0.10.apk) foi publicado com o certificado do Família. O código correspondente está na [tag android-v1.0.10](https://github.com/fisaroamazon-arch/Suirifamilia/tree/android-v1.0.10). A versão inclui os recursos da linha 1.0.9 e a interface da Jornada no próprio aplicativo.
+
+O site e o atualizador consultam o campo `lancamento` de `downloads/android.json`. Os campos da raiz descrevem o instalador legado que permanece em `downloads`. Para as próximas versões, use a base Android da tag publicada, confira o certificado e o SHA-256 do pacote distribuído e só então atualize o canal.
