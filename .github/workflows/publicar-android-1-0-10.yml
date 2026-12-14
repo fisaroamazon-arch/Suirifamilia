@@ -1,0 +1,47 @@
+name: Publicar Suíri Família Android 1.0.10
+on:
+  push:
+    branches: [codex/publicar-android-1-0-10]
+    paths: ['.github/workflows/publicar-android-1-0-10.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    if: github.repository == 'fisaroamazon-arch/Suirifamilia' && github.ref == 'refs/heads/codex/publicar-android-1-0-10'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Conferir compilação e publicar o mesmo pacote assinado
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_ANDROID: f26d7679e3482af966645353ccae4d91cc69d857
+          SHA256_APK: 507b762fbe370a59a9f219b0facc942275a238043b6bb24741b948988b89ff7a
+          SHA256_ZIP: 44f876f5baca2b6bbccd497d51ee0145ac135e5d47849ec85213ada718aa72e6
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          api="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$api/runs/49155571767" | jq -e --arg sha "$COMMIT_ANDROID" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/android.yml"' >/dev/null
+          gh api "$api/runs/49155571758" | jq -e --arg sha "$COMMIT_ANDROID" '.head_sha==$sha and .conclusion=="success"' >/dev/null
+          gh api "$api/artifacts/16693627156" | jq -e '.workflow_run.id==49155571767 and .expired==false' >/dev/null
+          gh api "$api/artifacts/16693627156/zip" > entrega.zip
+          sha256sum -c <<< "$SHA256_ZIP  entrega.zip"
+          arquivo=suiri-familia-1.0.10.apk
+          unzip -p entrega.zip suiri-familia.apk > "$arquivo"
+          unzip -p entrega.zip android.json | jq -e --arg sha "$SHA256_APK" '.versao=="1.0.10" and .sha256==$sha' >/dev/null
+          sha256sum -c <<< "$SHA256_APK  $arquivo"
+          cat > notas.md <<'NOTAS'
+          ## Minha Jornada e Contribuições da semana
+
+          Encontre Minha Jornada nos espaços Masculino e Feminino. Em Família, veja as contribuições da semana. O compartilhamento começa desligado e cada pessoa escolhe o que deseja mostrar.
+
+          O vínculo profissional depende da disponibilidade da página oficial de autorização do Suíri Empresa. A parte doméstica funciona de forma independente.
+
+          Para atualizar a versão 1.0.9, instale o APK assinado sobre a versão atual.
+          NOTAS
+          printf '\nSHA-256 do APK\n\n    %s\n' "$SHA256_APK" >> notas.md
+          gh release create android-v1.0.10 "$arquivo" --repo "$GITHUB_REPOSITORY" \
+            --target "$COMMIT_ANDROID" --title "Suíri Família Android 1.0.10" \
+            --notes-file notas.md --latest=false
