@@ -38,6 +38,7 @@ async function banco() {
   await db.exec(migration('carteira_nota_fiscal'));
   await db.exec(migration('minha_jornada'));
   await db.exec(migration('ajustes_jornada'));
+  await db.exec(migration('resumo_familiar_mensal'));
   await db.exec("select vault.create_secret('ficticio','jornada_anon_empresa')");
   await q("insert into familias(id,nome_familia) values($1,'Casa A'),($2,'Casa B')", [lar, lar2]);
   for (const [u, n] of [
@@ -61,6 +62,7 @@ async function teste() {
   await banco();
   await eu('ver');
   const { normalizar, vencimento } = await import('../supabase/functions/minha-jornada/retrato.ts');
+  await require('./mes-familia.cjs')({db,q,eu,ana,bia,fora,kid,lar,normalizar,id});
   const { documento, pessoal, executar } = await import('../supabase/functions/minha-jornada/index.ts');
   const { publico } = await import('../supabase/functions/suiri-empresa/index.ts');
   const { hash } = await import('../supabase/functions/_shared/jornada.ts');

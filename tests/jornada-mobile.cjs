@@ -53,6 +53,18 @@ const semana = {
   mais_recente: card.inicio,
   cartoes: [card, { membro: 'testeb', nome: 'Bia', casa: 1 }],
 };
+function familia(mes) {
+  const linha=(nome,membro,casa,empresa,segundos)=>({nome,membro,semanas:[0,1].map(i=>({
+    de: mes.slice(0,8)+(i?'07':'01'), ate: mes.slice(0,8)+(i?'13':'06'),
+    casa:casa[i], empresa:empresa[i], segundos:segundos[i],
+  }))});
+  return {mes,pessoas:[
+    linha('Bia','b',[0,0],[0,0],[0,0]),
+    linha('Lia','l',[null,null],[null,null],[null,null]),
+    linha('Carlos','c',[12,7],[null,null],[null,null]),
+    linha('Ana',uid,[4,5],[13,7],[108000,115200])
+  ]};
+}
 async function iniciar() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_BIN || '/usr/bin/chromium',
@@ -96,7 +108,7 @@ async function iniciar() {
             coletiva: semana,
             estado: { estado: 'ativo', geracao: 'v1', ultima: dados.ultima },
             sincronizar: { estado: 'ativo', geracao: 'v1', ultima: dados.ultima },
-            ver: dados,
+            ver: b.mes_familiar ? familia(b.mes_familiar) : dados,
             criancas: [],
             destaque: { mostrar: true },
             portal: { pronto: false },
@@ -115,6 +127,53 @@ async function iniciar() {
       });
       await page.goto('https://suiri.test/' + pagina + '.html', { waitUntil: 'domcontentloaded' });
       await page.evaluate(() => window.suiriSessaoPronta);
+      if (pagina === 'index') {
+        await page.evaluate(() => {
+          localStorage.setItem('suiri:v72:apoio:'+window.perfilAtual.id,Date.now());
+          localStorage.setItem('suiri:pense:v73:'+window.perfilAtual.id,window.Suiri.today());
+          window.navegarParaTela('meuespaco');
+        });
+        assert.equal(await page.locator('#secao-meuespaco [data-j=vinculo]').count(),0);
+        await page.locator('#secao-meuespaco [data-j=minha]').click();
+        const m=page.locator('#jornada');
+        await m.locator('[data-modo=casa]').click();
+        await m.locator('.jm-totais').waitFor();
+        assert.deepEqual(await m.locator('.jm-totais strong').allTextContents(),['28','20','62h']);
+        assert.deepEqual(await m.locator('.jm-pessoa').evaluateAll(els=>els.map(e=>e.dataset.membro)),[uid,'c','b','l']);
+        assert.equal(await m.locator('#j-periodo').isVisible(),false);
+        await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+        for (const [width,paisagem,theme] of [[390,'lagoa','light'],[360,'jardim','dark'],[320,'orbita','dark']]) {
+          await page.setViewportSize({width,height:844});
+          await page.evaluate(([p,t])=>{Suiri.theme.escolherPaisagem?.(p);Suiri.theme.set(t==='dark'?'escuro':'claro');},[paisagem,theme]);
+          await page.waitForTimeout(500);
+          await page.screenshot({path:'.test-results/mes-'+width+'.png'});
+          assert(await m.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+          const problemas=await page.evaluate(async ()=>(await axe.run('#jornada',{runOnly:['wcag2a','wcag2aa','wcag21aa']})).violations.map(v=>[v.id,v.nodes[0].target,v.nodes[0].failureSummary]));
+          assert.deepEqual(problemas,[]);
+          if (width===390) {
+            await m.locator('.jm-pessoa summary').first().click();
+            assert.equal(await m.locator('details[open] tbody tr').count(),2);
+            await page.waitForTimeout(440);
+            await page.screenshot({path:'.test-results/mes-semanas.png'});
+          }
+        }
+        await page.evaluate(()=>document.documentElement.style.setProperty('font-size','150%','important'));
+        assert(await m.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
+        await page.setViewportSize({width:390,height:844});
+        await m.locator('[data-passo="-1"]').click();
+        await m.getByText('Novembro de 2026').waitFor();
+        await m.locator('[data-passo="1"]').click();
+        await m.getByText('Dezembro de 2026').waitFor();
+        await m.locator('[data-modo=geral]').click();
+        await m.locator('#j-periodo').selectOption('90');
+        await page.keyboard.press('Escape');
+        await page.evaluate(()=>window.abrirConfiguracoesSuiri());
+        await page.locator('#j-config-empresa').click();
+        await m.getByText('Vincular Suíri Empresa',{exact:true}).waitFor();
+        await page.keyboard.press('Escape');
+        await page.evaluate(()=>Suiri.theme.set('claro'));
+      }
       if (pagina === 'index') await page.evaluate(() => window.navegarParaTela('familia'));
       await page
         .locator(pagina === 'index' ? '#secao-familia [data-j=coletiva]' : 'main [data-j=minha]')

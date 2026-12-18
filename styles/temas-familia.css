@@ -452,7 +452,7 @@ html[data-paisagem][data-theme] body :is(#tela-login, #painel-adulto-container) 
     border-color: var(--v73-line) !important;
     box-shadow: var(--v73-shadow) !important;
 }
-html[data-paisagem] #painel-adulto-container .j-atalho, html[data-paisagem] #jornada {
+html[data-paisagem] :is(#painel-adulto-container, #modal-suiri-config) .j-atalho, html[data-paisagem] #jornada {
     --j-tinta: var(--v73-ink);
     --j-forte: var(--v73-accent);
     --j-clara: var(--v73-surface2);

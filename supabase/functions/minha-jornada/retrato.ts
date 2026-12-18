@@ -132,6 +132,27 @@ function fin(f: Json, hoje: string, desde: string) {
   exigir(new Set(itens.map((x) => x.id)).size === itens.length);
   return itens;
 }
+// Apenas os totais dos dois meses em uma semana dividida. A versão antiga continua aceita.
+function corteMensal(s: Json) {
+  const a = s.inicio.slice(0, 7), b = s.fim.slice(0, 7);
+  if (a === b || !s.por_mes || typeof s.por_mes !== 'object') return;
+  const partes: Json = {};
+  let missoes = 0, tempo = 0;
+  for (const mes of [a,b]) {
+    const parte = s.por_mes[mes];
+    if (!parte) continue;
+    const n = parte.missoes_concluidas, t = parte.segundos_trabalhados;
+    if (!Number.isSafeInteger(n) || n < 0 || !(t === null || (Number.isSafeInteger(t) && t >= 0))) return;
+    if (s.segundos_trabalhados == null && t !== null) return;
+    partes[mes] = { missoes_concluidas: n, segundos_trabalhados: t };
+    missoes += n;
+    tempo += t || 0;
+  }
+  // Ao separar um intervalo com frações de segundo, o arredondamento para baixo pode perder um segundo.
+  const diferenca = (s.segundos_trabalhados ?? 0) - tempo;
+  if (s.missoes_concluidas === missoes && diferenca >= 0 && diferenca <= 1) return partes;
+}
+
 export function normalizar(r: Json, antigos: string[] | null) {
   exigir(
     r.versao === 1 && r.estado === 'vinculado' && Array.isArray(r.campos) &&
@@ -210,6 +231,7 @@ export function normalizar(r: Json, antigos: string[] | null) {
         valor: {
           inicio: s.inicio,
           fim: s.fim,
+          por_mes: corteMensal(s),
           parcial: s.parcial || s.inicio < inicio || s.fim >= hoje,
           missoes_concluidas: numero(s.missoes_concluidas),
           segundos_trabalhados: s.segundos_trabalhados == null

@@ -39,8 +39,8 @@
     <link rel="stylesheet" href="styles/ajustes-v76.css?v=d488e32f795c">
     <link rel="stylesheet" href="styles/tema-principal.css?v=821dc84ce744">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
-    <link rel="stylesheet" href="styles/jornada.css?v=6370b0163268">
-    <link rel="stylesheet" href="styles/temas-familia.css?v=d3191c77d10d">
+    <link rel="stylesheet" href="styles/jornada.css?v=59b7b576c52b">
+    <link rel="stylesheet" href="styles/temas-familia.css?v=3f190f41f434">
 </head>
 <body>
 
@@ -125,7 +125,7 @@
 
                 <!-- MÓDULO 0: MEU ESPAÇO COM IMAGENS INTEGRAIS E TEXTO SOLTO -->
                 <section id="secao-meuespaco" class="secao-conteudo-app oculto">
-                    <h3>Meu perfil</h3><button type="button" class="j-atalho" data-j="minha" ><span>Minha Jornada<small>Família e trabalho · Seu histórico pessoal</small></span></button><button type="button" class="j-atalho" data-j="vinculo" ><span>Vincular Suíri Empresa<small>Gerencie as permissões do seu perfil.</small></span></button>
+                    <h3>Meu perfil</h3><button type="button" class="j-atalho" data-j="minha" ><span>Jornada e histórico familiar<small>Tarefas e horas de trabalho</small></span></button>
                     <p class="suiri-hint" data-missao-status role="status" hidden></p>
                     
                     <div id="card-acesso-espaco-mulher" role="link" tabindex="0" aria-label="Entrar no Espaço Mulher" onkeydown="if(event.key==='Enter'){window.acessarModuloMulherHTML()}" class="banner-acesso-puro-solto oculto" onclick="window.acessarModuloMulherHTML()" style="background-image: url('assets/images/espacomulher.png');">
@@ -787,6 +787,7 @@
     </div>
     <p id="suiri-aviso-movimento" class="suiri-hint" hidden>O aparelho está configurado para reduzir o movimento.</p>
  </section>
+ <button type="button" class="j-atalho" data-j="vinculo" id="j-config-empresa" hidden><span>Vincular Suíri Empresa<small>Conexão, permissões e pagamentos</small></span></button>
  <section class="suiri-atualizacoes" aria-labelledby="suiri-atualizacoes-titulo">
     <h4 id="suiri-atualizacoes-titulo">Atualizações</h4>
     <p id="suiri-versao-interface" class="suiri-hint"></p>
@@ -1869,6 +1870,7 @@
 <script src="src/ui/photo-crop-v75.js?v=11120596c908"></script>
 <script src="src/ui/ajustes-v76.js?v=2ef30fba93dc"></script>
     <script src="src/features/personal/jornada-metricas.js?v=51679553a87e"></script>
-    <script src="src/features/personal/jornada.js?v=ed46501cd219"></script>
+    <script src="src/features/personal/jornada-familia.js?v=a5425e6d2d95"></script>
+    <script src="src/features/personal/jornada.js?v=dea9fdeae56f"></script>
 </body>
 </html>

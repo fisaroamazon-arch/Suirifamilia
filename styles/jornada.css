@@ -380,3 +380,68 @@ html body #jornada .j-dia[data-n='3'] span {
 #jornada .j-stats + small {
   margin-top: 8px;
 }
+
+/* Mês da família. Os números acompanham as cores, inclusive com movimento reduzido. */
+html body #jornada #j-titulo { font-size: clamp(1.03rem, 5vw, 1.23rem); line-height: 1.2; }
+#jornada header button { flex-shrink: 0; }
+#jornada #j-modos { display:grid; grid-template-columns:1fr .86fr 1.14fr; gap:5px; }
+html body #jornada #j-modos button { padding:7px 3px; font-size:.88rem; min-height:100%; margin:0; }
+html body #jornada #j-modos button[aria-pressed=true] { border-color:transparent !important; }
+html body #jornada #j-mes {
+  --jm-casa:var(--j-forte);
+  --jm-empresa:#b75413;
+  --jm-hora:#49559f;
+  font-variant-numeric:tabular-nums;
+}
+html[data-theme=dark][data-paisagem] body #jornada #j-mes {
+  --jm-empresa:#ffb55e;
+  --jm-hora:#9abaff;
+}
+#j-mes nav { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 0 10px; }
+html body #jornada #j-mes nav strong { font-size:1rem; text-transform:none; letter-spacing:-.015em; }
+html body #jornada #j-mes nav button { min-height:40px; min-width:40px; line-height:1; border-radius:50%; flex-basis:40px !important; }
+#j-mes svg { width:1.08rem; height:1.08rem; flex:none; vertical-align:middle; }
+#j-mes .jm-i-casa { color:var(--jm-casa); }
+#j-mes .jm-i-empresa { color:var(--jm-empresa); }
+#j-mes .jm-i-horas { color:var(--jm-hora); }
+#j-mes .jm-totais { display:grid; grid-template-columns:1fr 1fr 1.17fr; padding:14px 2px; background:var(--j-clara); border-radius:18px; }
+#j-mes .jm-totais div { display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 3px; gap:4px; }
+#j-mes .jm-totais div+div { border-left:1px solid var(--j-borda); }
+#j-mes .jm-totais svg { width:1.25rem; height:1.25rem; }
+html body #jornada #j-mes .jm-totais strong { font-size:clamp(1.08rem,5vw,1.46rem); letter-spacing:-.055em; line-height:1.18; }
+html body #jornada #j-mes .jm-totais span { font-size:.76rem; line-height:1.2; font-weight:600; }
+#j-mes .jm-titulo { display:flex; gap:4px 10px; justify-content:space-between; align-items:baseline; margin:17px 1px 9px; flex-wrap:wrap; }
+#jornada #j-mes h3 { margin:0; font-size:1rem; }
+html body #jornada #j-mes small { font-size:.79rem; line-height:1.38; color:var(--j-texto) !important; font-weight:500; }
+html body #jornada #j-mes .jm-pessoa { background:var(--j-papel); border:1px solid var(--j-borda); border-radius:16px; padding:0 13px; margin:8px 0; }
+#jornada #j-mes .jm-pessoa[open] { padding-bottom:10px; }
+#jornada #j-mes .jm-pessoa summary { display:grid; grid-template-columns:minmax(0,1fr) auto 16px; gap:7px 6px; align-items:center; padding:12px 0 10px; list-style:none; font-size:.96rem; }
+#j-mes summary::-webkit-details-marker { display:none; }
+#j-mes summary::marker { content:''; }
+#jornada #j-mes .jm-nome small { display:inline; }
+#j-mes .jm-conta { font-size:.82rem; }
+#j-mes .jm-i-seta { color:var(--j-forte); }
+#j-mes details[open] .jm-i-seta { transform:rotate(180deg); }
+#j-mes .jm-faixa { display:flex; grid-column:1/-1; height:8px; background:var(--j-clara); border-radius:12px; overflow:hidden; }
+#j-mes .jm-faixa i { display:block; min-width:0; height:100%; }
+#j-mes .jm-casa { background:var(--jm-casa); }
+#j-mes .jm-empresa { background:var(--jm-empresa); }
+#j-mes .jm-valores { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr 1.17fr; font-size:.87rem; font-weight:650; }
+#j-mes .jm-valores>span { display:flex; align-items:center; justify-content:center; gap:5px; }
+#j-mes .jm-leitor { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
+html body #jornada #j-mes table { border-collapse:collapse; width:100%; table-layout:fixed; text-align:center; font-size:.8rem; color:var(--j-tinta); }
+html body #jornada #j-mes :is(td,th) { text-align:center; background:transparent; color:var(--j-tinta); border:0; padding:8px 1px; border-top:1px solid var(--j-borda); }
+#j-mes th:first-child { width:25%; }
+#j-mes th:nth-child(2) { width:18%; }
+#j-mes th:last-child { width:29%; }
+#j-mes table .jm-faixa { height:4px; margin-top:4px; }
+#j-mes .jm-nota { margin:12px 4px; }
+html body #jornada #j-mes .j-row button { font-size:.86rem; }
+html body #modal-suiri-config #j-config-empresa { margin:14px 0; font-size:.96rem; }
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-movimento=pausado]) #j-mes .jm-faixa i { animation:jm-crescer .42s ease-out; transform-origin:left; }
+  html:not([data-movimento=pausado]) #j-mes details[open] table { animation:jm-abrir .23s ease-out; }
+  html:not([data-movimento=pausado]) #j-mes .jm-i-seta { transition:transform .2s ease; }
+}
+@keyframes jm-crescer { from { transform:scaleX(0); } }
+@keyframes jm-abrir { from { transform:translateY(-4px); opacity:0; } }
