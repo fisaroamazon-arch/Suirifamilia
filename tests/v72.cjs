@@ -67,15 +67,34 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   const card=doc.createElement('div');card.style.overflow='hidden';card.innerHTML='<button onclick="window.alternarMenuAcoesMissao(\'v72\')">menu</button><div id="menu-drop-missao-v72" class="oculto"><button>Editar</button></div>';doc.body.append(card);
   w.alternarMenuAcoesMissao('v72');const menu=doc.getElementById('menu-drop-missao-v72');assert.equal(menu.parentElement,doc.body);assert.equal(menu.style.position,'fixed');w.suiriFecharMenuFlutuante();assert.equal(menu.parentElement,card);card.remove();
  });
- await test('convite de apoio espera modais fecharem e respeita o intervalo por perfil',async()=>{
-  // O primeiro login pode ter mostrado o convite enquanto os testes anteriores rodavam.
+ await test('convite de apoio aguarda os modais fecharem e respeita dois dias por perfil',async()=>{
+  const {mock}=require('node:test');
   const key='suiri:v72:apoio:'+w.perfilAtual.id;
+  const modal=doc.getElementById('modal-apoio-semanal');
+  const entrar=()=>doc.dispatchEvent(new w.CustomEvent('suiri:session-ready'));
+  const fechado=()=>modal.classList.contains('oculto');
+  // Controle o tempo do convite sem disputar a fila de eventos com a inicialização da página.
+  doc.querySelectorAll('.modal-overlay').forEach(el=>el.classList.add('oculto'));
+  w.localStorage.setItem('suiri:pense:v73:'+w.perfilAtual.id,w.Suiri.today());
   w.localStorage.removeItem(key);
-  w.abrirModalPilulaDia=()=>{};doc.querySelectorAll('.modal-overlay').forEach(el=>el.classList.add('oculto'));w.document.dispatchEvent(new w.CustomEvent('suiri:session-ready'));
-  await new Promise(r=>setTimeout(r,1750));const modal=doc.getElementById('modal-apoio-semanal');assert(modal&&!modal.classList.contains('oculto'));
-  assert(Number(w.localStorage.getItem(key))>0);w.Suiri.closeModal(modal.id);
-  w.document.dispatchEvent(new w.CustomEvent('suiri:session-ready'));await new Promise(r=>setTimeout(r,1750));assert(modal.classList.contains('oculto'));
-  w.localStorage.setItem(key,String(Date.now()-8*86400000));w.document.dispatchEvent(new w.CustomEvent('suiri:session-ready'));await new Promise(r=>setTimeout(r,1750));assert(!modal.classList.contains('oculto'));
+  mock.timers.enable({apis:['setTimeout']});
+  try{
+   w.Suiri.openModal('modal-suiri-config');
+   entrar();
+   mock.timers.tick(1600);
+   assert(fechado());assert.equal(w.localStorage.getItem(key),null);
+   w.Suiri.closeModal('modal-suiri-config');
+   mock.timers.tick(30000);
+   assert(!fechado());assert(Number(w.localStorage.getItem(key))>0);
+   w.Suiri.closeModal(modal.id);
+   entrar();mock.timers.tick(1600);assert(fechado());
+   w.localStorage.setItem(key,String(Date.now()-86400000));
+   entrar();mock.timers.tick(1600);assert(fechado());
+   w.localStorage.setItem(key,String(Date.now()-2*86400000));
+   entrar();mock.timers.tick(1600);assert(!fechado());
+  }finally{mock.timers.reset();}
+  // Deixe os demais ouvintes da sessão terminarem antes de fechar a janela simulada.
+  await new Promise(resolve=>setImmediate(resolve));
  });
  await test('365 datas cobertas e ano bissexto mantém março no lugar',()=>{
   const arr=w.AcervoReflexoesEstoicas365;assert.equal(arr.length,365);assert.equal(new Set(arr.map(r=>r.data)).size,365);
