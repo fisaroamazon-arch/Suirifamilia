@@ -1,0 +1,49 @@
+name: Publicar Suíri Família Android 1.0.11
+on:
+  push:
+    branches: [codex/publicar-android-1-0-11]
+    paths: ['.github/workflows/publicar-android-1-0-11.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    if: github.repository == 'fisaroamazon-arch/Suirifamilia' && github.ref == 'refs/heads/codex/publicar-android-1-0-11'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Conferir compilação e publicar o mesmo pacote assinado
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_ANDROID: 2cc70fba41f84f57cd756b8547092c14bc98f4c9
+          SHA256_APK: fa9a55e38c2b2b6740137dd969050f9ee287b4eb8969b377ecbf69f3ddac42c6
+          SHA256_ZIP: 20eacb550f9161775fe959224dbeeeabae33d3685e849c1f8c05fe99b72997c5
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          api="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$api/runs/50399561422" | jq -e --arg sha "$COMMIT_ANDROID" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/android.yml"' >/dev/null
+          gh api "$api/runs/50399561465" | jq -e --arg sha "$COMMIT_ANDROID" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/verificar.yml"' >/dev/null
+          gh api "$api/artifacts/17272536333" | jq -e '.workflow_run.id==50399561422 and .expired==false' >/dev/null
+          gh api "$api/artifacts/17272536333/zip" > entrega.zip
+          sha256sum -c <<< "$SHA256_ZIP  entrega.zip"
+          arquivo=suiri-familia-1.0.11.apk
+          unzip -p entrega.zip suiri-familia.apk > "$arquivo"
+          unzip -p entrega.zip android.json | jq -e --arg sha "$SHA256_APK" '.versao=="1.0.11" and .sha256==$sha' >/dev/null
+          sha256sum -c <<< "$SHA256_APK  $arquivo"
+          cat > notas.md <<'NOTAS'
+          ## Temas e histórico familiar
+
+          Escolha Lagoa, Jardim ou Órbita em Temas e aparência. Cada paisagem tem versões clara e escura, com animações que você pode pausar.
+
+          Em Meu perfil → Jornada e histórico familiar → Família, veja as tarefas de casa, as tarefas na empresa e as horas trabalhadas no mês. Toque no nome de uma pessoa para ver as semanas.
+
+          O vínculo com o Suíri Empresa fica em Configurações. Cada pessoa escolhe quais totais compartilhar com a família. Um traço indica um dado privado ou indisponível.
+
+          Para atualizar a versão 1.0.10, instale o APK assinado sobre a versão atual.
+          NOTAS
+          printf '\nSHA-256 do APK\n\n    %s\n' "$SHA256_APK" >> notas.md
+          gh release create android-v1.0.11 "$arquivo" --repo "$GITHUB_REPOSITORY" \
+            --target "$COMMIT_ANDROID" --title "Suíri Família Android 1.0.11" \
+            --notes-file notas.md --latest=false
