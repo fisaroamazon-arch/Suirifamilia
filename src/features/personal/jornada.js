@@ -29,6 +29,7 @@
   const button = (acao, label, atrib = '') =>
     `<button type="button" data-j="${acao}" ${atrib}>${label}</button>`;
   const hint = (s) => `<p class="j-info">${s}</p>`;
+  let painelMes;
   let pagina = '',
     versao = 0,
     conteudo = null,
@@ -77,6 +78,7 @@
     return d;
   }
   function limpar() {
+    painelMes = null;
     versao++;
     pagina = '';
     conteudo = null;
@@ -88,6 +90,8 @@
     if (dialog.open) dialog.close();
   }
   function sessao() {
+    const config = $('#j-config-empresa');
+    if (config) config.hidden = !adulto();
     if (contexto === ident()) return;
     limpar();
     estado = null;
@@ -100,6 +104,7 @@
     });
   }
   function tela(titulo, miolo) {
+    painelMes = null;
     dialog.innerHTML = `<header><h2 id="j-titulo" tabindex="-1">${titulo}</h2>${button('fechar', '×', 'aria-label="Fechar"')}</header><div class="j-miolo"><p role="status" id="j-aviso"></p>${miolo}</div>`;
     if (!dialog.open) dialog.showModal();
     document.body.classList.add('j-rolagem');
@@ -180,6 +185,7 @@
    ${check('casa', 'Tarefas em casa', !!p.casa)}
    ${k ? '' : check('trabalho', 'Horas e missões no trabalho', !!p.trabalho, pode ? '' : 'disabled')}
    ${!k && !pode ? hint('Para compartilhar o trabalho, confirme o vínculo e autorize Contribuições no Empresa. Se já vinculou sem essa opção, desvincule e autorize novamente.') : ''}
+   <small>Em Família, cada pessoa vê os totais do mês e de cada semana que você compartilhar.</small>
    <div id="j-previa" aria-live="polite"></div>
    ${check('inteira', `Incluir a semana inteira de ${fmt(s)} a ${fmt(dia(s, 6))}`, false)}
    ${hint('Novas permissões começam na próxima segunda, salvo se você incluir a semana inteira. Semanas anteriores ficam privadas. Desmarcar uma categoria também a retira dos cartões anteriores.')}
@@ -342,7 +348,7 @@
     const resumo = (sem, t) =>
       `<article class="j-cartao"><h3>${t}</h3><small>${fmt(sem)} a ${fmt(dia(sem, 6))}</small>${indicadores(semanaPessoal(d, sem), true)}</article>`;
     tela(
-      'Minha Jornada',
+      'Jornada e histórico familiar',
       `${sugestao(d) ? hint(sugestao(d)) : ''}
    <div class="j-row" id="j-modos">${[
      ['geral', 'Visão geral'],
@@ -351,6 +357,8 @@
    ]
      .map(([k, l]) => button('modo', l, `data-modo="${k}" aria-pressed="${k === 'geral'}"`))
      .join('')}</div>
+   <section id="j-mes" hidden aria-label="Resumo mensal da família"></section>
+   <div id="j-filtros">
    <label>Período<select id="j-periodo">${[[1, 'Hoje'], [0, 'Ontem'], ...[7, 15, 30, 60, 90].map((x) => [x, x + ' dias']), [-1, 'Personalizado']].map(([n, t]) => `<option value="${n}" ${n === 7 ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
    <div class="j-row" id="j-intervalo" hidden>${[
      ['de', 'De', dia(d.hoje, -6)],
@@ -361,17 +369,20 @@
          `<label>${l}<input id="j-${k}" type="date" value="${x}" min="${dia(d.hoje, -89)}" max="${d.hoje}"></label>`,
      )
      .join('')}</div>
+   </div>
+   <details id="j-minhas-tarefas" hidden><summary>Minhas tarefas em casa</summary></details>
+   <div id="j-pessoal">
    <div id="j-resultados"></div>
    <h3>Minhas semanas</h3>${resumo(s, 'Esta semana · Parcial')}${resumo(anterior, 'Semana anterior')}
    ${d.agradecimentos.map((o) => hint(`${esc(o.nome)} agradeceu sua contribuição na semana de ${fmt(o.inicio)}. ♥`)).join('')}
-   <div class="j-row">${button('preferencias', 'O que minha família pode ver')}${button('vinculo', 'Vínculo e pagamentos')}</div>`,
+   <div class="j-row">${button('preferencias', 'O que minha família pode ver')}</div></div>`,
     );
-    function desenhar() {
+    function desenhar(periodo) {
       const modo = $('#j-modos [aria-pressed=true]').dataset.modo;
       const n = +$('#j-periodo').value;
       $('#j-intervalo').hidden = n !== -1;
-      const de = n === -1 ? $('#j-de').value : dia(d.hoje, n === 0 ? -1 : 1 - n),
-        ate = n === -1 ? $('#j-ate').value : dia(d.hoje, n === 0 ? -1 : 0);
+      const de = periodo?.de ?? (n === -1 ? $('#j-de').value : dia(d.hoje, n === 0 ? -1 : 1 - n)),
+        ate = periodo?.ate ?? (n === -1 ? $('#j-ate').value : dia(d.hoje, n === 0 ? -1 : 0));
       const el = $('#j-resultados');
       if (!de || !ate || de > ate || ate > d.hoje || de < dia(d.hoje, -89)) {
         el.innerHTML = hint('Escolha datas válidas nos últimos 90 dias.');
@@ -412,12 +423,29 @@
       $('#j-busca').oninput = lista;
       lista();
     }
+    const familia = $('#j-mes'), proprias = $('#j-minhas-tarefas'), resultados = $('#j-resultados');
+    painelMes = JornadaFamilia.iniciar(familia, d.hoje, mes => api('ver', { mes_familiar: mes }), (de, ate) => {
+      desenhar({de, ate});
+      proprias.open = false;
+    });
     $('#j-modos').onclick = (e) => {
-      if (!e.target.dataset.modo) return;
-      for (const b of $('#j-modos').children) b.setAttribute('aria-pressed', String(b === e.target));
-      desenhar();
+      const btn = e.target.closest('[data-modo]');
+      if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
+      for (const b of $('#j-modos').children) b.setAttribute('aria-pressed', String(b === btn));
+      const emFamilia = btn.dataset.modo === 'casa';
+      $('#j-filtros').hidden = $('#j-pessoal').hidden = emFamilia;
+      familia.hidden = proprias.hidden = !emFamilia;
+      if (emFamilia) {
+        proprias.append(resultados);
+        painelMes.abrir();
+      } else {
+        painelMes.ocultar();
+        $('#j-pessoal').prepend(resultados);
+        desenhar();
+      }
+      dialog.scrollTop = 0;
     };
-    for (const x of ['#j-periodo', '#j-de', '#j-ate']) $(x).onchange = desenhar;
+    for (const x of ['#j-periodo', '#j-de', '#j-ate']) $(x).onchange = () => desenhar();
     desenhar();
   }
   function financas(d) {
@@ -485,7 +513,7 @@
             'A autorização do Suíri Empresa ainda está indisponível. Você pode usar a parte doméstica da Jornada e compartilhar tarefas da casa.',
           )
   }
-  ${financas(d)}<div class="j-row">${button('minha', 'Minha Jornada')}${button('preferencias', 'O que compartilhar')}</div>`,
+  ${financas(d)}<div class="j-row">${button('minha', 'Jornada e histórico familiar')}${button('preferencias', 'O que compartilhar')}</div>`,
     );
     if ($('#j-vincular'))
       $('#j-vincular').onsubmit = async (e) => {
@@ -536,7 +564,7 @@
           'Você pode pedir a desvinculação. Ela chegará ao servidor quando este aparelho voltar a ficar online.',
         ) + button('desvincular', 'Desvincular'),
       );
-    tela('Minha Jornada', hint('Consultando seu perfil…'));
+    tela('Jornada e histórico familiar', hint('Consultando seu perfil…'));
     const d = await api('ver');
     if (v !== versao) return;
     conteudo = d;
@@ -627,6 +655,7 @@
   }
   async function acao(btn) {
     const a = btn.dataset.j;
+    if (btn.id === 'j-config-empresa') Suiri.closeModal('modal-suiri-config');
     if (['minha', 'vinculo', 'coletiva', 'preferencias'].includes(a)) return abrir(a);
     if (a === 'fechar') return limpar();
     if (a === 'repetir') return abrir(pagina);
@@ -723,6 +752,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (pagina === 'coletiva' || pagina === 'minha') {
+        painelMes = null;
         conteudo = null;
         dialog.querySelector('.j-miolo')?.replaceChildren();
       }
@@ -735,6 +765,7 @@
     sessao();
     if (document.hidden || !dialog.open) return;
     if (pagina === 'coletiva') coletiva(inicio, true).catch(falha);
+    if (pagina === 'minha') painelMes?.atualizar();
     if (pagina === 'minha' || pagina === 'vinculo')
       api('estado')
         .then((e) => {

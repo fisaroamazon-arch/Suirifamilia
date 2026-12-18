@@ -67,10 +67,13 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   const card=doc.createElement('div');card.style.overflow='hidden';card.innerHTML='<button onclick="window.alternarMenuAcoesMissao(\'v72\')">menu</button><div id="menu-drop-missao-v72" class="oculto"><button>Editar</button></div>';doc.body.append(card);
   w.alternarMenuAcoesMissao('v72');const menu=doc.getElementById('menu-drop-missao-v72');assert.equal(menu.parentElement,doc.body);assert.equal(menu.style.position,'fixed');w.suiriFecharMenuFlutuante();assert.equal(menu.parentElement,card);card.remove();
  });
- await test('convite de apoio espera modais fecharem e respeita sete dias por perfil',async()=>{
+ await test('convite de apoio espera modais fecharem e respeita o intervalo por perfil',async()=>{
+  // O primeiro login pode ter mostrado o convite enquanto os testes anteriores rodavam.
+  const key='suiri:v72:apoio:'+w.perfilAtual.id;
+  w.localStorage.removeItem(key);
   w.abrirModalPilulaDia=()=>{};doc.querySelectorAll('.modal-overlay').forEach(el=>el.classList.add('oculto'));w.document.dispatchEvent(new w.CustomEvent('suiri:session-ready'));
   await new Promise(r=>setTimeout(r,1750));const modal=doc.getElementById('modal-apoio-semanal');assert(modal&&!modal.classList.contains('oculto'));
-  const key='suiri:v72:apoio:'+w.perfilAtual.id;assert(Number(w.localStorage.getItem(key))>0);w.Suiri.closeModal(modal.id);
+  assert(Number(w.localStorage.getItem(key))>0);w.Suiri.closeModal(modal.id);
   w.document.dispatchEvent(new w.CustomEvent('suiri:session-ready'));await new Promise(r=>setTimeout(r,1750));assert(modal.classList.contains('oculto'));
   w.localStorage.setItem(key,String(Date.now()-8*86400000));w.document.dispatchEvent(new w.CustomEvent('suiri:session-ready'));await new Promise(r=>setTimeout(r,1750));assert(!modal.classList.contains('oculto'));
  });

@@ -1,6 +1,14 @@
-# Minha Jornada e contribuições da semana
+# Jornada e histórico familiar
 
 A integração usa o projeto Família `apbqjbrqwulgohcjkxae`. A revisão de referência do Suíri Empresa é `b31d6d97678a30e46e095d5a8f5abd7267efeae0`. O aplicativo não hospeda nem intermedeia a página de login profissional. A autorização usa a página oficial [Vincular Família](https://fisaroamazon-arch.github.io/Suiri-empresa/vincular-familia.html). O Família confirma o vínculo consultando o servidor quando a pessoa fecha a aba e volta.
+
+## Resumo mensal
+
+Em **Meu perfil → Jornada e histórico familiar → Família**, o mês atual abre com as tarefas de casa, as tarefas da empresa e o tempo trabalhado na empresa. A lista ordena as pessoas pela soma das tarefas visíveis. Em caso de empate, considera as horas trabalhadas e depois o nome. Toque em alguém para abrir as semanas, de segunda a domingo, limitadas aos dias do mês e aos 90 dias de histórico. As datas seguem o horário de São Paulo.
+
+Em **Configurações → Vincular Suíri Empresa**, autorize a categoria Contribuições no perfil profissional. Em **O que compartilhar**, cada pessoa escolhe o que os demais podem ver. O zero indica uma contagem disponível. O traço indica um dado privado ou indisponível. O resumo coletivo usa somente totais, sem salários, horários de ponto ou nomes de tarefas. As tarefas pessoais ficam em **Minhas tarefas em casa**.
+
+A função do Empresa envia os totais de cada parte da semana em `por_mes` quando a semana atravessa dois meses. O Família valida as somas. Uma semana antiga sem divisão aguarda a sincronização para entrar no mês correto. As migrações de 18/12/2026 são `contribuicoes_por_mes` no Empresa e `resumo_familiar_mensal` no Família. A função `minha-jornada` aceita os dois formatos.
 
 ## Operação
 
@@ -17,4 +25,4 @@ A integração usa o projeto Família `apbqjbrqwulgohcjkxae`. A revisão de refe
 - Com o Chromium instalado, execute `CHROME_BIN=/caminho/do/chromium npm run test:jornada-mobile`. As páginas locais usam perfis fictícios e respostas interceptadas. O teste avalia contraste, árvore de acessibilidade, busca, largura a partir de 320 pixels, texto a 150%, privacidade e revogação offline.
 - Para concluir a validação real, confirme que a página oficial e seus scripts são os da revisão esperada. A função verifica os arquivos no servidor antes de criar o pedido e mantém o acesso indisponível se houver divergência. Se o portal mudar, revise o contrato antes de atualizar os resumos SHA-256.
 - Em um aparelho de teste, confira TalkBack, retorno da aba do sistema, perda de rede, rotação, troca de perfil, poupança de bateria, horário de silêncio e retirada de avisos. Faça a primeira autorização em contas adultas de teste. Confira que um segundo morador só consegue ver os totais selecionados.
-- O APK inclui o código Android da linha 1.0.9. A compilação de preparação na branch `codex/jornada-android-1-0-10` confere o certificado anterior e gera um artefato assinado, sem publicar uma atualização automática.
+- O APK 1.0.11 inclui os três temas e o resumo mensal. A compilação em `codex/temas-android-1-0-11` verifica o certificado oficial. Antes de atualizar `downloads/android.json`, confira se o link do lançamento entrega o APK assinado e se o SHA-256 coincide.

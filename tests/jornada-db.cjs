@@ -38,6 +38,7 @@ async function banco() {
   await db.exec(migration('carteira_nota_fiscal'));
   await db.exec(migration('minha_jornada'));
   await db.exec(migration('ajustes_jornada'));
+  await db.exec(migration('resumo_familiar_mensal'));
   await db.exec("select vault.create_secret('ficticio','jornada_anon_empresa')");
   await q("insert into familias(id,nome_familia) values($1,'Casa A'),($2,'Casa B')", [lar, lar2]);
   for (const [u, n] of [
@@ -61,6 +62,7 @@ async function teste() {
   await banco();
   await eu('ver');
   const { normalizar, vencimento } = await import('../supabase/functions/minha-jornada/retrato.ts');
+  await require('./mes-familia.cjs')({db,q,eu,ana,bia,fora,kid,lar,normalizar,id});
   const { documento, pessoal, executar } = await import('../supabase/functions/minha-jornada/index.ts');
   const { publico } = await import('../supabase/functions/suiri-empresa/index.ts');
   const { hash } = await import('../supabase/functions/_shared/jornada.ts');
@@ -341,6 +343,16 @@ async function teste() {
   const h = await eu('ver', { sessao: segundaSessao });
   assert.equal(h.dados.find((x) => x.tipo === 'dia').valor.xp_centesimos, 3600);
   assert.equal((await eu('coletiva', { sessao: segundaSessao })).cartoes.length, 2);
+  // Reutiliza o retrato sincronizado e o histórico de reaberturas, sem popular o resumo à mão.
+  const painelDoMes = await eu('ver', { mes_familiar: dia.slice(0,7) + '-01', sessao: segundaSessao });
+  const noDia = (membro) => painelDoMes.pessoas.find(p => p.membro === membro)
+    .semanas.find(s => s.de <= dia && s.ate >= dia);
+  assert.equal(noDia(bia).casa, 2);
+  assert.equal(noDia(bia).empresa, null);
+  // O retrato simula o formato semanal anterior, sem divisão de uma semana entre meses.
+  const mesmaCompetencia = inicio.slice(0,7) === fim.slice(0,7);
+  assert.equal(noDia(ana).empresa, mesmaCompetencia ? 18 : null);
+  assert.equal(noDia(ana).segundos, mesmaCompetencia ? 145800 : null);
   const cards = (await eu('coletiva')).cartoes;
   assert.deepEqual(cards, [
     {
