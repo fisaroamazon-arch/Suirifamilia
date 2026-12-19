@@ -381,6 +381,24 @@ html body #jornada .j-dia[data-n='3'] span {
   margin-top: 8px;
 }
 
+/* As duas semanas ficam acima da seleção de período nos painéis pessoais. */
+#jornada #j-semanas { margin: 16px 0; }
+#jornada #j-semanas .j-cartao { margin: 8px 0; padding: 12px; }
+#jornada #j-semanas .j-cartao:first-of-type { border-color: var(--j-forte); }
+#jornada .j-semana-data {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+#jornada .j-semana-data h4 { font-size: .92rem; margin: 0; }
+#jornada #j-semanas small { font-size: .79rem; }
+#jornada #j-semanas .j-stats { gap: 6px; margin: 8px 0 0; }
+#jornada #j-semanas .j-stats > div { padding: 7px 4px; flex-basis: 4.9rem; }
+#jornada #j-semanas .j-stats :is(span, b) { display: inline; font-size: .93rem; }
+#jornada #j-semanas .j-stats span { margin-right: 4px; }
+
 /* Mês da família. Os números acompanham as cores, inclusive com movimento reduzido. */
 html body #jornada #j-titulo { font-size: clamp(1.03rem, 5vw, 1.23rem); line-height: 1.2; }
 #jornada header button { flex-shrink: 0; }

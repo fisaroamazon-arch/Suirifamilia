@@ -133,8 +133,8 @@
       `<div><span aria-hidden="true">${icone}</span><b>${a}</b><small>${b}</small></div>`;
     return `<div class="j-stats">
   ${x.segundos_trabalhados != null || (privado && x.segundos_trabalhados === null) ? item('◷', duracao(x.segundos_trabalhados), 'de trabalho fora') : ''}
-  ${x.missoes_concluidas ? item('▣', x.missoes_concluidas, x.missoes_concluidas === 1 ? 'missão no trabalho' : 'missões no trabalho') : ''}
-  ${x.casa ? item('⌂', x.casa, x.casa === 1 ? 'tarefa em casa' : 'tarefas em casa') : ''}</div>
+  ${x.missoes_concluidas || (privado && x.missoes_concluidas === 0) ? item('▣', x.missoes_concluidas, x.missoes_concluidas === 1 ? 'missão no trabalho' : 'missões no trabalho') : ''}
+  ${x.casa || (privado && x.casa === 0) ? item('⌂', x.casa, x.casa === 1 ? 'tarefa em casa' : 'tarefas em casa') : ''}</div>
   ${x.parcial ? '<small>Dados parciais do trabalho</small>' : ''}`;
   }
   function cartao(x, previa = false) {
@@ -346,7 +346,7 @@
     const s = segunda(d.hoje),
       anterior = dia(s, -7);
     const resumo = (sem, t) =>
-      `<article class="j-cartao"><h3>${t}</h3><small>${fmt(sem)} a ${fmt(dia(sem, 6))}</small>${indicadores(semanaPessoal(d, sem), true)}</article>`;
+      `<article class="j-cartao"><div class="j-semana-data"><h4>${t}</h4><small>${fmt(sem)} a ${fmt(dia(sem, 6))}</small></div>${indicadores(semanaPessoal(d, sem), true)}</article>`;
     tela(
       'Jornada e histórico familiar',
       `${sugestao(d) ? hint(sugestao(d)) : ''}
@@ -359,6 +359,10 @@
      .join('')}</div>
    <section id="j-mes" hidden aria-label="Resumo mensal da família"></section>
    <div id="j-filtros">
+   <section id="j-semanas" aria-labelledby="j-semanas-titulo">
+     <h3 id="j-semanas-titulo">Minhas semanas</h3>
+     ${resumo(s, 'Esta semana · Parcial')}${resumo(anterior, 'Semana anterior')}
+   </section>
    <label>Período<select id="j-periodo">${[[1, 'Hoje'], [0, 'Ontem'], ...[7, 15, 30, 60, 90].map((x) => [x, x + ' dias']), [-1, 'Personalizado']].map(([n, t]) => `<option value="${n}" ${n === 7 ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
    <div class="j-row" id="j-intervalo" hidden>${[
      ['de', 'De', dia(d.hoje, -6)],
@@ -373,7 +377,6 @@
    <details id="j-minhas-tarefas" hidden><summary>Minhas tarefas em casa</summary></details>
    <div id="j-pessoal">
    <div id="j-resultados"></div>
-   <h3>Minhas semanas</h3>${resumo(s, 'Esta semana · Parcial')}${resumo(anterior, 'Semana anterior')}
    ${d.agradecimentos.map((o) => hint(`${esc(o.nome)} agradeceu sua contribuição na semana de ${fmt(o.inicio)}. ♥`)).join('')}
    <div class="j-row">${button('preferencias', 'O que minha família pode ver')}</div></div>`,
     );

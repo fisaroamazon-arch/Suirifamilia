@@ -136,11 +136,30 @@ async function iniciar() {
         assert.equal(await page.locator('#secao-meuespaco [data-j=vinculo]').count(),0);
         await page.locator('#secao-meuespaco [data-j=minha]').click();
         const m=page.locator('#jornada');
+        const semanas=m.locator('#j-semanas');
+        const conferirTopo=async()=>{
+          await semanas.waitFor();
+          assert.equal(await semanas.locator('article').count(),2);
+          assert.deepEqual(await semanas.locator('h4').allTextContents(),['Esta semana · Parcial','Semana anterior']);
+          assert((await semanas.innerText()).includes('40 h 30 min'));
+          assert(await m.evaluate(el=>{
+            const caixa=s=>el.querySelector(s).getBoundingClientRect();
+            return caixa('#j-modos').bottom<=caixa('#j-semanas').top &&
+              caixa('#j-semanas').bottom<=caixa('#j-periodo').top &&
+              caixa('#j-semanas').bottom<=caixa('#j-resultados').top &&
+              caixa('#j-semanas').bottom<=el.getBoundingClientRect().bottom;
+          }));
+        };
+        await conferirTopo();
+        await page.screenshot({path:'.test-results/semanas-topo.png'});
+        await m.locator('[data-modo=trabalho]').click();
+        await conferirTopo();
         await m.locator('[data-modo=casa]').click();
         await m.locator('.jm-totais').waitFor();
         assert.deepEqual(await m.locator('.jm-totais strong').allTextContents(),['28','20','62h']);
         assert.deepEqual(await m.locator('.jm-pessoa').evaluateAll(els=>els.map(e=>e.dataset.membro)),[uid,'c','b','l']);
         assert.equal(await m.locator('#j-periodo').isVisible(),false);
+        assert.equal(await semanas.isVisible(),false);
         await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
         for (const [width,paisagem,theme] of [[390,'lagoa','light'],[360,'jardim','dark'],[320,'orbita','dark']]) {
           await page.setViewportSize({width,height:844});
@@ -166,6 +185,7 @@ async function iniciar() {
         await m.locator('[data-passo="1"]').click();
         await m.getByText('Dezembro de 2026').waitFor();
         await m.locator('[data-modo=geral]').click();
+        await conferirTopo();
         await m.locator('#j-periodo').selectOption('90');
         await page.keyboard.press('Escape');
         await page.evaluate(()=>window.abrirConfiguracoesSuiri());
