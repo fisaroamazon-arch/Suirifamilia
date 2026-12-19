@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const ctx={window:{},Date,Intl};
+vm.createContext(ctx);
+for(const file of ['jornada-metricas','jornada-familia'])vm.runInContext(fs.readFileSync('src/features/personal/'+file+'.js','utf8'),ctx);
+const M=ctx.window.JornadaMetricas,F=ctx.window.JornadaFamilia;
+const hoje='2026-12-03', semana=M.periodo(hoje,'semana'), mes=M.periodo(hoje,'mes');
+assert.equal(semana.de,'2026-11-30');assert.equal(semana.ate,hoje);
+assert.equal(mes.de,'2026-12-01');assert.equal(mes.ate,hoje);
+assert.equal(M.periodo('2027-01-02','mes',-1).de,'2026-12-01');
+const dados={atual:true,campos:['contribuicoes'],dados:[{tipo:'semana',dia:semana.de,valor:{parcial:true,segundos_trabalhados:10800,missoes_concluidas:3,por_mes:{'2026-11':{segundos_trabalhados:3600,missoes_concluidas:1},'2026-12':{segundos_trabalhados:7200,missoes_concluidas:2}}}}]};
+assert.equal(M.contribuicoes(dados,semana,'semana').segundos,10800);
+assert.equal(M.contribuicoes(dados,mes,'mes').segundos,7200);
+assert.equal(M.contribuicoes(dados,mes,'mes').missoes,2);
+delete dados.dados[0].valor.por_mes;
+assert.equal(M.contribuicoes(dados,mes,'mes').segundos,null);
+assert.equal(M.contribuicoes(dados,mes,'mes').parcial,true);
+assert.equal(M.contribuicoes(dados,mes,'outro'),null);
+dados.campos=[];assert.equal(M.contribuicoes(dados,mes,'mes'),null);
+const rec=[{membro:'a',nome:'A',semanas:[{de:'2026-11-30',ate:'2026-11-30',casa:0,empresa:1,segundos:3600},{de:'2026-11-23',ate:'2026-11-29',casa:50,empresa:50,segundos:100000}]}];
+const rec2=[{membro:'a',nome:'A',semanas:[{de:'2026-12-01',ate:'2026-12-03',casa:1,empresa:2,segundos:7200}]},{membro:'b',nome:'B',semanas:[{de:'2026-12-01',ate:'2026-12-03',casa:null,empresa:null,segundos:null}]}];
+const lista=F.juntarSemana([{pessoas:rec},{pessoas:rec2}],semana.de,semana.ate), total=F.resumir(lista);
+assert.equal(total.geral.casa,1);assert.equal(total.geral.empresa,3);assert.equal(total.geral.segundos,10800);
+assert.equal(total.lista.find(p=>p.membro==='b').n,null);
+const a={casa:[{dia:'2026-12-02'}],trabalho:[{dia:'2026-11-30'},{dia:'2026-12-01'}]};
+assert.equal(M.atividadePorPeriodo(a,semana,'semana').length,4);
+assert.equal(M.atividadePorPeriodo(a,mes,'mes')[0].trabalho,1);
+console.log('Resumos: semanas, meses, mudança de ano, horas sem estimativa, zeros e dados privados OK.');
+

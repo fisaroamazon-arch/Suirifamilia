@@ -4,11 +4,11 @@ A integração usa o projeto Família `apbqjbrqwulgohcjkxae`. A revisão de refe
 
 ## Minhas semanas
 
-Em **Visão geral** e **Profissional**, a semana atual e a anterior aparecem logo abaixo das abas. O seletor de período controla os resultados que vêm depois dos dois cartões. Em **Família**, a primeira informação continua sendo o resumo mensal.
+Em **Visão geral** e **Profissional**, o painel abre na semana de calendário atual (segunda a domingo, até hoje). Use as setas para semanas anteriores, **Mês** para meses de calendário ou **Outro período** para intervalos personalizados. O gráfico conta conclusões detalhadas por dia/semana; as horas de ponto são exibidas separadas do tempo em missões. O histórico inteiro fica fechado por padrão, agrupado por dia e pesquisável. As estatísticas avançadas e o XP acumulado também ficam recolhidos.
 
 ## Resumo mensal
 
-Em **Meu perfil → Jornada e histórico familiar → Família**, o mês atual abre com as tarefas de casa, as tarefas da empresa e o tempo trabalhado na empresa. A lista ordena as pessoas pela soma das tarefas visíveis. Em caso de empate, considera as horas trabalhadas e depois o nome. Toque em alguém para abrir as semanas, de segunda a domingo, limitadas aos dias do mês e aos 90 dias de histórico. As datas seguem o horário de São Paulo.
+Em **Meu perfil → Jornada e histórico familiar → Família**, o mês atual abre com as tarefas de casa, as tarefas da empresa e o tempo trabalhado na empresa. O botão **Semana** apresenta os totais da semana de calendário, consultando as duas partes quando cruza meses, sem estimar ou duplicar dados. A lista ordena as pessoas pela soma das tarefas visíveis. Em caso de empate, considera as horas trabalhadas e depois o nome. Toque em alguém para abrir as semanas, de segunda a domingo, limitadas aos dias do mês e aos 90 dias de histórico. As datas seguem o horário de São Paulo.
 
 Em **Configurações → Vincular Suíri Empresa**, autorize a categoria Contribuições no perfil profissional. Em **O que compartilhar**, cada pessoa escolhe o que os demais podem ver. O zero indica uma contagem disponível. O traço indica um dado privado ou indisponível. O resumo coletivo usa somente totais, sem salários, horários de ponto ou nomes de tarefas. As tarefas pessoais ficam em **Minhas tarefas em casa**.
 

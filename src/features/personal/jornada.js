@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { dia, segunda, duracao, hora, busca, recorte, comparar, sugestao } = window.JornadaMetricas;
+  const { dia, segunda, duracao, hora, busca, recorte, comparar, sugestao, periodo, contribuicoes, atividadePorPeriodo } = window.JornadaMetricas;
   const $ = (s) => document.querySelector(s),
     esc = window.esc;
   const fmt = (d) => d.split('-').reverse().join('/');
@@ -259,196 +259,159 @@
       ? `<h4>${titulo}</h4>${pares.map(([k, n]) => `<div class="j-bar"><span>${esc(k)}</span><meter min="0" max="${max}" value="${n}" aria-label="${esc(k)}"></meter><strong>${n}</strong></div>`).join('')}`
       : '';
   }
-  function graficos(d, a, modo, de, ate) {
-    const dias = Math.round((Date.parse(ate) - Date.parse(de)) / 86400000) + 1;
-    const anterior = dia(de, -dias);
-    const b = anterior >= dia(d.hoje, -89) ? recorte(d, modo, anterior, dia(de, -1)) : null;
-    const calendario = [],
-      semanas = new Map();
-    for (let x = de; x <= ate; x = dia(x, 1)) {
-      const n = a.atividade[x] || 0;
-      calendario.push(
-        `<span class="j-dia" data-n="${Math.min(3, n)}" title="${fmt(x)} · ${n}"><span class="j-sr">${fmt(x)}, ${n} conclusões</span><span aria-hidden="true">${+x.slice(8)}</span></span>`,
-      );
-      const chave = fmt(segunda(x)).slice(0, 5);
-      semanas.set(chave, (semanas.get(chave) || 0) + n);
-    }
-    const colab = a.trabalho.filter((x) => x.papel === 'ajudante').length;
+  const numero = n => n == null ? '—' : n.toLocaleString('pt-BR', {maximumFractionDigits: 2});
+  const mesNome = d => new Date(d + 'T12:00Z').toLocaleDateString('pt-BR', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+  const curto = d => fmt(d).slice(0, 5);
+  const semanaDia = d => ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date(d + 'T12:00Z').getUTCDay()];
+  function graficoAtividade(a, p, tipo, modo, temMissoes) {
+    if (modo === 'trabalho' && !temMissoes) return '';
+    const grupos = atividadePorPeriodo(a, p, tipo);
+    const max = Math.max(1, ...grupos.map(g => g.casa + g.trabalho));
+    return `<section class="j-cartao j-atividade" aria-label="Conclusões registradas">
+      <h3>Conclusões por ${tipo === 'semana' ? 'dia' : 'semana'}</h3>
+      <div class="j-legenda">${modo !== 'trabalho' ? '<span><i class="j-cor-casa"></i> Casa</span>' : ''}${modo !== 'casa' && temMissoes ? '<span><i class="j-cor-trabalho"></i> Trabalho</span>' : ''}</div>
+      <div class="j-colunas" style="--colunas:${Math.min(grupos.length,7)}">${grupos.map(g => {
+        const total = g.casa + g.trabalho;
+        const rotulo = tipo === 'semana' ? semanaDia(g.de) : curto(g.de) + (g.de === g.ate ? '' : '–' + curto(g.ate));
+        return `<div class="j-coluna" role="img" aria-label="${fmt(g.de)} a ${fmt(g.ate)}: ${[modo!=='trabalho'?g.casa+' em casa':'',modo!=='casa'&&temMissoes?g.trabalho+' no trabalho':''].filter(Boolean).join(', ')}"><b>${total}</b><div class="j-coluna-trilho" aria-hidden="true"><i class="j-cor-trabalho" style="height:${100*g.trabalho/max}%"></i><i class="j-cor-casa" style="height:${100*g.casa/max}%"></i></div><small>${rotulo}</small></div>`;
+      }).join('')}</div>
+      ${!a.missoes.length ? hint('Nenhuma conclusão detalhada no período.') : ''}
+    </section>`;
+  }
+  function detalhesAvancados(d, a, modo, p, b) {
     const marco = [
-      [a.missoes.length >= 100, '100 missões'],
+      [a.missoes.length >= 100, '100 conclusões'],
       [a.partes >= 1000, '1.000 subtarefas'],
       [a.segundos >= 360000, '100 horas em missões'],
       [a.maior >= 30, '30 dias de constância'],
-      [colab > 0, 'Colaboração'],
-    ]
-      .filter((x) => x[0])
-      .map((x) => x[1]);
-    const meses = new Map();
-    const mes = (k) => {
-      if (!meses.has(k)) meses.set(k, { n: 0, xp: null, tempo: null });
-      return meses.get(k);
-    };
-    if (modo !== 'casa')
-      for (const m of d.meses) {
-        const t = mes(m.mes.slice(0, 7));
-        t.n = m.tarefas;
-        t.tempo = m.segundos;
-        t.xp = m.xp;
-      }
-    const noventa = recorte(d, modo, dia(d.hoje, -89), d.hoje);
-    for (const m of noventa.missoes) mes(m.dia.slice(0, 7)).n++;
-    if (modo !== 'casa')
-      for (const x of d.dados.filter((x) => x.tipo === 'dia')) {
-        const t = mes(x.dia.slice(0, 7));
-        if (x.valor.segundos != null) t.tempo += x.valor.segundos;
-        if (x.valor.xp_centesimos != null) t.xp += x.valor.xp_centesimos;
-      }
-    return `<details><summary>Evolução e constância</summary>
-  ${hint(`${plural(a.missoes.length, 'conclusão', 'conclusões')} em ${plural(Object.keys(a.atividade).length, 'dia', 'dias')}. Maior sequência registrada de ${plural(a.maior, 'dia', 'dias')}.`)}
-  ${
-    b
-      ? barras('Comparação de períodos', [
-          ['Selecionado', a.missoes.length],
-          ['Anterior', b.missoes.length],
-        ]) +
-        comparar(a, b)
-          .map((x) => hint(`${esc(x.titulo)} · média de ${duracao(x.agora)}. Antes, ${duracao(x.antes)}.`))
-          .join('')
-      : hint('O período anterior completo está fora dos 90 dias.')
-  }
-  ${
-    modo === 'geral' && d.campos?.includes('missoes')
-      ? barras('Conclusões', [
-          ['Casa', a.casa.length],
-          ['Trabalho', a.trabalho.length],
-        ])
-      : ''
-  }
-  ${barras('Por semana de início', [...semanas])}
-  ${barras('Categorias e participação', Object.entries(a.categorias))}
-  ${barras('Horário das conclusões', Object.entries(a.horas).sort())}
-  <h4>Intensidade diária</h4><small>Segunda a domingo · A cor se intensifica de 1 a 3 ou mais conclusões.</small>
-  <div class="j-cal" style="--inicio:${((new Date(de + 'T12:00Z').getUTCDay() + 6) % 7) + 1}">${calendario.join('')}</div>
-  <h4>Conquistas no período</h4>${hint(marco.join(' · ') || 'Suas conquistas aparecem aqui.')}
-  </details><details><summary>Retrospectiva mensal</summary>
-  ${
-    [...meses]
-      .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(
-        ([k, x]) =>
-          `<p><b>${k.split('-').reverse().join('/')}</b> · ${plural(x.n, 'conclusão', 'conclusões')} ${x.tempo != null ? ' · ' + duracao(x.tempo) : ''} ${x.xp != null ? ' · ' + x.xp / 100 + ' XP' : ''}</p>`,
-      )
-      .join('') || hint('Sem registros neste período.')
-  }
-  <small>Meses nos limites do histórico podem estar incompletos.</small></details>`;
+      [a.trabalho.some(x => x.papel === 'ajudante'), 'Colaboração'],
+    ].filter(x => x[0]).map(x => x[1]);
+    const xp = d.campos?.includes('xp')
+      ? d.dados.reduce((v,x)=>v+(x.tipo==='dia' ? x.valor.xp_centesimos || 0 : 0),0) + d.meses.reduce((v,x)=>v+(x.xp||0),0) : null;
+    return `<details class="j-extra"><summary>Estatísticas e evolução</summary>
+      <p>${plural(Object.keys(a.atividade).length,'dia ativo','dias ativos')} · maior sequência: ${plural(a.maior,'dia','dias')}.</p>
+      ${a.partes ? '<p>'+plural(a.partes,'subtarefa','subtarefas')+'</p>' : ''}
+      ${barras('Categorias e participação',Object.entries(a.categorias))}
+      ${barras('Horário das conclusões',Object.entries(a.horas).sort())}
+      ${b ? comparar(a,b).map(x=>hint(esc(x.titulo)+' · média de '+duracao(x.agora)+'. Antes, '+duracao(x.antes)+'.')).join('') : ''}
+      ${marco.length ? hint('Conquistas: '+marco.join(' · ')) : ''}
+      <h4>XP acumulado no histórico disponível</h4>
+      <p>Casa · ${numero(d.xp_casa || 0)} XP</p>
+      ${xp == null ? hint('XP profissional indisponível.') : '<p>Trabalho · '+numero(xp/100)+' XP</p><strong>Total pessoal · '+numero((d.xp_casa||0)+xp/100)+' XP</strong>'}
+      ${hint('Só o XP da casa entra no ranking familiar.')}
+      ${d.meses.length && modo !== 'casa' ? '<h4>Arquivo mensal profissional</h4>'+d.meses.map(x=>'<p>'+esc(x.mes.slice(0,7).split('-').reverse().join('/'))+' · '+plural(x.tarefas,'conclusão','conclusões')+(x.segundos!=null?' · '+duracao(x.segundos)+' em missões':'')+(x.xp!=null?' · '+numero(x.xp/100)+' XP':'')+'</p>').join('')+hint('Totais arquivados; podem representar parte do mês.') : ''}
+    </details>`;
   }
   function jornada(d) {
-    const s = segunda(d.hoje),
-      anterior = dia(s, -7);
-    const resumo = (sem, t) =>
-      `<article class="j-cartao"><div class="j-semana-data"><h4>${t}</h4><small>${fmt(sem)} a ${fmt(dia(sem, 6))}</small></div>${indicadores(semanaPessoal(d, sem), true)}</article>`;
-    tela(
-      'Jornada e histórico familiar',
-      `${sugestao(d) ? hint(sugestao(d)) : ''}
-   <div class="j-row" id="j-modos">${[
-     ['geral', 'Visão geral'],
-     ['casa', 'Família'],
-     ['trabalho', 'Profissional'],
-   ]
-     .map(([k, l]) => button('modo', l, `data-modo="${k}" aria-pressed="${k === 'geral'}"`))
-     .join('')}</div>
-   <section id="j-mes" hidden aria-label="Resumo mensal da família"></section>
-   <div id="j-filtros">
-   <section id="j-semanas" aria-labelledby="j-semanas-titulo">
-     <h3 id="j-semanas-titulo">Minhas semanas</h3>
-     ${resumo(s, 'Esta semana · Parcial')}${resumo(anterior, 'Semana anterior')}
-   </section>
-   <label>Período<select id="j-periodo">${[[1, 'Hoje'], [0, 'Ontem'], ...[7, 15, 30, 60, 90].map((x) => [x, x + ' dias']), [-1, 'Personalizado']].map(([n, t]) => `<option value="${n}" ${n === 7 ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-   <div class="j-row" id="j-intervalo" hidden>${[
-     ['de', 'De', dia(d.hoje, -6)],
-     ['ate', 'Até', d.hoje],
-   ]
-     .map(
-       ([k, l, x]) =>
-         `<label>${l}<input id="j-${k}" type="date" value="${x}" min="${dia(d.hoje, -89)}" max="${d.hoje}"></label>`,
-     )
-     .join('')}</div>
-   </div>
-   <details id="j-minhas-tarefas" hidden><summary>Minhas tarefas em casa</summary></details>
-   <div id="j-pessoal">
-   <div id="j-resultados"></div>
-   ${d.agradecimentos.map((o) => hint(`${esc(o.nome)} agradeceu sua contribuição na semana de ${fmt(o.inicio)}. ♥`)).join('')}
-   <div class="j-row">${button('preferencias', 'O que minha família pode ver')}</div></div>`,
-    );
-    function desenhar(periodo) {
-      const modo = $('#j-modos [aria-pressed=true]').dataset.modo;
-      const n = +$('#j-periodo').value;
-      $('#j-intervalo').hidden = n !== -1;
-      const de = periodo?.de ?? (n === -1 ? $('#j-de').value : dia(d.hoje, n === 0 ? -1 : 1 - n)),
-        ate = periodo?.ate ?? (n === -1 ? $('#j-ate').value : dia(d.hoje, n === 0 ? -1 : 0));
-      const el = $('#j-resultados');
-      if (!de || !ate || de > ate || ate > d.hoje || de < dia(d.hoje, -89)) {
-        el.innerHTML = hint('Escolha datas válidas nos últimos 90 dias.');
-        return;
-      }
-      const a = recorte(d, modo, de, ate);
-      const xp = d.campos?.includes('xp')
-        ? d.dados.reduce((v, x) => v + (x.tipo === 'dia' ? x.valor.xp_centesimos || 0 : 0), 0) +
-          d.meses.reduce((v, x) => v + (x.xp || 0), 0)
-        : null;
-      el.innerHTML = `<article class="j-cartao">
-   <small>${fmt(de)} a ${fmt(ate)} · São Paulo</small>
-   ${modo !== 'trabalho' ? `<h3>${plural(a.casa.length, 'tarefa em casa', 'tarefas em casa')}</h3>` : ''}
-   ${modo !== 'casa' && d.campos?.includes('missoes') ? `<h3>${plural(a.trabalho.length, 'missão no trabalho', 'missões no trabalho')}</h3><p>${plural(a.partes, 'subtarefa', 'subtarefas')}</p>` : ''}
-   ${a.segundos != null ? hint(duracao(a.segundos) + ' em missões') : ''}
-   ${a.xp != null ? hint((a.xp / 100).toLocaleString('pt-BR') + ' XP profissionais no período') : ''}
-   ${modo !== 'casa' && !d.atual ? hint(d.estado === 'ativo' ? 'Atualização pendente. Último retrato confirmado.' : 'O perfil ainda não tem um vínculo ativo.') : ''}
-   </article>
-   <details><summary>Minha evolução em XP</summary><p>Casa · ${d.xp_casa || 0} XP</p>
-   ${xp == null ? hint('XP profissional indisponível.') : `<p>Trabalho · ${xp / 100} XP</p><strong>Total pessoal · ${(d.xp_casa || 0) + xp / 100} XP</strong>${hint('O total usa o histórico disponível. Só o XP da casa entra no ranking familiar.')}`}</details>
-   ${graficos(d, a, modo, de, ate)}
-   <label>Buscar nas conclusões<input type="search" id="j-busca" placeholder="Título ou subtarefa"></label>
-   <div id="j-lista"></div>`;
+    tela('Jornada e histórico familiar', `
+      <div class="j-row" id="j-modos">${[['geral','Visão geral'],['casa','Família'],['trabalho','Profissional']].map(([k,l])=>button('modo',l,`data-modo="${k}" aria-pressed="${k==='geral'}"`)).join('')}</div>
+      <section id="j-mes" hidden aria-label="Resumo da família"></section>
+      <section id="j-semanas" aria-labelledby="j-semanas-titulo">
+        <div class="j-periodos" role="group" aria-label="Tipo de resumo">${[['semana','Semana'],['mes','Mês'],['outro','Outro período']].map(([k,l])=>`<button type="button" data-periodo="${k}" aria-pressed="${k==='semana'}">${l}</button>`).join('')}</div>
+        <div id="j-calendario"><h3 id="j-semanas-titulo">Minhas semanas</h3>
+          <nav class="j-navegar" aria-label="Navegar no período">
+            <button type="button" id="j-voltar" aria-label="Período anterior">‹</button><div><strong id="j-periodo-titulo"></strong><small id="j-periodo-datas"></small></div><button type="button" id="j-avancar" aria-label="Próximo período">›</button>
+          </nav>
+        </div>
+        <div id="j-personalizado" hidden>
+          <label>Período<select id="j-periodo">${[[1,'Hoje'],[0,'Ontem'],...[7,15,30,60,90].map(x=>[x,x+' dias']),[-1,'Personalizado']].map(([n,t])=>`<option value="${n}" ${n===7?'selected':''}>${t}</option>`).join('')}</select></label>
+          <div class="j-row" id="j-intervalo" hidden>${[['de','De',dia(d.hoje,-6)],['ate','Até',d.hoje]].map(([k,l,x])=>`<label>${l}<input id="j-${k}" type="date" value="${x}" min="${dia(d.hoje,-89)}" max="${d.hoje}"></label>`).join('')}</div>
+        </div>
+      </section>
+      <details id="j-minhas-tarefas" hidden><summary>Minhas tarefas em casa</summary><div id="j-tarefas-casa"></div></details>
+      <div id="j-pessoal"><div id="j-resultados"></div>
+      ${sugestao(d)?hint(sugestao(d)):''}
+      ${d.agradecimentos.map(o=>hint(`${esc(o.nome)} agradeceu sua contribuição na semana de ${fmt(o.inicio)}. ♥`)).join('')}
+      <div class="j-row">${button('preferencias','O que minha família pode ver')}</div></div>`);
+    let tipo = 'semana', deslocamento = 0;
+    const modoAtual = () => $('#j-modos [aria-pressed=true]').dataset.modo;
+    function listaTarefas(a, el, id) {
+      el.innerHTML = `<label>Buscar nas conclusões<input type="search" id="${id}-busca" placeholder="Título ou subtarefa"></label><div class="j-lista-compacta" id="${id}-lista"></div>`;
       const lista = () => {
-        const filtradas = a.missoes.filter((m) => busca(m, $('#j-busca').value));
-        $('#j-lista').innerHTML =
-          filtradas
-            .map(
-              (
-                m,
-              ) => `<details><summary>${esc(m.titulo)}<small>${fmt(m.dia)} · ${hora(m.fim)}</small></summary>
-      ${esc({ responsavel: 'Responsável', ajudante: 'Ajudante', finalizou: 'Finalizou' }[m.papel] || m.categoria || 'Família')}
-      ${m.segundos != null ? ' · ' + duracao(m.segundos) : ''}
-      ${(m.subtarefas || []).map((t) => `<p>✓ ${esc(t.titulo)}${t.opcional ? ' · opcional' : ''}${t.fim ? ' · ' + hora(t.fim) : ''}${t.segundos != null ? ' · ' + duracao(t.segundos) : ''}</p>`).join('')}</details>`,
-            )
-            .join('') || hint('Nenhuma conclusão encontrada.');
+        const filtradas = a.missoes.filter(m=>busca(m,$('#'+id+'-busca').value));
+        const grupos = new Map();
+        for (const m of filtradas) {
+          const chave=m.dia;
+          if (!grupos.has(chave)) grupos.set(chave,[]);
+          grupos.get(chave).push(m);
+        }
+        $('#'+id+'-lista').innerHTML = [...grupos].map(([data,ms])=>`<div class="j-dia-grupo"><h4>${fmt(data)} <small>· ${ms.length}</small></h4>${ms.map(m=>`<details class="j-tarefa"><summary><span>${esc(m.titulo)}</span><small>${hora(m.fim)}</small></summary><p>${esc({responsavel:'Responsável',ajudante:'Ajudante',finalizou:'Finalizou'}[m.papel]||m.categoria||'Família')}${m.segundos!=null?' · '+duracao(m.segundos):''}</p>${(m.subtarefas||[]).map(t=>`<p>✓ ${esc(t.titulo)}${t.opcional?' · opcional':''}${t.fim?' · '+hora(t.fim):''}${t.segundos!=null?' · '+duracao(t.segundos):''}</p>`).join('')}</details>`).join('')}</div>`).join('') || hint('Nenhuma conclusão encontrada.');
       };
-      $('#j-busca').oninput = lista;
+      $('#'+id+'-busca').oninput=lista;
       lista();
     }
-    const familia = $('#j-mes'), proprias = $('#j-minhas-tarefas'), resultados = $('#j-resultados');
-    painelMes = JornadaFamilia.iniciar(familia, d.hoje, mes => api('ver', { mes_familiar: mes }), (de, ate) => {
-      desenhar({de, ate});
-      proprias.open = false;
-    });
-    $('#j-modos').onclick = (e) => {
-      const btn = e.target.closest('[data-modo]');
-      if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
-      for (const b of $('#j-modos').children) b.setAttribute('aria-pressed', String(b === btn));
-      const emFamilia = btn.dataset.modo === 'casa';
-      $('#j-filtros').hidden = $('#j-pessoal').hidden = emFamilia;
-      familia.hidden = proprias.hidden = !emFamilia;
-      if (emFamilia) {
-        proprias.append(resultados);
-        painelMes.abrir();
-      } else {
-        painelMes.ocultar();
-        $('#j-pessoal').prepend(resultados);
-        desenhar();
+    function desenhar() {
+      const modo=modoAtual(), n=+$('#j-periodo').value;
+      $('#j-calendario').hidden=tipo==='outro';
+      $('#j-personalizado').hidden=tipo!=='outro';
+      $('#j-intervalo').hidden=n!==-1;
+      const p=tipo==='outro' ? {de:n===-1?$('#j-de').value:dia(d.hoje,n===0?-1:1-n),ate:n===-1?$('#j-ate').value:dia(d.hoje,n===0?-1:0)} : periodo(d.hoje,tipo,deslocamento);
+      const el=$('#j-resultados');
+      if (!p.de || !p.ate || p.de>p.ate || p.ate>d.hoje || p.de<dia(d.hoje,-89)) {
+        el.innerHTML=hint('Escolha datas válidas nos últimos 90 dias.');
+        return;
       }
-      dialog.scrollTop = 0;
+      $('#j-semanas-titulo').textContent=tipo==='mes'?'Meus meses':'Minhas semanas';
+      $('#j-periodo-titulo').textContent=tipo==='mes'?mesNome(p.inicio):deslocamento===0?'Esta semana':deslocamento===-1?'Semana anterior':'Semana de '+curto(p.inicio);
+      $('#j-periodo-datas').textContent=fmt(p.de)+' a '+fmt(p.ate);
+      $('#j-voltar').disabled=tipo==='outro'||periodo(d.hoje,tipo,deslocamento-1).fim<dia(d.hoje,-89);
+      $('#j-avancar').disabled=deslocamento>=0;
+      const a=recorte(d,modo,p.de,p.ate), temMissoes=d.campos?.includes('missoes');
+      const c=contribuicoes(d,p,tipo);
+      const ant=tipo==='outro'?null:periodo(d.hoje,tipo,deslocamento-1);
+      const b=ant&&ant.de<=ant.ate?recorte(d,modo,ant.de,ant.ate):null;
+      const item=(valor,label,cor='')=>`<div class="${cor}"><strong>${valor}</strong><small>${label}</small></div>`;
+      const trabalho=temMissoes?a.trabalho.length:c?.missoes;
+      const disponivel=modo!=='trabalho'||temMissoes;
+      el.innerHTML=`
+        <article class="j-cartao j-painel">
+          <div class="j-resumo-cab"><h3>Resumo ${tipo==='semana'?'semanal':tipo==='mes'?'mensal':'do período'}</h3>${p.parcial?'<small>Parcial</small>':''}</div>
+          <div class="j-kpis">
+            ${modo!=='trabalho'?item(numero(a.casa.length),'Tarefas em casa','j-kpi-casa'):''}
+            ${modo!=='casa'?item(numero(trabalho),'Missões no trabalho','j-kpi-trabalho'):''}
+            ${modo!=='casa'&&tipo!=='outro'?item(c?.segundos==null?'—':duracao(c.segundos),'Horas trabalhadas'):''}
+            ${modo!=='casa'?item(a.xp==null?'—':numero(a.xp/100),'XP profissional'):''}
+          </div>
+          ${a.segundos!=null?`<div class="j-linha-tempo"><span>Tempo em missões</span><b>${duracao(a.segundos)}</b></div>`:''}
+          ${modo!=='casa'&&c?.parcial?hint('Horas e totais de ponto podem estar parciais.'):''}
+          ${modo!=='casa'&&!d.atual?hint(d.estado==='ativo'?'Última sincronização disponível.':'Sem vínculo profissional ativo.'):''}
+          ${modo!=='casa'&&!temMissoes&&trabalho!=null?hint('Total profissional informado pelo Empresa; detalhes não autorizados.'):''}
+        </article>
+        ${graficoAtividade(a,p,tipo,modo,temMissoes)}
+        ${b&&disponivel?`<article class="j-cartao j-comparacao">${barras('Comparar conclusões registradas',[['Selecionado',a.missoes.length],[(tipo==='semana'?'Semana':'Mês')+' anterior',b.missoes.length]])}<small>${fmt(ant.de)} a ${fmt(ant.ate)} · ${p.parcial||ant.parcial?'Um ou ambos os períodos são parciais.':'Períodos de calendário.'}</small></article>`:''}
+        <details id="j-historico" class="j-historico"><summary><span>Tarefas concluídas</span><small>${numero(a.missoes.length)}</small></summary><div id="j-historico-miolo"></div></details>
+        ${detalhesAvancados(d,a,modo,p,b)}
+      `;
+      const historico=$('#j-historico');
+      historico.ontoggle=()=>{if(historico.open && !$('#j-busca'))listaTarefas(a,$('#j-historico-miolo'),'j');};
+    }
+    const familia=$('#j-mes'), proprias=$('#j-minhas-tarefas');
+    painelMes=JornadaFamilia.iniciar(familia,d.hoje,mes=>api('ver',{mes_familiar:mes}),(de,ate)=>{
+      const a=recorte(d,'casa',de,ate);
+      listaTarefas(a,$('#j-tarefas-casa'),'jc');
+      proprias.querySelector('summary').textContent='Minhas tarefas em casa ('+a.missoes.length+')';
+      proprias.open=false;
+    });
+    $('#j-modos').onclick=e=>{
+      const btn=e.target.closest('[data-modo]');
+      if(!btn||btn.getAttribute('aria-pressed')==='true')return;
+      for(const b of $('#j-modos').children)b.setAttribute('aria-pressed',String(b===btn));
+      const emFamilia=btn.dataset.modo==='casa';
+      $('#j-semanas').hidden=$('#j-pessoal').hidden=emFamilia;
+      familia.hidden=proprias.hidden=!emFamilia;
+      if(emFamilia)painelMes.abrir();else {painelMes.ocultar();desenhar();}
+      dialog.scrollTop=0;
     };
-    for (const x of ['#j-periodo', '#j-de', '#j-ate']) $(x).onchange = () => desenhar();
+    $('.j-periodos').onclick=e=>{
+      const b=e.target.closest('[data-periodo]');
+      if(!b||b.dataset.periodo===tipo)return;
+      tipo=b.dataset.periodo;deslocamento=0;
+      for(const x of $('.j-periodos').children)x.setAttribute('aria-pressed',String(x===b));
+      desenhar();
+    };
+    $('#j-voltar').onclick=()=>{deslocamento--;desenhar();};
+    $('#j-avancar').onclick=()=>{deslocamento++;desenhar();};
+    for(const x of ['#j-periodo','#j-de','#j-ate'])$(x).onchange=desenhar;
     desenhar();
   }
   function financas(d) {
@@ -784,3 +747,4 @@
   }, 15000);
   window.SuiriJornada = { sessao, abrir: (qual) => abrir(qual).catch(falha), atualizar, limpar };
 })();
+
