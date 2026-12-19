@@ -1,0 +1,45 @@
+name: Publicar Suíri Família Android 1.0.12
+on:
+  push:
+    branches: [codex/publicar-android-1-0-12]
+    paths: ['.github/workflows/publicar-android-1-0-12.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    if: github.repository == 'fisaroamazon-arch/Suirifamilia' && github.ref == 'refs/heads/codex/publicar-android-1-0-12'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Conferir compilação e publicar o mesmo pacote assinado
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_ANDROID: b0fe44091c0a1cc243e19ac7dbd405ac8afba6b3
+          SHA256_APK: 4aa1a95a49b70e25ecd34d273308a90197e93cf2e300f6f1764c73c8dd3e26e7
+          SHA256_ZIP: b9c3e169ec865355fa4ed0ff7afb6506907014ccfbaa658c8a6547f23a3b3d15
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          api="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$api/runs/50479071795" | jq -e --arg sha "$COMMIT_ANDROID" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/android.yml"' >/dev/null
+          gh api "$api/runs/50479071574" | jq -e --arg sha "$COMMIT_ANDROID" '.head_sha==$sha and .conclusion=="success" and .path==".github/workflows/verificar.yml"' >/dev/null
+          gh api "$api/artifacts/17306287023" | jq -e '.workflow_run.id==50479071795 and .expired==false' >/dev/null
+          gh api "$api/artifacts/17306287023/zip" > entrega.zip
+          sha256sum -c <<< "$SHA256_ZIP  entrega.zip"
+          arquivo=suiri-familia-1.0.12.apk
+          unzip -p entrega.zip suiri-familia.apk > "$arquivo"
+          unzip -p entrega.zip android.json | jq -e --arg sha "$SHA256_APK" '.versao=="1.0.12" and .sha256==$sha' >/dev/null
+          sha256sum -c <<< "$SHA256_APK  $arquivo"
+          cat > notas.md <<'NOTAS'
+          ## Minhas semanas no topo
+
+          Abra Meu perfil → Jornada e histórico familiar para ver a semana atual e a anterior logo abaixo das abas. Em Visão geral e Profissional, os dois cartões aparecem antes do filtro de período. A aba Família continua abrindo no resumo mensal.
+
+          Instale o APK sobre a versão 1.0.11 para atualizar.
+          NOTAS
+          printf '\nSHA-256 do APK\n\n    %s\n' "$SHA256_APK" >> notas.md
+          gh release create android-v1.0.12 "$arquivo" --repo "$GITHUB_REPOSITORY" \
+            --target "$COMMIT_ANDROID" --title "Suíri Família Android 1.0.12" \
+            --notes-file notas.md --latest=false
