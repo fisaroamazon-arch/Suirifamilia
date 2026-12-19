@@ -2,7 +2,7 @@ name: Gerar APK do Suiri Família
 on:
   workflow_dispatch:
   push:
-    branches: [codex/temas-android-1-0-11]
+    branches: [codex/semanas-android-1-0-12]
 
 permissions:
   contents: read

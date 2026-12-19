@@ -1,10 +1,10 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-jornada-mensal-v1';
+const CACHE='suiri-family-jornada-mensal-v2';
 const SHELL=[
   "./src/features/personal/jornada-familia.js?v=a5425e6d2d95",
-  "./src/features/personal/jornada.js?v=dea9fdeae56f",
+  "./src/features/personal/jornada.js?v=ed3bc5e5ff1b",
   "./src/features/personal/jornada-metricas.js?v=51679553a87e",
-  "./styles/jornada.css?v=59b7b576c52b",
+  "./styles/jornada.css?v=78b14bffe80a",
   "./src/features/finances/graficos.js?v=954c9ad9ad28",
   "./src/features/finances/planejamento.js?v=a3c6addcc380",
   "./styles/financas.css?v=61fc75219cc0",
