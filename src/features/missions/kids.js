@@ -9,7 +9,7 @@ window.iniciarModuloMissoes = async function() {
     window.iniciarRealtimeRecados();
     window.inicializarMotorVoz();
     window.verificarGatilhoPenseSeteManha();
-    window.inicializarNavegacaoSwipe();
+
     
     setTimeout(window.injetarPinosNosModais, 500);
 };

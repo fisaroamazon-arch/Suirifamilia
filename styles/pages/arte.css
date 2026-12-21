@@ -193,3 +193,5 @@ button:disabled { opacity: .46; cursor: default; }
     border-radius: 34%;
     background: radial-gradient(circle, var(--previa-cor) 47%, transparent 65%) 0 0 / 3px 3px;
 }
+
+.cabecalho :is(.voltar,#abrir-ferramentas) {min-height:44px}

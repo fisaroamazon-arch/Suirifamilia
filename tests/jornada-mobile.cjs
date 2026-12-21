@@ -180,6 +180,10 @@ async function iniciar() {
         await m.getByText('Dezembro de 2026').waitFor();
         await m.locator('[data-modo=geral]').click();
         await conferirTopo();
+        await m.locator('[data-periodo=mes]').click();
+        await m.getByText('Meus meses',{exact:true}).waitFor();
+        await m.locator('[data-periodo=semana]').click();
+        await conferirTopo();
         await m.locator('[data-periodo=outro]').click();
         await m.locator('#j-periodo').selectOption('90');
         await page.keyboard.press('Escape');

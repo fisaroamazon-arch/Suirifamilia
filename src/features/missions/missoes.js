@@ -434,28 +434,7 @@ window.renderizarMissoesTela = function() {
 // 9. MENU DE AÇÕES SOBERANO E EDIÇÃO
 // =========================================================================
 
-window.alternarMenuAcoesMissao = function(id) {
-    const menu = document.getElementById(`menu-drop-missao-${id}`);
-    const cardPai = document.getElementById(`card-missao-bloco-${id}`);
-    if (!menu) return;
 
-    const estaOculto = menu.classList.contains('oculto');
-
-    document.querySelectorAll('[id^="menu-drop-missao-"]').forEach(m => m.classList.add('oculto'));
-    document.querySelectorAll('[id^="card-missao-bloco-"]').forEach(c => c.style.zIndex = '1');
-
-    if (estaOculto) {
-        menu.classList.remove('oculto');
-        if (cardPai) cardPai.style.zIndex = '999';
-    }
-};
-
-document.addEventListener('click', (e) => {
-    if (!e.target.closest('[id^="menu-drop-missao-"]') && !e.target.closest('button[onclick*="alternarMenuAcoesMissao"]')) {
-        document.querySelectorAll('[id^="menu-drop-missao-"]').forEach(m => m.classList.add('oculto'));
-        document.querySelectorAll('[id^="card-missao-bloco-"]').forEach(c => c.style.zIndex = '1');
-    }
-});
 
 function podeEditarMissaoSuiri(missao) {
     const audiencia = window.audienciaMissaoSuiri(missao);
