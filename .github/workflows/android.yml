@@ -2,7 +2,7 @@ name: Gerar APK do Suiri Família
 on:
   workflow_dispatch:
   push:
-    branches: [codex/rotina-android-1-0-14]
+    branches: [codex/lagoa-android-1-0-15]
 
 permissions:
   contents: read
@@ -105,7 +105,7 @@ jobs:
             android/build/android.json
 
   publicar:
-    if: github.ref == 'refs/heads/codex/rotina-android-1-0-14'
+    if: github.ref == 'refs/heads/codex/lagoa-android-1-0-15'
     needs: apk
     runs-on: ubuntu-latest
     permissions:
@@ -127,9 +127,9 @@ jobs:
           import hashlib, json
           from pathlib import Path
           data = json.loads(Path('android.json').read_text())
-          assert data['versao'] == '1.0.14'
+          assert data['versao'] == '1.0.15'
           assert data['sha256'] == hashlib.sha256(Path('suiri-familia.apk').read_bytes()).hexdigest()
           print("SHA256_APK=" + data["sha256"])
           PY2
-          mv suiri-familia.apk suiri-familia-1.0.14.apk
-          gh release create android-v1.0.14 suiri-familia-1.0.14.apk android.json --target "$GITHUB_SHA" --title "Suíri Família 1.0.14" --notes "Novo painel do dia, atalhos de agenda, mural e valores, organização dos espaços pessoais e resumo da Jornada alinhado ao site. Cartões animados e jogos preservados."
+          mv suiri-familia.apk suiri-familia-1.0.15.apk
+          gh release create android-v1.0.15 suiri-familia-1.0.15.apk android.json --target "$GITHUB_SHA" --title "Suíri Família 1.0.15" --notes "Painel do dia com paisagens animadas, progresso circular, prazos e agenda. Navegação compacta, gráficos de gastos e acesso às doses do dia."

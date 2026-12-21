@@ -210,6 +210,7 @@ window.renderizarMissoesTela = function() {
     wrapperConcluidas.id = 'container-concluidas-adulto';
     wrapperConcluidas.className = 'oculto';
 
+    const prazosDoDia = [];
     let totalPendentes = 0;
     let totalConcluidas = 0;
 
@@ -408,11 +409,14 @@ window.renderizarMissoesTela = function() {
             totalConcluidas++;
         } else {
             wrapperPendentes.appendChild(itemLinha);
+            if (!falhada && missao.horario_limite) {
+                prazosDoDia.push({hora:missao.horario_limite.slice(0,5), titulo:missao.titulo, alvo:itemLinha});
+            }
             totalPendentes++;
         }
     });
 
-    window.SuiriRotina?.progresso(totalConcluidas,totalPendentes+totalConcluidas);
+    window.SuiriRotina?.progresso(totalConcluidas,totalPendentes+totalConcluidas,prazosDoDia);
     if (totalPendentes > 0) {
         container.appendChild(wrapperPendentes);
     } else {

@@ -162,13 +162,39 @@ await page.evaluate(async()=>{
   window.navegarParaTela('inicio');
   const perfil=window.perfilAtual;
   window.__tables.missoes=[0,1,2,3].map(i=>({
-    id:crypto.randomUUID(),titulo:'Tarefa '+i,familia_id:perfil.familia_id,escopo:'casa',
+    id:crypto.randomUUID(),titulo:'Tarefa '+i,horario_limite:'1'+i+':00:00',familia_id:perfil.familia_id,escopo:'casa',
     status:'pendente',concluidos_por_array:i<2?[perfil.id]:[],falhados_por_array:[],subitens:[],
     prioridade:2,criado_em:new Date().toISOString()
   }));
   await window.carregarMissoesDoDia();
 })
 assert.equal(await page.locator('#rotina-progresso').evaluate(el=>el.position),0.5)
+assert.equal(await page.locator('#anel-dia').innerText(),'50%')
+await page.evaluate(()=>{
+ const data_evento=Suiri.today(),hoje=new Date(data_evento+'T12:00:00')
+ SuiriRotina.agenda(hoje.getFullYear(),hoje.getMonth(),[
+  {titulo:'PrivadoXYZ',escopo:'pessoal',data_evento,horario_inicio:'09:30'},
+  {titulo:'Feira',data_evento,horario_inicio:'08:30'},
+  {titulo:'Amanhã',data_evento:'2050-04-30'}
+ ])
+})
+assert.equal(await page.locator('#roteiro .passo').count(),3)
+await page.locator('#roteiro div button').click()
+assert.deepEqual(await page.locator('#roteiro .passo span').allTextContents(),['Feira','Compromisso particular','Tarefa 2','Tarefa 3'])
+await page.locator('#mais-dia').click()
+assert.equal(await page.locator('#extras-dia').isVisible(),true)
+await page.locator('#mais-dia').click()
+for(const width of [320,390,1280]){
+ await page.setViewportSize({width,height:840})
+ await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}))
+ await page.waitForTimeout(360)
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+ if(process.env.SHOTS)await page.screenshot({path:'/tmp/'+width+'dia.png'})
+}
+await page.setViewportSize({width:412,height:800})
+await page.locator('#roteiro .passo').last().click()
+assert.equal(await page.locator('.item-missao-linha-sutil:focus').count(),1)
+
 await page.evaluate(()=>{window.navegarParaTela('inicio');document.querySelector('#modal-nova-missao').classList.remove('oculto')})
 assert.equal(await page.locator('#barra-navegacao-principal').isVisible(),false)
 assert.equal(await page.evaluate(()=>Suiri.fecharJanelaAtual()),true)

@@ -1,6 +1,6 @@
 /* Gráficos financeiros com uma legenda legível por toque e por leitor de tela. */
 (function () {
-    const cores = ['#0d9488', '#6366f1', '#ea580c', '#0284c7', '#db2777', '#65a30d', '#9333ea', '#b45309'];
+    const cores = ['#24857a', '#7868bc', '#e38b55', '#367fa8', '#db2777', '#65a30d', '#9333ea', '#b45309'];
     const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
     const realCurto = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 });
     const instancias = new WeakMap();
@@ -24,6 +24,9 @@
             const linha = document.createElement('li');
             linha.innerHTML = '<span class="fin-marca" aria-hidden="true"></span><span></span><strong></strong>';
             linha.firstElementChild.style.setProperty('--fin-cor', cores[i % cores.length]);
+            linha.className='participacao';
+            linha.style.setProperty('--parcela',(total>0?100*valor/total:0)+'%');
+            linha.style.setProperty('--cor-parcela',cores[i % cores.length]);
             linha.children[1].textContent = rotulo;
             linha.lastElementChild.textContent = textoValor(valor);
             return linha;
