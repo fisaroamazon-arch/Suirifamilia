@@ -2,7 +2,7 @@ name: Gerar APK do Suiri Família
 on:
   workflow_dispatch:
   push:
-    branches: [codex/medicamentos-android-1-0-13]
+    branches: [codex/rotina-android-1-0-14]
 
 permissions:
   contents: read
@@ -105,7 +105,7 @@ jobs:
             android/build/android.json
 
   publicar:
-    if: github.ref == 'refs/heads/codex/medicamentos-android-1-0-13'
+    if: github.ref == 'refs/heads/codex/rotina-android-1-0-14'
     needs: apk
     runs-on: ubuntu-latest
     permissions:
@@ -127,8 +127,8 @@ jobs:
           import hashlib, json
           from pathlib import Path
           data = json.loads(Path('android.json').read_text())
-          assert data['versao'] == '1.0.13'
+          assert data['versao'] == '1.0.14'
           assert data['sha256'] == hashlib.sha256(Path('suiri-familia.apk').read_bytes()).hexdigest()
           PY2
-          mv suiri-familia.apk suiri-familia-1.0.13.apk
-          gh release create android-v1.0.13 suiri-familia-1.0.13.apk android.json --target "$GITHUB_SHA" --title "Suíri Família 1.0.13" --notes "Medicamentos e tratamentos, agenda, histórico e lembretes locais Android. Preserva os recursos offline da versão 1.0.12."
+          mv suiri-familia.apk suiri-familia-1.0.14.apk
+          gh release create android-v1.0.14 suiri-familia-1.0.14.apk android.json --target "$GITHUB_SHA" --title "Suíri Família 1.0.14" --notes "Novo painel do dia, atalhos de agenda, mural e valores, organização dos espaços pessoais e resumo da Jornada alinhado ao site. Cartões animados e jogos preservados."
