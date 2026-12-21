@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="styles/tema-principal.css?v=821dc84ce744">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
     <link rel="stylesheet" href="styles/jornada.css?v=78b14bffe80a">
+    <link rel="stylesheet" href="styles/medicamentos.css?v=9e0c55f4f590">
     <link rel="stylesheet" href="styles/temas-familia.css?v=3f190f41f434">
 </head>
 <body>
@@ -125,7 +126,7 @@
 
                 <!-- MÓDULO 0: MEU ESPAÇO COM IMAGENS INTEGRAIS E TEXTO SOLTO -->
                 <section id="secao-meuespaco" class="secao-conteudo-app oculto">
-                    <h3>Meu perfil</h3><button type="button" class="j-atalho" data-j="minha" ><span>Jornada e histórico familiar<small>Tarefas e horas de trabalho</small></span></button>
+                    <h3>Meu perfil</h3><button type="button" class="med-atalho" data-med-open="tratamentos" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos e tratamentos</strong><small>Programação, registros e histórico pessoal</small></span></button><button type="button" class="j-atalho" data-j="minha" ><span>Jornada e histórico familiar<small>Tarefas e horas de trabalho</small></span></button>
                     <p class="suiri-hint" data-missao-status role="status" hidden></p>
                     
                     <div id="card-acesso-espaco-mulher" role="link" tabindex="0" aria-label="Entrar no Espaço Mulher" onkeydown="if(event.key==='Enter'){window.acessarModuloMulherHTML()}" class="banner-acesso-puro-solto oculto" onclick="window.acessarModuloMulherHTML()" style="background-image: url('assets/images/espacomulher.png');">
@@ -184,6 +185,7 @@
 
                 <!-- MÓDULO 1: MISSÕES -->
                 <section id="secao-inicio" class="secao-conteudo-app">
+                    <button type="button" class="med-atalho" data-med-open="hoje" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos de hoje</strong><small></small></span></button>
                     <button type="button" class="j-atalho" data-j="coletiva" data-j-destaque hidden><span>Veja a semana do seu lar<small>Contribuições da última semana</small></span></button>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px; gap: 8px;">
                         <div class="sf-filtros-missoes" style="display:flex; background:#f1f5f9; padding:4px; border-radius:14px; flex:1;">
@@ -1818,7 +1820,7 @@
     <script src="src/features/help/tour.js?v=8561ca38ca49"></script>
     <!-- Scripts Modulares -->
     <script src="src/core/dados-locais.js?v=dacc8704475d"></script>
-    <script src="src/core/session.js?v=ac9a5d6cf945"></script>
+    <script src="src/core/session.js?v=baa382d50f7e"></script>
 <script src="src/core/offline.js?v=bd806b9298aa"></script>
     <script src="src/ui/icons.js?v=8be3e6f08036"></script>
     <script src="src/features/rewards/gamificacao.js?v=916057bb2471"></script>
@@ -1846,7 +1848,7 @@
 <script src="src/features/goals/metas-anuais.js?v=f93c6ad566c2"></script>
 <script src="src/core/lifecycle.js?v=12926c4649b5"></script>
     <script src="src/features/family/membros.js?v=66a1a83137fe"></script>
-<script src="src/features/agenda/calendario.js?v=ec9d1d47c5ca"></script>
+<script src="src/features/agenda/calendario.js?v=66f8d6e8cd37"></script>
 <script src="src/features/notifications/android.js?v=60a833821ad1"></script>
 <script src="src/features/notifications/painel.js?v=425972fd4fa2"></script>
 <script src="src/core/realtime.js?v=b12b7e69d3ca"></script>
@@ -1872,5 +1874,7 @@
     <script src="src/features/personal/jornada-metricas.js?v=51679553a87e"></script>
     <script src="src/features/personal/jornada-familia.js?v=a5425e6d2d95"></script>
     <script src="src/features/personal/jornada.js?v=ed3bc5e5ff1b"></script>
+    <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
+    <script src="src/features/personal/medicamentos.js?v=bfbdbd06d4f2"></script>
 </body>
 </html>

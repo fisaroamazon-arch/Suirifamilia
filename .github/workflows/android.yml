@@ -2,7 +2,7 @@ name: Gerar APK do Suiri Família
 on:
   workflow_dispatch:
   push:
-    branches: [codex/semanas-android-1-0-12]
+    branches: [codex/medicamentos-android-1-0-13]
 
 permissions:
   contents: read
@@ -31,6 +31,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
       - name: Preparar Android SDK 35
         shell: bash
         run: |
@@ -97,3 +103,32 @@ jobs:
           path: |
             android/build/suiri-familia.apk
             android/build/android.json
+
+  publicar:
+    if: github.ref == 'refs/heads/codex/medicamentos-android-1-0-13'
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: suiri-familia-android
+          path: release
+      - name: Publicar APK oficial validado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          python3 - <<'PY2'
+          import hashlib, json
+          from pathlib import Path
+          data = json.loads(Path('android.json').read_text())
+          assert data['versao'] == '1.0.13'
+          assert data['sha256'] == hashlib.sha256(Path('suiri-familia.apk').read_bytes()).hexdigest()
+          PY2
+          mv suiri-familia.apk suiri-familia-1.0.13.apk
+          gh release create android-v1.0.13 suiri-familia-1.0.13.apk android.json --target "$GITHUB_SHA" --title "Suíri Família 1.0.13" --notes "Medicamentos e tratamentos, agenda, histórico e lembretes locais Android. Preserva os recursos offline da versão 1.0.12."

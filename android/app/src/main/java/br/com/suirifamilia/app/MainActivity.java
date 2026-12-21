@@ -66,6 +66,7 @@ public final class MainActivity extends Activity {
     private StringBuilder pdfInProgress;
     private byte[] pdfToSave;
     private int consultaAlertas;
+    private int consultaMedicamentos;
     private long downloadAtualizacao = -1;
     private boolean exportandoImagem;
     private TextToSpeech vozTour;
@@ -79,7 +80,7 @@ public final class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
-        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaLocal/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1 SuiriFamiliaLan/1 SuiriJornada/1";
+        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaLocal/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1 SuiriFamiliaLan/1 SuiriJornada/1 SuiriFamiliaMedicamentos/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1 SuiriFamiliaLancamentos/1";
@@ -145,10 +146,23 @@ public final class MainActivity extends Activity {
                         case "jornada-limpar": AvisosJornada.limpar(MainActivity.this); break;
                         case "reminder": remind(); break;
                         case "sync-alerts": sincronizarAlertas(); break;
+                        case "sync-medicamentos": sincronizarMedicamentos(); break;
+                        case "medicamentos-permissoes":
+                            if (request.hasGesture()) {
+                                enableNotifications();
+                                if (getSystemService(NotificationManager.class).areNotificationsEnabled() && Build.VERSION.SDK_INT >= 31 && getSystemService(android.app.AlarmManager.class) != null
+                                    && !getSystemService(android.app.AlarmManager.class).canScheduleExactAlarms()) {
+                                    try { startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:"+getPackageName()))); }
+                                    catch (ActivityNotFoundException ignored) { message("Horários podem sofrer atrasos conforme o Android."); }
+                                }
+                            }
+                            break;
                         case "programar-sincronizacao": SincronizacaoDiaria.agendar(MainActivity.this, false); break;
                         case "clear-alerts":
                             AvisosJornada.limpar(MainActivity.this);
                             consultaAlertas++;
+                            consultaMedicamentos++;
+                            MedicamentosAlarm.cancel(MainActivity.this);
                             limparAlertas(getSystemService(NotificationManager.class));
                             getPreferences(MODE_PRIVATE).edit().remove("perfil_alertas").apply();
                             web.loadUrl(APP + "index.html");
@@ -255,7 +269,8 @@ public final class MainActivity extends Activity {
 
     private void abrirTelaInicial(Intent intent) {
         String tela = intent == null ? null : intent.getStringExtra("suiri_tela");
-        if (Arrays.asList("inicio", "calendario", "financeiro", "contribuicoes", "jornada").contains(tela)) web.loadUrl(APP + "index.html#" + tela);
+        if ("medicamentos".equals(tela)) web.loadUrl(APP + "index.html?medicamentos=1");
+        else if (Arrays.asList("inicio", "calendario", "financeiro", "contribuicoes", "jornada").contains(tela)) web.loadUrl(APP + "index.html#" + tela);
         else if (!isSite(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) web.loadUrl(APP + "index.html");
     }
 
@@ -419,6 +434,19 @@ public final class MainActivity extends Activity {
         for (StatusBarNotification n : manager.getActiveNotifications()) {
             if (n.getId() == ALERTA_DETALHADO) manager.cancel(n.getTag(), n.getId());
         }
+    }
+
+    private void sincronizarMedicamentos() {
+        final int pedido=++consultaMedicamentos;
+        final String origem=web.getUrl();
+        if (origem==null||!isSite(Uri.parse(origem))) return;
+        web.evaluateJavascript("window.SuiriMedicamentos?.reminders()", resposta -> {
+            if (pedido!=consultaMedicamentos||!origem.equals(web.getUrl())||resposta==null)return;
+            try {
+                Object valor=new JSONTokener(resposta).nextValue();
+                if(valor instanceof String) MedicamentosAlarm.replace(this,(String)valor);
+            } catch (org.json.JSONException ignored) {}
+        });
     }
 
     private void sincronizarAlertas() {
