@@ -1,0 +1,61 @@
+# Publicação única, vinculada à compilação oficial 1.0.14 já iniciada.
+name: Ativar APK oficial 1.0.14 no site
+on:
+  workflow_run:
+    workflows: ["Gerar APK do Suiri Família"]
+    types: [completed]
+    branches: [codex/rotina-android-1-0-14]
+permissions:
+  contents: read
+jobs:
+  ativar:
+    if: github.event.workflow_run.conclusion == 'success' && ((github.event.workflow_run.id == 50726986319 && github.event.workflow_run.head_sha == 'beaba3ec1f310badba03e6fa4179432ed17ccd57') || (github.event.workflow_run.id == 50727086293 && github.event.workflow_run.head_sha == 'e8675dcfb469781d91eb74617957e0ecb8392db1'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - name: Verificar release e atualizar metadados do site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GH_PROMPT_DISABLED=1
+          cd "$(mktemp -d)"
+          gh api "repos/$GH_REPO/git/ref/tags/android-v1.0.14" > tag.json
+          gh api "repos/$GH_REPO/releases/tags/android-v1.0.14" > release.json
+          gh release download android-v1.0.14 --pattern android.json --pattern suiri-familia-1.0.14.apk
+          gh api "repos/$GH_REPO/contents/downloads/android.json?ref=main" > atual.json
+          python3 - <<'PY'
+          import base64, hashlib, json
+          from pathlib import Path
+          tag = json.loads(Path('tag.json').read_text())
+          assert tag['object']['type'] == 'commit'
+          assert tag['object']['sha'] == '${{ github.event.workflow_run.head_sha }}'
+          rel = json.loads(Path('release.json').read_text())
+          assert rel['tag_name'] == 'android-v1.0.14' and not rel['draft'] and not rel['prerelease']
+          metadata = json.loads(Path('android.json').read_text())
+          apk_hash = hashlib.sha256(Path('suiri-familia-1.0.14.apk').read_bytes()).hexdigest()
+          assert metadata['versao'] == '1.0.14' and metadata['sha256'] == apk_hash
+          asset = next(x for x in rel['assets'] if x['name'] == 'suiri-familia-1.0.14.apk')
+          assert asset['state'] == 'uploaded'
+          if asset.get('digest'):
+              assert asset['digest'] == 'sha256:' + apk_hash
+          current = json.loads(Path('atual.json').read_text())
+          previous = json.loads(base64.b64decode(current['content']))
+          assert previous['lancamento']['versao'] in ['1.0.13','1.0.14'], 'Versão mudou, não substituir'
+          if previous['lancamento']['versao'] == '1.0.14':
+              assert previous['lancamento']['sha256'] == apk_hash
+              Path('sem-alteracao').touch()
+          else:
+              previous['lancamento'] = {'versao': '1.0.14', 'sha256': apk_hash}
+              payload = {'message':'Ativar APK oficial Suíri Família 1.0.14 após verificação', 'branch':'main',
+                  'sha':current['sha'],'content':base64.b64encode((json.dumps(previous,indent=2)+'\n').encode()).decode()}
+              Path('payload.json').write_text(json.dumps(payload))
+          PY
+          if [[ ! -e sem-alteracao ]]; then
+            gh api --method PUT "repos/$GH_REPO/contents/downloads/android.json" --input payload.json --jq .commit.sha
+          fi
+          gh api --method POST "repos/$GH_REPO/pages/builds"
