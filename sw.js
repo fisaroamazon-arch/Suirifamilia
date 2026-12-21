@@ -1,6 +1,9 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-jornada-resumos-v3';
+const CACHE='suiri-family-medicamentos-v2';
 const SHELL=[
+  "./src/features/personal/medicamentos-agenda.js?v=b1a990258a40",
+  "./src/features/personal/medicamentos.js?v=bfbdbd06d4f2",
+  "./styles/medicamentos.css?v=9e0c55f4f590",
   "./src/features/personal/jornada-familia.js?v=92e1eea614cf",
   "./src/features/personal/jornada.js?v=43f8d54c5e72",
   "./src/features/personal/jornada-metricas.js?v=ea99caabe2f8",
@@ -119,7 +122,7 @@ const SHELL=[
   "./styles/visual-v74.css?v=b3d44e521ae0",
   "./styles/visual-v75.css?v=43775077c5a9",
   "./styles/ajustes-v76.css?v=d488e32f795c",
-  "./src/core/session.js?v=bb75737fe77b",
+  "./src/core/session.js?v=2a04c3990079",
   "./src/core/offline.js?v=63b990511789",
   "./src/ui/icons.js?v=8be3e6f08036",
   "./src/features/rewards/gamificacao.js?v=916057bb2471",
@@ -145,7 +148,7 @@ const SHELL=[
   "./src/features/goals/metas-anuais.js?v=f93c6ad566c2",
   "./src/core/lifecycle.js?v=12926c4649b5",
   "./src/features/family/membros.js?v=66a1a83137fe",
-  "./src/features/agenda/calendario.js?v=ec9d1d47c5ca",
+  "./src/features/agenda/calendario.js?v=66f8d6e8cd37",
   "./src/features/notifications/android.js?v=60a833821ad1",
   "./src/features/notifications/painel.js?v=425972fd4fa2",
   "./src/core/realtime.js?v=f81ce057c2e0",
@@ -278,6 +281,7 @@ self.addEventListener('fetch',event=>{
  if(req.method!=='GET'||url.origin!==self.location.origin||/\/(supabase|docs|downloads)\//.test(url.pathname))return;
  const navigation=req.mode==='navigate';
  const paginaDemo=/\/(jogos|arte)\.html$/.test(url.pathname);
+ const entradaMedicamentos=/\/index\.html$/.test(url.pathname)&&url.searchParams.get('medicamentos')==='1'&&[...url.searchParams.keys()].length===1;
  const smallAsset=/\.(js|css|png|jpg|webp|svg|json|woff)$/.test(url.pathname);
  const pianoSample=/\/assets\/audio\/piano\/(piano|cordas|violino-solo|xilofone)\.mp3$/.test(url.pathname)&&!req.headers.has('range');
  if(!navigation&&!smallAsset&&!pianoSample&&!paginaDemo)return;
@@ -285,7 +289,7 @@ self.addEventListener('fetch',event=>{
   const cache=await caches.open(CACHE);
   if(navigation||paginaDemo){
    try{const response=await fetch(req,{cache:'no-cache'});if(response.ok)await cache.put(req,response.clone());return response;}
-   catch{const saved=await cache.match(req,{ignoreSearch:paginaDemo});if(saved)return saved;if(!navigation)return Response.error();return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Suiri sem conexão</title><p>Esta página ainda não está disponível sem internet.</p><a href="./index.html">Voltar ao Suiri</a>',{headers:{'Content-Type':'text/html;charset=utf-8'}});}
+   catch{const saved=await cache.match(req,{ignoreSearch:paginaDemo});if(saved)return saved;if(entradaMedicamentos){const home=await cache.match(new URL('index.html',self.registration.scope));if(home)return home;}if(!navigation)return Response.error();return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Suiri sem conexão</title><p>Esta página ainda não está disponível sem internet.</p><a href="./index.html">Voltar ao Suiri</a>',{headers:{'Content-Type':'text/html;charset=utf-8'}});}
   }
   const saved=await cache.match(req);if(saved)return saved;
   const response=await fetch(req);if(response.ok)await cache.put(req,response.clone());return response;

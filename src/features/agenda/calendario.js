@@ -40,6 +40,8 @@ window.carregarDadosCalendarioMes = async function() {
         return;
     }
 
+    await window.SuiriMedicamentos?.atualizarAgenda();
+    if (familia !== window.familiaAtualId || ano !== window.dataCalendarioAtual.getFullYear() || mes !== window.dataCalendarioAtual.getMonth()) return;
     window.contasCalendarioAtual = contas || [];
     window.eventosCalendarioAtual = eventos || [];
 
@@ -56,6 +58,7 @@ window.renderizarGradeCalendario = function(contas, eventos) {
     const mes = window.dataCalendarioAtual.getMonth();
     const diasNoMes = new Date(ano, mes + 1, 0).getDate();
 
+    const medDias = new Set((window.SuiriMedicamentos?.calendarRows(Suiri.today(new Date(ano,mes,1)),Suiri.today(new Date(ano,mes+1,0)))||[]).map(x=>x.dia));
     let html = '<div class="grade-calendario-mensal" style="display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:5px; text-align:center;">';
 
     const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -98,6 +101,9 @@ window.renderizarGradeCalendario = function(contas, eventos) {
             }
         }
 
+        if (['todos','eventos'].includes(window.filtroCalendarioAtivo) && medDias.has(dataAtualStr)) {
+            bolinhas += '<span title="Lembrete de cuidado" style="width:6px;height:6px;border-radius:50%;background:#24966a;display:inline-block"></span>';
+        }
         const ehHoje = hojeDataStr === dataAtualStr;
         const estiloDia = ehHoje
             ? 'background:#fff7ed; color:var(--cor-primaria, #f97316); border-radius:12px; border:2px solid var(--cor-primaria, #f97316); box-shadow:0 2px 8px rgba(249,115,22,0.18);'
@@ -222,6 +228,7 @@ window.abrirDetalhesDiaCalendario = function(dataIso) {
         });
     }
 
+    if (['todos','eventos'].includes(window.filtroCalendarioAtivo)) window.SuiriMedicamentos?.appendCalendar(container,dataIso);
     document.getElementById('modal-detalhes-dia-calendario')?.classList.remove('oculto');
 };
 
