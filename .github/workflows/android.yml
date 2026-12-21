@@ -129,6 +129,7 @@ jobs:
           data = json.loads(Path('android.json').read_text())
           assert data['versao'] == '1.0.14'
           assert data['sha256'] == hashlib.sha256(Path('suiri-familia.apk').read_bytes()).hexdigest()
+          print("SHA256_APK=" + data["sha256"])
           PY2
           mv suiri-familia.apk suiri-familia-1.0.14.apk
           gh release create android-v1.0.14 suiri-familia-1.0.14.apk android.json --target "$GITHUB_SHA" --title "Suíri Família 1.0.14" --notes "Novo painel do dia, atalhos de agenda, mural e valores, organização dos espaços pessoais e resumo da Jornada alinhado ao site. Cartões animados e jogos preservados."
