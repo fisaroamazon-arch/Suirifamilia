@@ -830,6 +830,15 @@ window.verificarSessao = async function() {
             document.getElementById('tela-login')?.classList.add('oculto');
             document.getElementById('tela-app')?.classList.remove('oculto');
             window.navegarParaTela('mercado');
+            if(window.SuiriMedicamentos?.cacheDisponivel(perfil.id)){
+                const secao=document.getElementById('secao-mercado');
+                if(secao&&!secao.querySelector('[data-med-offline-mercado]')){
+                    const botao=document.createElement('button');botao.type='button';botao.className='med-atalho';
+                    botao.dataset.medOfflineMercado='1';botao.textContent='💊 Medicamentos (offline)';
+                    botao.onclick=()=>window.SuiriMedicamentos.open('hoje');secao.prepend(botao);
+                }
+                window.SuiriMedicamentos.sessao();
+            }
             return true;
         }
         if (!navigator.onLine && Suiri.isHome && perfil?.id===window.usuarioAtual.id && perfil.familia_id
