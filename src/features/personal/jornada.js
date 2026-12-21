@@ -402,11 +402,11 @@
       if(emFamilia)painelMes.abrir();else {painelMes.ocultar();desenhar();}
       dialog.scrollTop=0;
     };
-    $('.j-periodos').onclick=e=>{
+    $('#j-semanas .j-periodos').onclick=e=>{
       const b=e.target.closest('[data-periodo]');
       if(!b||b.dataset.periodo===tipo)return;
       tipo=b.dataset.periodo;deslocamento=0;
-      for(const x of $('.j-periodos').children)x.setAttribute('aria-pressed',String(x===b));
+      for(const x of $('#j-semanas .j-periodos').children)x.setAttribute('aria-pressed',String(x===b));
       desenhar();
     };
     $('#j-voltar').onclick=()=>{deslocamento--;desenhar();};
@@ -747,4 +747,3 @@
   }, 15000);
   window.SuiriJornada = { sessao, abrir: (qual) => abrir(qual).catch(falha), atualizar, limpar };
 })();
-

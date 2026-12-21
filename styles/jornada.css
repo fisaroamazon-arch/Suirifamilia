@@ -471,7 +471,7 @@ html body #jornada .j-periodos button { font-size:.85rem; margin:0; padding:7px 
 #jornada #j-semanas-titulo { font-size:1rem; margin:0; }
 #jornada .j-navegar { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0 8px; text-align:center; }
 #jornada .j-navegar>div { flex:1; }
-#jornada .j-navegar strong { display:block; font-size:1rem; text-transform:capitalize; }
+#jornada .j-navegar strong { display:block; font-size:1rem; text-transform:none; }
 #jornada .j-navegar small { font-size:.78rem; }
 #jornada .j-resumo-cab { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:9px; }
 #jornada .j-resumo-cab h3 { margin:0; }
@@ -521,4 +521,3 @@ html[data-theme=dark] #jornada, html[data-theme=dark][data-paisagem] #jornada { 
 #jornada #j-mes .j-periodos { grid-template-columns:1fr 1fr; }
 #jornada #j-mes .jm-periodo { flex:1; text-align:center; }
 #jornada #j-mes .jm-periodo small { margin-top:3px; }
-

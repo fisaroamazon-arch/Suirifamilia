@@ -167,8 +167,8 @@ window.aplicarAdaptacaoSoloOuFamilia = function() {
     const navFam = document.getElementById('nav-item-lbl-familia');
     if (navFam) navFam.textContent = ehSolo ? 'Meu Lar' : 'Família';
 
-    const navMissoes = document.getElementById('nav-item-lbl-missoes');
-    if (navMissoes) navMissoes.textContent = ehSolo ? 'Minhas Tarefas' : 'Missões';
+    const navMissoes = document.querySelector('.acoes-missoes h3');
+    if (navMissoes) navMissoes.textContent = ehSolo ? 'Minhas tarefas' : 'Missões';
 
     const lblNovaMissao = document.getElementById('lbl-btn-nova-missao-expansivel');
     if (lblNovaMissao) lblNovaMissao.textContent = ehSolo ? '+ Nova Tarefa Pessoal' : '+ Nova Missão para a Casa';
@@ -193,11 +193,11 @@ window.aplicarAdaptacaoSoloOuFamilia = function() {
     if (lblSubCofres) lblSubCofres.textContent = ehSolo ? 'Reserva Pessoal' : 'Reserva da Família';
 
     const lblListaMembros = document.getElementById('lbl-titulo-lista-membros');
-    if (lblListaMembros) lblListaMembros.textContent = ehSolo ? 'Configuração do Meu Espaço' : 'Membros da Família';
+    if (lblListaMembros) lblListaMembros.textContent = ehSolo ? 'Meu cadastro' : 'Membros da família';
 
     const btnNovoMembro = document.getElementById('btn-novo-membro-familia');
     if (btnNovoMembro) {
-        btnNovoMembro.textContent = ehSolo ? '+ Convidar Parceiro(a)' : '+ Novo Membro';
+        btnNovoMembro.textContent = ehSolo ? '+ Convidar' : '+ Novo membro';
     }
 
     const lblBalanco = document.getElementById('lbl-titulo-balanco-familiar');

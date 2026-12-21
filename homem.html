@@ -29,9 +29,10 @@
 <link rel="stylesheet" href="styles/visual-v73.css?v=a991b6979eed">
 <link rel="stylesheet" href="styles/visual-v74.css?v=b3d44e521ae0">
 <link rel="stylesheet" href="styles/visual-v75.css?v=43775077c5a9">
-<link rel="stylesheet" href="styles/ajustes-v76.css?v=d488e32f795c">
-    <link rel="stylesheet" href="styles/jornada.css?v=a36f8be1ee0a">
+<link rel="stylesheet" href="styles/ajustes-v76.css?v=ee678c1be835">
+    <link rel="stylesheet" href="styles/jornada.css?v=3eeaa44ea969">
     <link rel="stylesheet" href="styles/medicamentos.css?v=9e0c55f4f590">
+    <link rel="stylesheet" href="styles/rotina.css?v=8134413989e1">
 </head>
 <body>
 
@@ -102,8 +103,10 @@
             </div>
         </div>
 
-        <button type="button" class="med-atalho" data-med-open="tratamentos" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos e tratamentos</strong><small>Programação e histórico pessoal</small></span></button>
+        <div class="rotina-pessoal">
+        <button type="button" class="med-atalho" data-med-open="tratamentos" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos e tratamentos</strong><small>Horários, doses e histórico</small></span></button>
         <button type="button" class="j-atalho" data-j="minha" ><span>Jornada e histórico familiar<small>Tarefas e horas de trabalho</small></span></button>
+        </div>
         <p data-j-folga hidden role="status"></p>
         <section id="secao-espaco-masculino"></section>
     </main>
@@ -112,7 +115,7 @@
 
     <!-- SCRIPTS MODULARES: LISTA DE MÚSICAS EXTERNA E MOTORES -->
     <script src="src/data/musicas.js?v=ac86a220bd3b"></script>
-    <script src="src/core/session.js?v=2a04c3990079"></script>
+    <script src="src/core/session.js?v=64b0283a9baa"></script>
 <script src="src/core/offline.js?v=63b990511789"></script>
     <script src="src/data/dicas-e-curadoria.js?v=53d512bdc1a0"></script>
 <script src="src/data/reflexoes-365.js?v=ed637e39d800"></script>
@@ -126,18 +129,19 @@
     
     <!-- Seções retráteis compartilhadas em src/core/foundation.js. -->
 
-<script src="src/ui/atualizacao-v72.js?v=06b73c13aab0"></script>
-<script src="src/ui/visual-v73.js?v=c88d53db2674"></script>
+<script src="src/ui/atualizacao-v72.js?v=a3f7bef24790"></script>
+<script src="src/ui/visual-v73.js?v=5bf2510dd55f"></script>
 <script src="src/ui/modern-icons.js?v=468066753641"></script>
 <script src="src/ui/visual-v74.js?v=72b00d70092d"></script>
 <script src="src/ui/player-v74.js?v=d72735c68d59"></script>
 <script src="src/ui/visual-v75.js?v=7a49cd28095e"></script>
 <script src="src/ui/audio-visualizer-v75.js?v=e6e2c5a731d0"></script>
 <script src="src/ui/ajustes-v76.js?v=0967caac09ef"></script>
-    <script src="src/features/personal/jornada-metricas.js?v=ea99caabe2f8"></script>
-    <script src="src/features/personal/jornada-familia.js?v=92e1eea614cf"></script>
-    <script src="src/features/personal/jornada.js?v=43f8d54c5e72"></script>
+    <script src="src/features/personal/jornada-metricas.js?v=89181f578425"></script>
+    <script src="src/features/personal/jornada-familia.js?v=a71bd0a8ee00"></script>
+    <script src="src/features/personal/jornada.js?v=513f9fffd613"></script>
     <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
     <script src="src/features/personal/medicamentos.js?v=bfbdbd06d4f2"></script>
+    <script src="src/ui/rotina.js?v=53c5e2dd4bba"></script>
 </body>
 </html>

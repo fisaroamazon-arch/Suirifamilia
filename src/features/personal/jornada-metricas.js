@@ -156,4 +156,3 @@
   }
   window.JornadaMetricas = { dia, segunda, duracao, hora, busca, recorte, comparar, sugestao, inicioMes, periodo, contribuicoes, atividadePorPeriodo };
 })();
-

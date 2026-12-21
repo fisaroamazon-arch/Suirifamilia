@@ -44,6 +44,7 @@ window.carregarDadosCalendarioMes = async function() {
     if (familia !== window.familiaAtualId || ano !== window.dataCalendarioAtual.getFullYear() || mes !== window.dataCalendarioAtual.getMonth()) return;
     window.contasCalendarioAtual = contas || [];
     window.eventosCalendarioAtual = eventos || [];
+    window.SuiriRotina?.agenda(ano,mes,eventos || []);
 
     window.renderizarGradeCalendario(window.contasCalendarioAtual, window.eventosCalendarioAtual);
     await window.atualizarNotificacoesGeraisPainel();
