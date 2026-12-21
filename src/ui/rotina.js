@@ -28,16 +28,71 @@
         const barra=byId('rotina-progresso'),total=byId('rotina-total');
         let base='',dia='',mesCarregado='',dono='';
         const pessoa=()=>[window.familiaAtualId,window.perfilAtual?.id].join('/');
+        const anel=byId('anel-dia'),roteiro=byId('roteiro'),extras=byId('extras-dia'),mais=byId('mais-dia');
+        let compromissos=[],prazos=[],expandido=false;
+        mais.onclick=()=>{
+            extras.hidden=!extras.hidden;
+            mais.setAttribute('aria-expanded',String(!extras.hidden));
+            mais.lastChild.textContent=extras.hidden?'Mais':'Menos';
+        };
+        function desenhar(){
+            const itens=[...compromissos,...prazos].sort((a,b)=>a.hora.localeCompare(b.hora));
+            roteiro.replaceChildren();
+            roteiro.hidden=!itens.length||!!window.modoKidsAtivo;
+            if(roteiro.hidden)return;
+            const header=document.createElement('div'),titulo=document.createElement('h2');
+            titulo.textContent='Meu dia';
+            header.append(titulo);
+            if(itens.length>3){
+                const expandir=document.createElement('button');
+                expandir.type='button';
+                expandir.setAttribute('aria-expanded',String(expandido));
+                expandir.textContent=expandido?'Recolher':'Ver todos ('+itens.length+')';
+                expandir.onclick=()=>{expandido=!expandido;desenhar();roteiro.querySelector('button')?.focus({preventScroll:true})};
+                header.append(expandir);
+            }
+            roteiro.append(header);
+            const horaAtual=new Date().toTimeString().slice(0,5);
+            const proximo=itens.find(x=>x.hora>=horaAtual&&x.hora!=='99:99');
+            const inicio=proximo?Math.min(itens.indexOf(proximo),Math.max(0,itens.length-3)):0;
+            for(const item of expandido?itens:itens.slice(inicio,inicio+3)){
+                const linha=document.createElement('button'),hora=document.createElement('strong'),nome=document.createElement('span'),tipo=document.createElement('small');
+                linha.type='button';
+                linha.className='passo'+(item===proximo?' seguinte':'');
+                hora.textContent=item.hora==='99:99'?'Dia todo':item.hora;
+                nome.textContent=item.titulo||'Compromisso';
+                tipo.textContent=item.alvo?'Prazo':'Agenda';
+                linha.append(hora,nome,tipo);
+                linha.onclick=()=>{
+                    if(base!==pessoa()||window.modoKidsAtivo)return;
+                    if(!item.alvo){hoje.click();return}
+                    if(!item.alvo.isConnected)return;
+                    item.alvo.tabIndex=-1;
+                    item.alvo.focus({preventScroll:true});
+                    item.alvo.scrollIntoView({block:'center'});
+                };
+                roteiro.append(linha);
+            }
+        }
         function atualizarData(){
+            if(dia!==S.today()){compromissos=[];prazos=[];desenhar()}
+            const h=new Date().getHours(),nome=window.perfilAtual?.nome?.trim().split(/\s+/)[0];
+            byId('boas-vindas').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(nome?', '+nome:'')+'!';
             dia=S.today();
             const texto=new Date(dia+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
             data.textContent=texto[0].toUpperCase()+texto.slice(1);
         }
-        function progresso(feitas,todas){
+        function progresso(feitas,todas,limites=[]){
+            prazos=limites;
+            desenhar();
+            const percentual=Math.round(feitas*100/(todas||1));
+            anel.hidden=!todas;
+            anel.style.setProperty('--feito',percentual+'%');
+            anel.firstElementChild.textContent=percentual+'%';
             barra.hidden=!todas;
             barra.max=todas||1;
             barra.value=feitas;
-            total.textContent=todas?feitas+' de '+todas+' concluídas':'';
+            total.textContent=todas?feitas+' de '+todas+(todas===1?' missão concluída':' missões concluídas'):'';
             total.hidden=!todas;
         }
         function perfil(){
@@ -45,6 +100,8 @@
             valor.hidden=!S.podeAbrirTela?.('financeiro');
             if(base!==pessoa()){
                 base=pessoa();
+                compromissos=[];expandido=false;
+                if(!extras.hidden)mais.click();
                 if(window.perfilAtual)window.carregarAlfinetesMeuEspaco?.();
                 mesCarregado='';
                 hoje.querySelector('small').textContent='';
@@ -56,7 +113,13 @@
             atualizarData();
             mesCarregado=ano+'-'+String(mes+1).padStart(2,'0');
             dono=pessoa();
-            const n=eventos.filter(e=>e.data_evento===dia).length;
+            if(!dia.startsWith(mesCarregado))return;
+            compromissos=eventos.filter(e=>e.data_evento===dia).map(e=>({
+                hora:e.horario_inicio?.slice(0,5)||'99:99',
+                titulo:e.escopo==='pessoal'||e.eh_privado===true?'Compromisso particular':e.titulo
+            }));
+            desenhar();
+            const n=compromissos.length;
             hoje.querySelector('small').textContent=dia.startsWith(mesCarregado)&&n?n+(n===1?' evento':' eventos'):'';
         }
         window.SuiriRotina={perfil,progresso,agenda};
@@ -100,9 +163,12 @@
             finally{window.filtroCalendarioAtivo=anterior;}
         };
         document.addEventListener('visibilitychange',()=>{
+            if(!document.hidden&&dia===S.today()){atualizarData();desenhar()}
             if(!document.hidden&&dia!==S.today()&&window.perfilAtual&&!window.modoKidsAtivo){
                 atualizarData();mesCarregado='';hoje.querySelector('small').textContent='';
+                progresso(0,0);
                 window.carregarMissoesDoDia?.();
+                if(window.dataCalendarioAtual && S.today(window.dataCalendarioAtual).slice(0,7)===dia.slice(0,7)) window.carregarDadosCalendarioMes?.();
             }
         });
         document.addEventListener('suiri:session-ready',()=>{

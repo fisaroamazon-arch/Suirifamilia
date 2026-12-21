@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="styles/jornada.css?v=3eeaa44ea969">
     <link rel="stylesheet" href="styles/medicamentos.css?v=9e0c55f4f590">
     <link rel="stylesheet" href="styles/temas-familia.css?v=011c41747bb0">
-    <link rel="stylesheet" href="styles/rotina.css?v=8134413989e1">
+    <link rel="stylesheet" href="styles/rotina.css?v=dd14eb1998a4">
 </head>
 <body>
 
@@ -113,11 +113,15 @@
                             <button type="button" id="btn-sino-notificacoes-topo" aria-label="Notificações" onclick="event.stopPropagation();window.abrirModalNotificacoesGerais()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9m-4 13h-2"/></svg><span id="indicador-notificacao-ponto" class="oculto"></span></button>
                         </div>
                     </div>
+                    <div class="amanhecer">
+                        <div><div id="rotina-data">Hoje</div><h1 id="boas-vindas">Olá!</h1><span id="rotina-total" hidden></span></div>
+                        <div id="anel-dia" aria-hidden="true" hidden><b></b></div>
+                    </div>
                     <button id="suiri-abrir-temas" type="button" aria-label="Temas e aparência" aria-haspopup="dialog" aria-controls="modal-suiri-config">
                         <span class="sf-cena" data-cenario aria-hidden="true"></span>
                         <span class="sf-legenda"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c4 0 .4-5 4.5-5H18c5.5 0 4.8-13-6-13Z"/><g fill="currentColor" stroke="none"><circle cx="7.5" cy="10" r="1.45"/><circle cx="12" cy="7" r="1.45"/><circle cx="16.8" cy="9.5" r="1.45"/><circle cx="7.8" cy="15" r="1.45"/></g></svg>Temas</span>
                     </button>
-                    <nav class="usuario-card-atalhos" aria-label="Atalhos do lar">
+                    <nav hidden id="extras-dia" class="usuario-card-atalhos" aria-label="Atalhos do lar">
                         <button type="button" onclick="window.abrirModalPilulaDia()"><img src="assets/icons-modern/icone-lampada-pense.svg" alt=""><span>Pense</span></button>
                         <button type="button" onclick="window.abrirModalRankingEquipe()"><img src="assets/icons-modern/icone-loja.svg" alt=""><span>Loja</span></button>
                         <button type="button" onclick="window.iniciarTourInstrucoes()"><img src="assets/icons-modern/icone-manual.svg" alt=""><span>Manual</span></button>
@@ -171,15 +175,16 @@
                 <!-- MÓDULO 1: MISSÕES -->
                 <section id="secao-inicio" class="secao-conteudo-app">
                     <section class="rotina-dia" aria-labelledby="rotina-data">
-                        <header><h2 id="rotina-data">Hoje</h2><span id="rotina-total"></span></header>
+                        <button type="button" class="med-atalho" data-med-open="hoje" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos de hoje</strong><small></small></span></button>
+                        <div id="roteiro" hidden></div>
                         <progress id="rotina-progresso" aria-label="Missões concluídas no filtro atual" hidden></progress>
                         <nav aria-label="Ações do dia" class="rotina-acoes">
                             <button type="button" id="rotina-agenda" aria-label="Agenda de hoje"><img alt="" src="assets/icons-modern/icone-calendario.svg">Agenda<small></small></button>
                             <button type="button" id="rotina-mural"><img alt="" src="assets/icons-modern/icone-familia.svg">Mural<small></small></button>
-                            <button type="button" id="rotina-valor" hidden><img alt="" src="assets/icons-modern/icone-financas.svg">Registrar valor</button>
+                            <button type="button" id="rotina-valor" aria-label="Registrar valor" hidden><img alt="" src="assets/icons-modern/icone-financas.svg">Valor</button>
+                            <button type="button" id="mais-dia" aria-expanded="false" aria-controls="extras-dia"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Mais</button>
                         </nav>
                     </section>
-                    <button type="button" class="med-atalho" data-med-open="hoje" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos de hoje</strong><small></small></span></button>
 
                     <div class="cartao-geral" id="painel-fixados" hidden>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -280,7 +285,7 @@
                         <button type="button" id="btn-aba-lista-mes" class="btn-secundario" aria-pressed="false" style="flex:1; border-radius:14px;" onclick="window.alternarVisualizacaoMercado('lista')">Lista do Mês</button>
                     </div>
 
-                    <!-- FORMULÁRIO DE ADICIONAR PRODUTO SEMPRE VISÍVEL -->
+                    <!-- A busca e o cadastro permanecem disponíveis nos dois modos. -->
                     <div class="cartao-geral" style="padding: 12px 14px; margin-bottom: 12px;">
                         <div class="campo-com-voz" style="margin-bottom: 8px;">
                             <input type="text" aria-label="Nome do produto" id="input-novo-item-mercado" placeholder="Nome do produto" oninput="window.filtrarAutocompleteMercado(this.value)">
@@ -292,7 +297,7 @@
 
                         <div class="mercado-novo-detalhes">
                             <select id="select-novo-item-categoria" aria-label="Categoria do novo produto">
-                                <option value="auto">Automática</option>
+                                <option value="auto">Auto</option>
                             </select>
                             <input type="text" inputmode="decimal" id="input-novo-item-qtd" data-quantidade-mercado autocomplete="off" value="1" aria-label="Quantidade do novo produto" placeholder="Qtd">
                             <input type="number" aria-label="Preço unitário em reais" id="input-novo-item-unit" step="0.01" placeholder="R$ Unit.">
@@ -1596,7 +1601,7 @@
                 <input type="hidden" id="edit-mercado-id">
                 <input type="text" id="edit-mercado-nome" placeholder="Nome do Produto">
                 <select id="edit-mercado-categoria" aria-label="Categoria do produto">
-                    <option value="auto">Automática</option>
+                    <option value="auto">Auto</option>
                 </select>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                     <input type="text" inputmode="decimal" id="edit-mercado-qtd" data-quantidade-mercado autocomplete="off" aria-label="Quantidade do produto" placeholder="Quantidade">
@@ -1831,10 +1836,10 @@
     <script src="src/features/missions/state-and-ui.js?v=a6e79b868fa4"></script>
 <script src="src/features/missions/kids.js?v=a3c144800456"></script>
 <script src="src/core/swipe.js?v=ed9ba86df283"></script>
-<script src="src/features/missions/missoes.js?v=2b390ef3b9a4"></script>
+<script src="src/features/missions/missoes.js?v=c648e24a5163"></script>
 <script src="src/ui/emoji-selector.js?v=51099e79ed38"></script>
 <script src="src/features/finances/voice-and-entry.js?v=09167114112c"></script>
-<script src="src/features/finances/graficos.js?v=954c9ad9ad28"></script>
+<script src="src/features/finances/graficos.js?v=8cb87b1b9873"></script>
 <script src="src/features/finances/planejamento.js?v=a3c6addcc380"></script>
 <script src="src/features/finances/wallet.js?v=99cb8ceab1bb"></script>
 <script src="src/features/savings/cofres.js?v=58eba1d200e0"></script>
@@ -1870,6 +1875,6 @@
     <script src="src/features/personal/jornada.js?v=513f9fffd613"></script>
     <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
     <script src="src/features/personal/medicamentos.js?v=bfbdbd06d4f2"></script>
-    <script src="src/ui/rotina.js?v=53c5e2dd4bba"></script>
+    <script src="src/ui/rotina.js?v=52bf2ca3fa98"></script>
 </body>
 </html>
