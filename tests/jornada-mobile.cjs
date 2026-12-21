@@ -139,16 +139,10 @@ async function iniciar() {
         const semanas=m.locator('#j-semanas');
         const conferirTopo=async()=>{
           await semanas.waitFor();
-          assert.equal(await semanas.locator('article').count(),2);
-          assert.deepEqual(await semanas.locator('h4').allTextContents(),['Esta semana · Parcial','Semana anterior']);
-          assert((await semanas.innerText()).includes('40 h 30 min'));
-          assert(await m.evaluate(el=>{
-            const caixa=s=>el.querySelector(s).getBoundingClientRect();
-            return caixa('#j-modos').bottom<=caixa('#j-semanas').top &&
-              caixa('#j-semanas').bottom<=caixa('#j-periodo').top &&
-              caixa('#j-semanas').bottom<=caixa('#j-resultados').top &&
-              caixa('#j-semanas').bottom<=el.getBoundingClientRect().bottom;
-          }));
+          assert.equal(await semanas.locator('[data-periodo=semana]').getAttribute('aria-pressed'),'true');
+          assert.equal(await m.locator('#j-periodo-titulo').innerText(),'Esta semana');
+          assert.equal(await m.locator('#j-historico').evaluate(x=>x.open),false);
+          assert(await m.evaluate(el=>el.querySelector('#j-semanas').getBoundingClientRect().bottom<=el.querySelector('#j-resultados').getBoundingClientRect().top));
         };
         await conferirTopo();
         await page.screenshot({path:'.test-results/semanas-topo.png'});
@@ -186,6 +180,11 @@ async function iniciar() {
         await m.getByText('Dezembro de 2026').waitFor();
         await m.locator('[data-modo=geral]').click();
         await conferirTopo();
+        await m.locator('[data-periodo=mes]').click();
+        await m.getByText('Meus meses',{exact:true}).waitFor();
+        await m.locator('[data-periodo=semana]').click();
+        await conferirTopo();
+        await m.locator('[data-periodo=outro]').click();
         await m.locator('#j-periodo').selectOption('90');
         await page.keyboard.press('Escape');
         await page.evaluate(()=>window.abrirConfiguracoesSuiri());
@@ -242,10 +241,12 @@ async function iniciar() {
         await modal.locator('input[name=casa]').check();
         assert((await modal.locator('#j-previa').innerText()).includes('tarefa em casa'));
       } else {
+        await modal.locator('#j-historico>summary').click();
         await modal.locator('#j-busca').fill('hÉInEken');
         assert((await modal.locator('#j-lista').innerText()).includes('Reposição'));
         await modal.locator('#j-lista summary').click();
         assert((await modal.locator('#j-lista').innerText()).includes('Ajudante'));
+        await modal.locator('[data-periodo=outro]').click();
         await modal.locator('#j-periodo').selectOption('90');
       }
       await page.setViewportSize({ width: 320, height: 710 });

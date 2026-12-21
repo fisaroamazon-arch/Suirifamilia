@@ -10,11 +10,13 @@
         menu.setAttribute('style',originalStyle);
         if(placeholder.isConnected)placeholder.replaceWith(menu);
         active=null;
-        anchor?.focus({preventScroll:true});
+        anchor?.setAttribute('aria-expanded','false');
+        if(!document.querySelector('dialog[open],.modal-overlay:not(.oculto)')) anchor?.focus({preventScroll:true});
     }
     window.suiriFecharMenuFlutuante=close;
     window.suiriAbrirMenuFlutuante=function(menu,anchor){
         const same=active?.menu===menu;close();if(same||!menu||!anchor)return;
+        anchor.setAttribute('aria-expanded','true');
         const placeholder=document.createElement('span');menu.before(placeholder);document.body.append(menu);
         active={menu,placeholder,anchor,originalStyle:menu.getAttribute('style')||''};menu.dataset.suiriMenuAberto='true';menu.setAttribute('popover','manual');menu.classList.remove('oculto');
         Object.assign(menu.style,{position:'fixed',inset:'auto',margin:'0',zIndex:'100100',maxHeight:'calc(100dvh - 32px)',overflowY:'auto'});
@@ -24,10 +26,13 @@
         menu.style.width=width+'px';menu.style.maxWidth='calc(100vw - 24px)';
         menu.style.left=Math.max(12,Math.min(rect.right-width,innerWidth-width-12))+'px';
         const height=menu.getBoundingClientRect().height;
-        menu.style.top=Math.max(12,Math.min(rect.bottom+8,innerHeight-height-12))+'px';
+        const above=rect.bottom+height+8>innerHeight-12 && rect.top>innerHeight-rect.bottom;
+        const free=above?rect.top-20:innerHeight-rect.bottom-20;
+        if(free>=80)menu.style.maxHeight=free+'px';
+        const y=above?rect.top-menu.getBoundingClientRect().height-8:rect.bottom+8;
+        menu.style.top=Math.max(12,Math.min(y,innerHeight-menu.getBoundingClientRect().height-12))+'px';
         menu.querySelector('button,a,[tabindex]')?.focus({preventScroll:true});
     };
-    window.abrirMenuAvatarTopo=function(e){e.stopPropagation();window.suiriAbrirMenuFlutuante(document.getElementById('menu-tema-avatar'),document.getElementById('container-avatar-perfil-topo'));};
     window.alternarMenuAcoesMissao=function(id){
         const menu=document.getElementById('menu-drop-missao-'+id);
         const anchor=document.querySelector('button[onclick*="alternarMenuAcoesMissao(\''+id+'\')"]');

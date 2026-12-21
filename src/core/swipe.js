@@ -8,21 +8,28 @@ window.inicializarNavegacaoSwipe = function() {
     let touchEndX = 0;
     let touchEndY = 0;
 
-    const telasOrdem = ['meuespaco', 'inicio', 'mercado', 'financeiro', 'calendario', 'familia'];
-
+    let permitido=false;
+    window.addEventListener('touchcancel',()=>{ permitido=false; },{passive:true});
     window.addEventListener('touchstart', (e) => {
+        permitido=e.touches.length===1 && !e.target.closest('button,a,input,textarea,select,canvas,video,[role="button"],[role="slider"],[contenteditable],dialog,.modal-overlay,[data-suiri-menu-aberto]');
+        for(let node=e.target; permitido && node && node!==document.body; node=node.parentElement){
+            if(node.scrollWidth>node.clientWidth && /auto|scroll/.test(getComputedStyle(node).overflowX)) permitido=false;
+        }
         touchStartX = e.changedTouches[0].screenX;
         touchStartY = e.changedTouches[0].screenY;
     }, { passive: true });
 
     window.addEventListener('touchend', (e) => {
+        if(!permitido || e.touches.length)return;
+        permitido=false;
+        const telasOrdem=Suiri.telasFamilia.filter(Suiri.podeAbrirTela);
         touchEndX = e.changedTouches[0].screenX;
         touchEndY = e.changedTouches[0].screenY;
         
         const deltaX = touchEndX - touchStartX;
         const deltaY = touchEndY - touchStartY;
 
-        if (Math.abs(deltaY) > Math.abs(deltaX) || Math.abs(deltaX) < 50) {
+        if (Math.abs(deltaY) * 1.4 > Math.abs(deltaX) || Math.abs(deltaX) < 50) {
             return;
         }
 

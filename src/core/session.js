@@ -616,13 +616,14 @@ window.verificarNotificacoesPendentesTopo = async function() {
     }
 };
 
-window.aplicarRegrasPerfilKidsOuAdulto = function() {
+window.aplicarRegrasPerfilKidsOuAdulto = function(inicializando = false) {
     if (!window.perfilAtual) return;
 
     const ehKids = window.perfilAtual.eh_kids === true || window.perfilAtual.papel === 'dependente';
     window.modoKidsAtivo = ehKids;
     window.SuiriJornada?.sessao();
     window.SuiriMedicamentos?.sessao();
+    window.SuiriRotina?.perfil();
     window.SuiriAlertasAndroid?.sincronizarPerfil();
 
     const telaKids = document.getElementById('tela-kids-exclusiva');
@@ -705,19 +706,14 @@ window.aplicarRegrasPerfilKidsOuAdulto = function() {
             window.atualizarBandeiraPerfilTopo();
         }
 
-        const navMercado = document.querySelector('.bottom-nav-item[data-tela="mercado"]');
-        if (window.perfilAtual.permissoes && window.perfilAtual.permissoes.mercado === false) {
-            navMercado?.classList.add('oculto');
-        } else {
-            navMercado?.classList.remove('oculto');
+        for (const item of document.querySelectorAll('#barra-navegacao-principal [data-tela]')) {
+            item.classList.toggle('oculto', !Suiri.podeAbrirTela(item.dataset.tela));
         }
-
-        if (typeof window.carregarMetasAnuais === 'function') {
-            window.carregarMetasAnuais();
-        }
-
         window.atualizarCartaoEspacoPessoal();
-        window.navegarParaTela(window.telaAtualVisivel || 'inicio');
+        if (!inicializando) {
+            const tela = window.telaAtualVisivel;
+            window.navegarParaTela(Suiri.podeAbrirTela(tela) ? tela : 'inicio', {replace:true});
+        }
     }
 };
 
@@ -733,12 +729,16 @@ async function mostrarPainelFamilia() {
     const titulo = document.getElementById('nome-familia-topo');
     if (titulo) titulo.textContent = window.dadosFamiliaAtual?.nome_familia || 'Meu Lar';
     if (!Suiri.isHome) return;
-    window.aplicarRegrasPerfilKidsOuAdulto();
+    window.aplicarRegrasPerfilKidsOuAdulto(true);
     window.atualizarTodosSeletoresMembros?.();
     window.renderizarMembrosFamiliaPainel?.();
     if (Suiri.appLocal) await window.iniciarModuloMissoes?.().catch(() => {});
     else await window.iniciarModuloMissoes?.();
-    await Promise.allSettled([window.carregarItensMercado?.(),window.carregarCarteiraIndividual?.(),window.carregarDadosCalendarioMes?.()]);
+    await Promise.allSettled([
+            Suiri.podeAbrirTela('mercado') && window.carregarItensMercado?.(),
+            Suiri.podeAbrirTela('financeiro') && window.carregarCarteiraIndividual?.(),
+            window.carregarDadosCalendarioMes?.()
+        ]);
     window.iniciarEscutaRealtimeFamilia?.();
 }
 
@@ -892,7 +892,7 @@ window.verificarSessao = async function() {
 // =========================================================================
 // 9. NAVEGAÇÃO REATIVA ENTRE TELAS (COM DIREÇÃO E SWIPE)
 // =========================================================================
-window.navegarParaTela = function(nomeTela) {
+window.exibirSecaoFamilia = function(nomeTela, inicial = false) {
     if (window.sessaoMercadoOffline && nomeTela !== 'mercado') return;
     if (window.SonsSuiri && typeof window.SonsSuiri.popClique === 'function') {
         window.SonsSuiri.popClique();
@@ -900,7 +900,7 @@ window.navegarParaTela = function(nomeTela) {
 
     if (window.modoKidsAtivo) return;
 
-    const ordemTelas = ['meuespaco', 'inicio', 'mercado', 'financeiro', 'calendario', 'familia'];
+    const ordemTelas = Suiri.telasFamilia;
     const indexAtual = ordemTelas.indexOf(window.telaAtualVisivel || 'inicio');
     const indexDestino = ordemTelas.indexOf(nomeTela);
     let direcaoClasse = '';
@@ -935,7 +935,11 @@ window.navegarParaTela = function(nomeTela) {
         }
     });
 
-    if (nomeTela === 'meuespaco') {
+    if (inicial) {
+        // A inicialização já carregou os demais painéis.
+        if (nomeTela === 'financeiro') window.carregarExtratoPeriodo?.();
+        if (nomeTela === 'familia') window.carregarListaMembrosPainel?.();
+    } else if (nomeTela === 'meuespaco') {
         window.atualizarCartaoEspacoPessoal();
     } else if (nomeTela === 'mercado') {
         if (typeof window.carregarItensMercado === 'function') window.carregarItensMercado();

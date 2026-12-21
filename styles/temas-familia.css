@@ -644,3 +644,43 @@ html[data-paisagem] #tela-login [onclick*="abrirModalRecuperarSenha"] { color: v
     70% { translate: 0 1px; scale: .99; }
     100% { translate: none; scale: 1; }
 }
+
+/* Navegação e áreas de toque compartilhadas pelo site e pelo pacote local. */
+body:has(.modal-overlay:not(.oculto),dialog[open]) #barra-navegacao-principal {
+    visibility:hidden !important;
+    pointer-events:none !important;
+}
+#secao-inicio .acoes-missoes {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:10px;
+    margin:12px 0;
+}
+.acoes-missoes h3 {margin:0; font-size:1rem}
+.acoes-missoes .sf-filtros-missoes {grid-area:2/1/3/-1; min-width:0}
+.acoes-missoes button {min-height:44px !important;min-width:44px}
+#cabecalho-topo-usuario .usuario-card-linha {
+    grid-template-columns:clamp(66px,20vw,100px) minmax(0,1fr) 120px;
+    gap:6px;
+}
+html[data-theme] body #cabecalho-topo-usuario .header-logo-container {max-width:100% !important}
+#cabecalho-topo-usuario .usuario-card-foto {width:120px;display:flex;align-items:center;gap:4px}
+html[data-paisagem][data-theme] body #cabecalho-topo-usuario .usuario-card-foto #btn-sino-notificacoes-topo {
+    position:relative !important;inset:auto !important;flex:0 0 44px; width:44px !important;height:44px !important;
+}
+html body #secao-mercado #btn-mic-mercado {width:44px !important;height:44px !important;min-height:44px !important}
+html body #secao-mercado #input-novo-item-mercado {padding-right:54px !important}
+
+html[data-theme] body #barra-navegacao-principal .bottom-nav-item.oculto,
+html[data-theme] body #secao-mercado #mercado-descartar-pendencias[hidden] {display:none !important}
+html[data-theme] body #cabecalho-topo-usuario .header-logo-container span {letter-spacing:2px !important;white-space:nowrap}
+#secao-calendario .acoes-agenda {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#secao-calendario .acoes-agenda > * {flex:1 0 auto}
+#secao-calendario .acoes-agenda > div button {flex:1;min-height:44px}
+#secao-calendario .acoes-agenda > button {min-height:44px}
+@media(max-width:420px){
+    #secao-calendario .acoes-agenda > * {flex-basis:100%}
+    html body #barra-navegacao-principal .bottom-nav-list {padding-inline:3px !important;gap:0 !important}
+    html body #barra-navegacao-principal .bottom-nav-item {min-width:0 !important;flex:1 1 0 !important;padding-inline:0 !important}
+}

@@ -168,7 +168,7 @@
             window.renderizarMissoesTela();
             window.carregarMissoesKidsExclusiva();
             window.renderizarHistoricoMissoesKidsADM();
-            if (document.querySelector('#secao-meuespaco:not(.oculto)')) window.renderizarMeuEspaco?.();
+            if (document.querySelector('#secao-inicio:not(.oculto)')) window.renderizarMeuEspaco?.();
         }
     };
 })();

@@ -1,0 +1,93 @@
+/* A paisagem escolhida pelo morador fornece a paleta do dia. */
+#painel-adulto-container {
+    --linha:var(--v73-line,#c3e0df);
+    --tinta:var(--v73-ink,#102f39);
+    --mar:var(--v73-accent,#006a68);
+    --papel:var(--v73-surface,#fff);
+}
+#painel-adulto-container .rotina-titulo,.rotina-dia h2 {
+    margin:0; color:var(--tinta); font-size:clamp(1.16rem,4vw,1.45rem);line-height:1.25;
+    font-weight:800;letter-spacing:-.035em;text-wrap:balance;
+}
+#painel-adulto-container .rotina-titulo {margin:22px 0 15px}
+.rotina-dia {margin:18px 0 14px}
+.rotina-dia header {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px}
+#rotina-total {font-size:.8rem;font-weight:700;color:var(--mar)}
+.rotina-dia progress {height:6px;border:0;width:100%;margin:10px 0 0;accent-color:var(--mar);border-radius:8px;overflow:hidden}
+.rotina-dia progress::-webkit-progress-bar {background:var(--linha)}
+.rotina-dia progress::-webkit-progress-value {background:var(--mar);transition:width .3s}
+.rotina-acoes {display:flex;align-items:stretch;gap:0;border-block:1px solid var(--linha);padding:10px 0;margin:13px 0}
+html body #secao-inicio .rotina-acoes button {
+    min-width:0;min-height:64px;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    padding:4px 5px;background:transparent!important;color:var(--tinta)!important;font:inherit;
+    font-size:.81rem;font-weight:700;line-height:1.25;box-shadow:none!important;border:0;border-radius:0;
+}
+html body #secao-inicio .rotina-acoes button+button {border-left:1px solid var(--linha)}
+html body #secao-inicio .rotina-acoes button[hidden],html body #secao-inicio #painel-fixados[hidden]{display:none!important}
+.rotina-acoes img {width:23px;height:23px}
+.rotina-acoes small {color:var(--mar);font-size:.72rem}
+.rotina-acoes small:empty {display:none}
+.rotina-acoes button:active {transform:scale(.97)}
+#bloco-card-mural-recados {scroll-margin:16px}
+.rotina-grupo {border-block-start:1px solid var(--linha,currentColor);margin:6px 0 0}
+.rotina-grupo>summary {list-style:none;cursor:pointer;font-weight:750;font-size:1.03rem;display:flex;
+  justify-content:space-between;align-items:center;gap:8px;min-height:54px;padding:4px 3px;color:inherit}
+.rotina-grupo>summary::-webkit-details-marker {display:none}
+.rotina-grupo>summary::after {content:'+';font-size:1.4rem;font-weight:500}
+.rotina-grupo[open]>summary::after {content:'−'}
+#painel-adulto-container .rotina-grupo {color:var(--tinta)}
+html[data-paisagem][data-theme] body #painel-adulto-container .secao-conteudo-app>.cartao-geral,
+html[data-paisagem][data-theme] body #painel-adulto-container .rotina-grupo>.cartao-geral {
+  border:1px solid var(--linha)!important;border-radius:18px!important;box-shadow:none!important;margin-bottom:14px!important;
+}
+html[data-paisagem][data-theme] body #lista-membros-cadastrados>.cartao-geral {
+  border:0!important;border-top:1px solid var(--linha)!important;box-shadow:none!important;
+  border-radius:0!important;margin:0!important;padding:14px 0!important;gap:8px;flex-wrap:wrap
+}
+#gerenciar-lar>.cartao-geral>div:first-child {flex-wrap:wrap;gap:8px}
+#lista-membros-cadastrados>.cartao-geral>div:first-child {flex-basis:155px!important}
+#lista-membros-cadastrados button {min-height:44px;min-width:44px}
+#secao-inicio .acoes-missoes h3 {font-size:1.12rem}
+html body #painel-adulto-container :is(.btn-principal,.btn-secundario,.btn-erro) {min-height:44px}
+html body #painel-adulto-container :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) {font-size:1rem}
+html body #painel-adulto-container :is(button,summary,input,select):focus-visible,
+.rotina-grupo>summary:focus-visible {outline:3px solid var(--mar,currentColor);outline-offset:3px}
+@media(min-width:760px){
+  #secao-inicio .rotina-acoes button {flex-direction:row}
+  #painel-adulto-container .rotina-dia h2 {font-size:1.6rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .rotina-acoes button,.rotina-dia progress::-webkit-progress-value {transition:none!important;transform:none!important}
+}
+
+/* Agrupar as ações relacionadas em uma única superfície. */
+.rotina-pessoal {
+    border:1px solid var(--v73-line,#8795a866);
+    border-radius:18px;overflow:hidden;margin:14px 0;
+    background:var(--v73-surface,Canvas);
+}
+html body .rotina-pessoal :is(button.med-atalho,button.j-atalho) {
+    background:transparent!important;color:var(--v73-ink,CanvasText)!important;
+    padding:12px 15px!important;border:0!important;box-shadow:none!important;
+    margin:0!important;border-radius:0!important;min-height:54px;gap:12px;line-height:1.28;
+    font-size:.95rem;text-align:left;
+}
+html body .rotina-pessoal button+button {border-top:1px solid var(--v73-line,#8795a866)!important}
+html body .rotina-pessoal button small {font-size:.79rem!important;color:var(--v73-muted,inherit)!important}
+.rotina-pessoal button.med-atalho:after {content:'›';margin-left:auto;font-size:1.5rem}
+html body .rotina-pessoal button:focus-visible {outline:3px solid currentColor;outline-offset:-4px}
+html body .rotina-pessoal button:active {background:var(--v73-surface2,transparent)!important}
+html body #secao-mercado .mercado-novo-detalhes {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(90px,1.5fr)!important;gap:8px}
+html body #secao-mercado #select-novo-item-categoria {grid-column:1/-1;width:100%}
+html body #secao-mercado .mercado-novo-detalhes>* {min-width:0;width:100%}
+html body #secao-mercado .mercado-filtros select {min-width:0;font-size:14px}
+#bloco-card-mural-recados>[role=button] {min-height:44px;gap:6px}
+#bloco-card-mural-recados>[role=button]>div {flex-wrap:wrap}
+html body #secao-inicio .rotina-acoes button {font-size:clamp(.76rem,3vw,.89rem)}
+html body #secao-inicio .rotina-acoes button img {width:24px;height:24px}
+html body #secao-inicio .rotina-acoes button[hidden]{display:none!important}
+#painel-adulto-container .rotina-dia progress[hidden]{display:none!important}
+@media(max-width:380px){
+  html body #secao-mercado .mercado-filtros {grid-template-columns:1fr 1fr!important}
+  html body #secao-mercado .mercado-filtros select {padding-inline:6px!important;font-size:.82rem!important}
+}

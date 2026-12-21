@@ -5,13 +5,7 @@ window.verificarGatilhoPenseSeteManha = function() { window.Suiri?.Pense?.agenda
 // 19. DATAS INICIAIS DO BALANÇO EM FINANÇAS
 // =========================================================================
 
-const navegarOriginal = window.navegarParaTela;
-window.navegarParaTela = function(nomeTela) {
-    if (typeof navegarOriginal === 'function') {
-        navegarOriginal(nomeTela);
-    }
-
-    if (nomeTela === 'financeiro') {
+window.prepararPeriodoFinanceiro = function() {
         const hoje = new Date();
         const ano = hoje.getFullYear();
         const mes = String(hoje.getMonth() + 1).padStart(2, '0');
@@ -25,7 +19,6 @@ window.navegarParaTela = function(nomeTela) {
 
         if (inInicio && !inInicio.value) inInicio.value = dtInicio;
         if (inFim && !inFim.value) inFim.value = dtFim;
-    }
 };
 
 // =========================================================================
@@ -33,13 +26,6 @@ window.navegarParaTela = function(nomeTela) {
 // =========================================================================
 
 window.inicializarNavegacaoSwipe();
-
-document.addEventListener("DOMContentLoaded", () => {
-    window.inicializarNavegacaoSwipe();
-    if (window.familiaAtualId) {
-        window.carregarCofresCompartilhados();
-    }
-});
 
 document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === 'visible') {

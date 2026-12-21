@@ -24,7 +24,10 @@
         for(const [style,name,icon] of [['xbox','Xbox','✕'],['playstation','PlayStation','△○']]){
             const b=document.createElement('button');b.type='button';b.dataset.consoleChoice=style;b.innerHTML='<span aria-hidden="true">'+icon+'</span> '+name;b.onclick=()=>window.escolherEstiloMasculino(style);group.append(b);
         }
-        row.append(group);applyConsole();
+        row.append(group);
+        const player=document.getElementById('player-suiri');
+        if(player)player.before(row);
+        applyConsole();
     }
     function updateRange(input){
         if(input.closest('.suiri-player'))return;
@@ -83,7 +86,7 @@
     function tryShow(id){
         if(!eligible()||S.memberId()!==id){pending=null;return;}
         if(localStorage.getItem(dayKey(id))===S.today()){pending=null;return;}
-        if(document.hidden||document.querySelector('.modal-overlay:not(.oculto),[data-suiri-menu-aberto]')){
+        if(document.hidden||document.querySelector('.modal-overlay:not(.oculto),dialog[open],[data-suiri-menu-aberto],input:focus,textarea:focus,select:focus')){
             timer=setTimeout(()=>tryShow(id),1500);return;
         }
         show();

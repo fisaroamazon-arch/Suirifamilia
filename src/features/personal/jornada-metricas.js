@@ -112,5 +112,47 @@
       );
     return '';
   }
-  window.JornadaMetricas = { dia, segunda, duracao, hora, busca, recorte, comparar, sugestao };
+  const inicioMes = (s, n = 0) => {
+    const d = new Date(s.slice(0, 7) + '-01T12:00Z');
+    d.setUTCMonth(d.getUTCMonth() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  function periodo(hoje, tipo, deslocamento = 0) {
+    const limite = dia(hoje, -89);
+    const inicio = tipo === 'mes' ? inicioMes(hoje, deslocamento) : dia(segunda(hoje), deslocamento * 7);
+    const fim = tipo === 'mes' ? dia(inicioMes(inicio, 1), -1) : dia(inicio, 6);
+    return { inicio, fim, de: inicio < limite ? limite : inicio, ate: fim > hoje ? hoje : fim,
+      parcial: inicio < limite || fim >= hoje };
+  }
+  // Horas de ponto só podem ser somadas em semanas completas ou nas partes
+  // de cada mês confirmadas pelo servidor. Não ratear pelo número de dias.
+  function contribuicoes(d, p, tipo) {
+    if (!d.campos?.includes('contribuicoes') || tipo === 'outro') return null;
+    const semanas = d.dados.filter(x => x.tipo === 'semana' && x.dia <= p.ate && dia(x.dia, 6) >= p.de);
+    const valores = semanas.map(x => {
+      if (tipo === 'semana') return x.valor;
+      if (x.dia.slice(0, 7) === dia(x.dia, 6).slice(0, 7)) return x.valor;
+      return x.valor.por_mes?.[p.inicio.slice(0, 7)] || null;
+    });
+    const esperadas = Math.floor((Date.parse(segunda(p.ate)) - Date.parse(segunda(p.de))) / 604800000) + 1;
+    const somar = k => valores.some(x => x?.[k] != null) ? valores.reduce((v, x) => v + (x?.[k] || 0), 0) : null;
+    return {
+      segundos: somar('segundos_trabalhados'),
+      missoes: somar('missoes_concluidas'),
+      parcial: p.parcial || !d.atual || semanas.length < esperadas || valores.some(x => !x || x.segundos_trabalhados == null || x.missoes_concluidas == null) || semanas.some(x => x.valor.parcial),
+    };
+  }
+  function atividadePorPeriodo(a, p, tipo) {
+    const grupos = [];
+    for (let de = p.de; de <= p.ate;) {
+      const fim = tipo === 'semana' ? de : dia(segunda(de), 6);
+      const ate = fim > p.ate ? p.ate : fim;
+      grupos.push({de, ate,
+        casa: a.casa.filter(x => x.dia >= de && x.dia <= ate).length,
+        trabalho: a.trabalho.filter(x => x.dia >= de && x.dia <= ate).length});
+      de = dia(ate, 1);
+    }
+    return grupos;
+  }
+  window.JornadaMetricas = { dia, segunda, duracao, hora, busca, recorte, comparar, sugestao, inicioMes, periodo, contribuicoes, atividadePorPeriodo };
 })();

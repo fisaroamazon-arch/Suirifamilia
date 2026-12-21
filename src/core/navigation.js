@@ -1,15 +1,22 @@
 /* Histórico das seções e contratos de interação compartilhados. */
 (function(){
     const S=window.Suiri;
-    const screens=['meuespaco','inicio','mercado','financeiro','calendario','familia'];
-    const original=window.navegarParaTela;
-    if(S.isHome&&original){
+    if(S.isHome){
+        const screens=S.telasFamilia=Object.freeze(Array.from(
+            document.querySelectorAll('#barra-navegacao-principal [data-tela]'), b=>b.dataset.tela));
+        S.podeAbrirTela=screen=>{
+            const p=window.perfilAtual?.permissoes;
+            return screens.includes(screen) && !window.modoKidsAtivo &&
+                (!window.sessaoMercadoOffline || screen==='mercado') &&
+                (screen!=='mercado'||p?.mercado!==false) &&
+                (screen!=='financeiro'||p?.gastos!==false);
+        };
         window.navegarParaTela=function(screen, options={}){
-            if(!screens.includes(screen)||window.modoKidsAtivo)return;
-            if(screen==='mercado'&&window.perfilAtual?.permissoes?.mercado===false)return window.mostrarToast('Este perfil não tem acesso ao mercado.','erro');
-            if(screen==='financeiro'&&window.perfilAtual?.permissoes?.gastos===false)return window.mostrarToast('Este perfil não tem acesso às finanças.','erro');
-            original(screen);
-            if (screen === 'familia') window.carregarRecadosLar?.();
+            if(!S.podeAbrirTela(screen))return;
+            window.suiriFecharMenuFlutuante?.();
+            if(screen==='financeiro') window.prepararPeriodoFinanceiro();
+            window.exibirSecaoFamilia(screen,options.inicial);
+            if(screen==='familia'&&!options.inicial) window.carregarRecadosLar?.();
             document.querySelectorAll('#barra-navegacao-principal .bottom-nav-item').forEach(button => {
                 if (button.classList.contains('ativo')) button.setAttribute('aria-current', 'page');
                 else button.removeAttribute('aria-current');
@@ -21,10 +28,10 @@
         };
         window.addEventListener('popstate',()=>{
             document.querySelectorAll('.modal-overlay:not(.oculto)').forEach(el=>S.closeModal(el.id));
-            const screen=location.hash.slice(1);window.navegarParaTela(screens.includes(screen)?screen:'inicio',{silent:true});
+            const screen=location.hash.slice(1);window.navegarParaTela(S.podeAbrirTela(screen)?screen:(window.sessaoMercadoOffline?'mercado':'inicio'),{silent:true});
         });
         document.addEventListener('suiri:session-ready',()=>{
-            const screen=location.hash.slice(1);window.navegarParaTela(screens.includes(screen)?screen:'inicio',{replace:true});
+            const screen=location.hash.slice(1);window.navegarParaTela(S.podeAbrirTela(screen)?screen:'inicio',{replace:true,inicial:true});
         });
     }
     window.addEventListener('pagehide', () => S.closeModal('modal-confirmacao-nativo-suiri'));
