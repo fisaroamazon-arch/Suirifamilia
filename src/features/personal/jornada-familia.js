@@ -1,7 +1,7 @@
 /* Resumo familiar. O servidor calcula os recortes permitidos, sem títulos de outras pessoas. */
 (() => {
   'use strict';
-  const { dia } = window.JornadaMetricas;
+  const { dia, segunda, periodo } = window.JornadaMetricas;
   const esc = s => window.esc(String(s));
   const calendario = new Intl.DateTimeFormat('pt-BR', {month:'long', year:'numeric', timeZone:'UTC'});
   const tituloMes = mes => {
@@ -48,8 +48,8 @@
   }
   function semanas(p) {
     const max=Math.max(1,...p.semanas.map(s=>total([s]).n||0));
-    return `<table aria-label="Semanas de ${esc(p.nome)}"><thead><tr><th scope="col">Dias</th><th scope="col">Casa</th><th scope="col">Empresa</th><th scope="col">Horas</th></tr></thead>
-      <tbody>${p.semanas.map(s=>`<tr><th scope="row">${diaCurto(s.de)}${s.ate===s.de?'':'–'+diaCurto(s.ate)}${faixa(s,max)}</th><td>${s.casa??'—'}</td><td>${s.empresa??'—'}</td><td>${horas(s.segundos)}</td></tr>`).join('')}</tbody></table>
+    return `<table aria-label="Períodos de ${esc(p.nome)}"><thead><tr><th scope="col">Dias</th><th scope="col">Casa</th><th scope="col">Empresa</th><th scope="col">Horas</th></tr></thead>
+      <tbody>${p.semanas.map(s=>`<tr><th scope="row">${s.de.slice(8)}/${s.de.slice(5,7)}${s.ate===s.de?'':'–'+s.ate.slice(8)+'/'+s.ate.slice(5,7)}${faixa(s,max)}</th><td>${s.casa??'—'}</td><td>${s.empresa??'—'}</td><td>${horas(s.segundos)}</td></tr>`).join('')}</tbody></table>
       ${p.semanas.some(s=>s.parcial)?'<small>Período parcial. Só entram horas de ponto fechado e tarefas confirmadas.</small>':''}`;
   }
   function pessoa(p,max,eu) {
@@ -61,62 +61,84 @@
         <span class="jm-conta">${oculto?'Sem dados':tarefas(p.n)}</span>${icone('seta')}
         ${faixa(p,max)}
         <span class="jm-valores">${item('casa','Tarefas em casa',p.casa)}${item('empresa','Tarefas na empresa',p.empresa)}${item('horas','Tempo na empresa',horas(p.segundos))}</span>
-      </summary>${oculto?'<small>Nenhum total disponível para este mês.</small>':semanas(p)}
+      </summary>${oculto?'<small>Nenhum total disponível neste período.</small>':semanas(p)}
     </details>`;
   }
-  function grafico(pessoas, eu) {
+  function grafico(pessoas, eu, tipo = 'mes') {
     const {lista,geral:g}=resumir(pessoas);
     const max=Math.max(1,...lista.map(p=>p.n||0));
     const bloco=(k,t,n)=>`<div>${icone(k)}<strong>${n??'—'}</strong><span>${t}</span></div>`;
     const falta=lista.some(p=>p.casa==null || p.empresa==null || p.segundos==null || p.semanas.some(s=>s.casa==null||s.empresa==null||s.segundos==null));
-    return `<div class="jm-totais" role="group" aria-label="Totais do mês">
+    return `<div class="jm-totais" role="group" aria-label="Totais do período">
       ${bloco('casa','Em casa',g.casa)}${bloco('empresa','Na empresa',g.empresa)}${bloco('horas','Horas de trabalho',horas(g.segundos))}
     </div>
-    <div class="jm-titulo"><h3>Por pessoa</h3><small>Toque para ver as semanas</small></div>
-    ${lista.map(p=>pessoa(p,max,eu)).join('') || '<p>Sem registros neste mês.</p>'}
+    <div class="jm-titulo"><h3>Por pessoa</h3><small>Toque para ver os detalhes</small></div>
+    ${lista.map(p=>pessoa(p,max,eu)).join('') || '<p>Sem registros neste período.</p>'}
     ${falta?'<small class="jm-nota">O traço indica dados indisponíveis ou privados. Os totais somam apenas o que você pode ver.</small>':''}`;
   }
+  // Usa exclusivamente os recortes autorizados de cada mês. Uma semana que
+  // atravessa meses consulta os dois, sem duplicar ou estimar contribuições.
+  function juntarSemana(respostas, de, ate) {
+    const mapa = new Map();
+    for (const r of respostas) {
+      for (const p of r.pessoas) {
+        if (!mapa.has(p.membro)) mapa.set(p.membro,{nome:p.nome,membro:p.membro,semanas:[]});
+        const alvo=mapa.get(p.membro);
+        for(const s of p.semanas) if(s.de>=de && s.ate<=ate) alvo.semanas.push(s);
+      }
+    }
+    return [...mapa.values()].map(p=>({...p,semanas:p.semanas.sort((a,b)=>a.de.localeCompare(b.de))}));
+  }
   function iniciar(el,hoje,consultar,selecionar) {
-    const atual=inicioMes(hoje), limite=dia(hoje,-89), primeiro=inicioMes(limite);
-    let mes=atual, seq=0, assinatura='', ocupado=false;
-    el.innerHTML=`<nav aria-label="Mês da família"><button type="button" aria-label="Mês anterior" data-passo="-1">‹</button><strong></strong><button type="button" aria-label="Mês seguinte" data-passo="1">›</button></nav>
+    const limite=dia(hoje,-89);
+    let tipo='mes', deslocamento=0, seq=0, assinatura='', ocupado=false;
+    el.innerHTML=`<div class="j-periodos" role="group" aria-label="Tipo de resumo familiar"><button type="button" data-fam-periodo="semana" aria-pressed="false">Semana</button><button type="button" data-fam-periodo="mes" aria-pressed="true">Mês</button></div>
+      <nav aria-label="Período da família"><button type="button" aria-label="Período anterior" data-passo="-1">‹</button><div class="jm-periodo"><strong></strong><small></small></div><button type="button" aria-label="Próximo período" data-passo="1">›</button></nav>
       <div class="jm-grafico"></div>
       <div class="j-row"><button type="button" data-j="preferencias">O que compartilhar</button></div>`;
     const area=el.querySelector('.jm-grafico'), controles=el.querySelectorAll('[data-passo]');
     async function carregar(rever=false) {
-      if (el.hidden||!el.isConnected||document.hidden||(rever&&ocupado))return;
-      const v=++seq, de=mes<limite?limite:mes, ate=mes===atual?hoje:dia(inicioMes(mes,1),-1);
+      if(el.hidden||!el.isConnected||document.hidden||(rever&&ocupado))return;
+      const v=++seq, p=periodo(hoje,tipo,deslocamento), {de,ate}=p;
       ocupado=true;
+      const datas=d=>d.split('-').reverse().join('/');
+      const meses=[...new Set([inicioMes(de),inicioMes(ate)])];
       if(!rever) {
         assinatura='';
-        el.querySelector('nav strong').textContent=tituloMes(mes);
-        controles[0].disabled=mes<=primeiro;
-        controles[1].disabled=mes>=atual;
-        area.innerHTML='<p role="status" class="j-info">Consultando o mês…</p>';
+        el.querySelector('nav strong').textContent=tipo==='mes'?tituloMes(p.inicio):deslocamento===0?'Esta semana':deslocamento===-1?'Semana anterior':'Semana de '+datas(p.inicio);
+        el.querySelector('nav small').textContent=datas(de)+' a '+datas(ate)+(p.parcial?' · Parcial':'');
+        controles[0].disabled=periodo(hoje,tipo,deslocamento-1).fim<limite;
+        controles[1].disabled=deslocamento>=0;
+        area.innerHTML='<p role="status" class="j-info">Consultando o período…</p>';
         selecionar(de,ate);
       }
       try {
-        const d=await consultar(mes);
-        if (v!==seq||!el.isConnected||el.hidden||document.hidden) return;
-        if(d.mes!==mes || !Array.isArray(d.pessoas))throw Error();
-        const nova=JSON.stringify(d);
+        const respostas=await Promise.all(meses.map(consultar));
+        if(v!==seq||!el.isConnected||el.hidden||document.hidden)return;
+        if(respostas.some((r,i)=>r.mes!==meses[i]||!Array.isArray(r.pessoas)))throw Error();
+        const pessoas=tipo==='mes'?respostas[0].pessoas:juntarSemana(respostas,de,ate);
+        const nova=JSON.stringify(pessoas);
         if(nova===assinatura)return;
         const abertos=new Set([...area.querySelectorAll('details[open]')].map(p=>p.dataset.membro));
-        area.innerHTML=(de!==mes?'<small>Histórico disponível a partir de '+diaCurto(de)+' deste mês.</small>':'')+grafico(d.pessoas,window.perfilAtual.id);
+        area.innerHTML=grafico(pessoas,window.perfilAtual.id,tipo);
         for(const p of area.querySelectorAll('details'))p.open=abertos.has(p.dataset.membro);
         assinatura=nova;
       } catch {
         if(v!==seq||!el.isConnected||el.hidden||document.hidden)return;
         assinatura='';
         area.innerHTML='<p role="status" class="j-info">Não foi possível consultar a família agora.</p><button type="button" data-repetir-mes>Consultar novamente</button>';
-      } finally { if(v===seq)ocupado=false; }
+      } finally {if(v===seq)ocupado=false;}
     }
     el.onclick=e=>{
-      const b=e.target.closest('[data-passo]');
-      if(b&&!b.disabled){mes=inicioMes(mes,+b.dataset.passo);carregar();}
-      else if(e.target.closest('[data-repetir-mes]')) carregar();
+      const b=e.target.closest('[data-passo]'), t=e.target.closest('[data-fam-periodo]');
+      if(b&&!b.disabled){deslocamento+=+b.dataset.passo;carregar();}
+      else if(t&&t.dataset.famPeriodo!==tipo) {
+        tipo=t.dataset.famPeriodo;deslocamento=0;
+        el.querySelectorAll('[data-fam-periodo]').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));
+        carregar();
+      } else if(e.target.closest('[data-repetir-mes]'))carregar();
     };
-    return {abrir:()=>carregar(), atualizar:()=>carregar(true), ocultar(){seq++;ocupado=false;area.replaceChildren();assinatura='';}};
+    return {abrir:()=>carregar(),atualizar:()=>carregar(true),ocultar(){seq++;ocupado=false;area.replaceChildren();assinatura='';}};
   }
-  window.JornadaFamilia={iniciar, resumir, inicioMes};
+  window.JornadaFamilia={iniciar, resumir, inicioMes, juntarSemana};
 })();

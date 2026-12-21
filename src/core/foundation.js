@@ -222,30 +222,14 @@
     S.imageUrl = value => {const v=String(value||'');return /^(https:\/\/|data:image\/(jpeg|png|webp);base64,|assets\/)/i.test(v)?v:'assets/icons-modern/icone-pessoa-escopo.svg';};
     window.obterClienteSupabase=()=>window.cliente||null;
     window.obterUsuarioId=()=>window.perfilAtual?.id||window.usuarioAtual?.id||null;
-    S.fecharJanelaAtual=()=>{
-        const med=document.getElementById('medicamentos-dialog');
-        if(med?.open){
-            med.dispatchEvent(new Event('cancel',{cancelable:true}));
-            return true;
-        }
-        if(document.getElementById('jornada')?.open){window.SuiriJornada?.limpar();return true;}
-        if(document.querySelector('[data-suiri-menu-aberto]')){window.suiriFecharMenuFlutuante?.();return true;}
-        if(document.querySelector('dialog[open]'))return false;
-        const aberta=modalSuperior();
-        if(!aberta)return false;
-        if(aberta.id==='modal-confirmacao-nativo-suiri')document.getElementById('btn-cancelar-confirmacao-suiri')?.click();
-        else S.closeModal(aberta.id);
-        return true;
-    };
-    function modalSuperior(){
-        const modals=[...document.querySelectorAll('.modal-overlay:not(.oculto)')];
-        return modals.filter(m=>m.getClientRects().length).sort((a,b)=>(Number(getComputedStyle(a).zIndex)||0)-(Number(getComputedStyle(b).zIndex)||0)).pop();
-    }
     document.addEventListener('keydown',event=>{
-        if(document.querySelector('dialog[open]'))return;
-        if(event.key==='Escape'){if(S.fecharJanelaAtual())event.preventDefault();return;}
-        const modal=modalSuperior();
+        const modals=[...document.querySelectorAll('.modal-overlay:not(.oculto)')];
+        const modal=modals.sort((a,b)=>(Number(getComputedStyle(a).zIndex)||0)-(Number(getComputedStyle(b).zIndex)||0)).pop();
         if(!modal)return;
+        if(event.key==='Escape'){
+            if(modal.id==='modal-confirmacao-nativo-suiri'){document.getElementById('btn-cancelar-confirmacao-suiri')?.click();return;}
+            S.closeModal(modal.id);return;
+        }
         if(event.key==='Tab'){
             const list=[...modal.querySelectorAll('button,input,select,textarea,a[href],[tabindex="0"]')].filter(x=>!x.disabled&&x.getClientRects().length);
             const first=list[0],last=list[list.length-1];if(!first)return;

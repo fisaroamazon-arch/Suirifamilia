@@ -178,6 +178,7 @@ window.renderizarMissoesTela = function() {
             : 'Missões para todos da casa e as suas individuais. Missões Kids ficam no espaço infantil.';
     }
 
+    window.SuiriRotina?.progresso(0,0);
     if (listaExibicao.length === 0) {
         container.innerHTML = `<p class="status-texto" style="text-align:center; padding:20px 0; font-weight:600;">${filtroMissoesAtivo==='minhas'?'Você não tem missões individuais neste momento. Confira as coletivas em Todas.':'Nenhuma missão para este filtro.'}</p>`;
         return;
@@ -411,6 +412,7 @@ window.renderizarMissoesTela = function() {
         }
     });
 
+    window.SuiriRotina?.progresso(totalConcluidas,totalPendentes+totalConcluidas);
     if (totalPendentes > 0) {
         container.appendChild(wrapperPendentes);
     } else {

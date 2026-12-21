@@ -212,11 +212,11 @@
             {tela: 'arte', alvo: '#abrir-ferramentas', titulo: 'Escolha ferramenta ou desenho', texto: 'Escolha um pincel e a cor, ou abra um desenho do caderno. Salvar PNG fica nesse mesmo menu.', depois: c => arte(c, true), resultado: '[data-pincel="cerdas"]'}
         ]},
         {titulo: 'Configurações e espaços pessoais', passos: [
-            {tela: 'familia', alvo: acao('abrirConfiguracoesSuiri'), titulo: 'Abra Configurações', texto: 'Em Família, abra Configurações para escolher a aparência e encontrar o APK.', depois: configurar, resultado: '#suiri-config-tema'},
-            {tela: 'familia', alvo: '#suiri-config-tema', titulo: 'Escolha o tema', texto: 'Experimente Lagoa, Jardim ou Órbita. Escolha o modo claro, escuro ou automático. Você também pode pausar as animações.', antes: configurar,
+            {tela: 'meuespaco', alvo: acao('abrirConfiguracoesSuiri'), titulo: 'Abra Configurações', texto: 'Em Perfil, abra Configurações para escolher a aparência e encontrar o APK.', depois: configurar, resultado: '#suiri-config-tema'},
+            {tela: 'meuespaco', alvo: '#suiri-config-tema', titulo: 'Escolha o tema', texto: 'Experimente Lagoa, Jardim ou Órbita. Escolha o modo claro, escuro ou automático. Você também pode pausar as animações.', antes: configurar,
                 depois: c => { c.doc.documentElement.dataset.theme = 'dark'; c.valor('#suiri-config-tema', 'escuro'); }, resultado: '#suiri-config-tema'},
-            {tela: 'familia', alvo: '#btn-ativar-push', titulo: 'Ative os alertas', texto: 'No Android, toque em Ativar alertas e aceite a permissão do sistema. Este passo apenas mostra o botão.'},
-            abrir('inicio', aba('meuespaco'), 'Encontre os espaços pessoais', 'Abra Meu Espaço para ver os atalhos de bem-estar e os espaços Mulher e Masculino.', 'meuespaco', '#card-acesso-espaco-mulher .btn-rodape-banner', c => c.q('#card-acesso-espaco-mulher').classList.remove('oculto'))
+            {tela: 'meuespaco', alvo: '#btn-ativar-push', titulo: 'Ative os alertas', texto: 'No Android, toque em Ativar alertas e aceite a permissão do sistema. Este passo apenas mostra o botão.'},
+            abrir('inicio', aba('meuespaco'), 'Encontre os espaços pessoais', 'Abra Perfil para ver os atalhos de bem-estar e os espaços Mulher e Masculino.', 'meuespaco', '#card-acesso-espaco-mulher .btn-rodape-banner', c => c.q('#card-acesso-espaco-mulher').classList.remove('oculto'))
         ]}
     ];
 })();

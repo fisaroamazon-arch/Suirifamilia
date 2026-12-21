@@ -193,11 +193,11 @@ window.aplicarAdaptacaoSoloOuFamilia = function() {
     if (lblSubCofres) lblSubCofres.textContent = ehSolo ? 'Reserva Pessoal' : 'Reserva da Família';
 
     const lblListaMembros = document.getElementById('lbl-titulo-lista-membros');
-    if (lblListaMembros) lblListaMembros.textContent = ehSolo ? 'Configuração do Meu Espaço' : 'Membros da Família';
+    if (lblListaMembros) lblListaMembros.textContent = ehSolo ? 'Meu cadastro' : 'Membros da família';
 
     const btnNovoMembro = document.getElementById('btn-novo-membro-familia');
     if (btnNovoMembro) {
-        btnNovoMembro.textContent = ehSolo ? '+ Convidar Parceiro(a)' : '+ Novo Membro';
+        btnNovoMembro.textContent = ehSolo ? '+ Convidar' : '+ Novo membro';
     }
 
     const lblBalanco = document.getElementById('lbl-titulo-balanco-familiar');

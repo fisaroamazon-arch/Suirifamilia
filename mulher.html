@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="j-feminino">
 <head>
 <script src="src/core/config.js?v=50eb0e2f989b"></script>
-<script src="src/core/foundation.js?v=63ff87f2fac5"></script>
+<script src="src/core/foundation.js?v=3316df6d6907"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Suiri - Espaço Mulher</title>
@@ -29,9 +29,10 @@
 <link rel="stylesheet" href="styles/visual-v74.css?v=b3d44e521ae0">
 <link rel="stylesheet" href="styles/visual-v75.css?v=43775077c5a9">
 <link rel="stylesheet" href="styles/ajustes-v76.css?v=ee678c1be835">
-    <link rel="stylesheet" href="styles/jornada.css?v=78b14bffe80a">
+    <link rel="stylesheet" href="styles/jornada.css?v=3eeaa44ea969">
     <link rel="stylesheet" href="styles/medicamentos.css?v=9e0c55f4f590">
     <script src="vendor/html2pdf-0.10.1.js?v=85e6ee9ce246"></script>
+    <link rel="stylesheet" href="styles/rotina.css?v=8134413989e1">
 </head>
 <body>
 
@@ -147,9 +148,11 @@
             </div>
         </div>
 
+        <div class="rotina-pessoal">
         <button type="button" class="med-atalho" data-med-open="anticoncepcional" hidden><span aria-hidden="true">💊</span><span><strong>Controle de anticoncepcional</strong><small>Agenda prescrita</small></span></button>
-        <button type="button" class="med-atalho" data-med-open="tratamentos" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos e tratamentos</strong><small>Inclui controle de anticoncepcional</small></span></button>
+        <button type="button" class="med-atalho" data-med-open="tratamentos" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos e tratamentos</strong><small>Horários, doses e histórico</small></span></button>
         <button type="button" class="j-atalho" data-j="minha" ><span>Jornada e histórico familiar<small>Tarefas e horas de trabalho</small></span></button>
+        </div>
         <p data-j-folga hidden role="status"></p>
         <section id="secao-espaco-mulher"></section>
     </main>
@@ -157,7 +160,7 @@
     <div id="toast-container"></div>
 
     <script src="src/core/dados-locais.js?v=dacc8704475d"></script>
-    <script src="src/core/session.js?v=bd0ac6481483"></script>
+    <script src="src/core/session.js?v=f90d8b651c62"></script>
 <script src="src/core/offline.js?v=bd806b9298aa"></script>
     <!-- LÊ EXATAMENTE O MESMO CATÁLOGO DE MÚSICAS DO HOMEM.HTML (song/ e lista-musicas.js) -->
     <script src="src/data/musicas.js?v=ac86a220bd3b"></script>
@@ -183,10 +186,11 @@
 <script src="src/ui/visual-v75.js?v=7a49cd28095e"></script>
 <script src="src/ui/audio-visualizer-v75.js?v=e6e2c5a731d0"></script>
 <script src="src/ui/ajustes-v76.js?v=0967caac09ef"></script>
-    <script src="src/features/personal/jornada-metricas.js?v=51679553a87e"></script>
-    <script src="src/features/personal/jornada-familia.js?v=a5425e6d2d95"></script>
-    <script src="src/features/personal/jornada.js?v=ed3bc5e5ff1b"></script>
+    <script src="src/features/personal/jornada-metricas.js?v=89181f578425"></script>
+    <script src="src/features/personal/jornada-familia.js?v=a71bd0a8ee00"></script>
+    <script src="src/features/personal/jornada.js?v=513f9fffd613"></script>
     <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
     <script src="src/features/personal/medicamentos.js?v=bfbdbd06d4f2"></script>
+    <script src="src/ui/rotina.js?v=53c5e2dd4bba"></script>
 </body>
 </html>
