@@ -701,9 +701,9 @@ public final class MainActivity extends Activity {
                     + "if (menu?.open) menu.close(); else GerenciadorArcade.voltarAcao(); })()", null);
             return;
         }
-        web.evaluateJavascript("Boolean(document.getElementById('jornada')?.open)", valor -> {
-            if ("true".equals(valor)) web.evaluateJavascript("window.SuiriJornada?.limpar()", null);
-            else if (web.canGoBack()) web.goBack();
+        web.evaluateJavascript("Boolean(window.Suiri?.fecharJanelaAtual?.())", valor -> {
+            if ("true".equals(valor)) return;
+            if (web.canGoBack()) web.goBack();
             else MainActivity.super.onBackPressed();
         });
     }

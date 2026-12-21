@@ -474,3 +474,14 @@ html[data-theme] body .apoio-semanal, html[data-theme] body .aviso-privacidade {
 }
 #secao-espaco-mulher .botao-painel-pessoal { margin-top: 8px; }
 .corpo-painel-pessoal { margin-top: 12px; }
+
+html body :is(.container-homem,.container-mulher) :is(.linha-voltar-console button,#barra-topo-player-mulher button,button[onclick*="sortear"],button[onclick*="Fase"],button[onclick*="Menstr"],.suiri-player button) {min-height:44px !important}
+.linha-voltar-console {flex-wrap:wrap;gap:6px;margin-bottom:12px}
+
+html body #player-suiri .player-controles button {min-height:44px !important}
+html body .container-mulher button[onclick*="Ciclo"] {min-height:44px !important}
+
+@media(max-width:380px){
+    .container-homem div:has(> #btn-favoritar-estoica) {flex-wrap:wrap}
+    .container-homem div:has(> #btn-favoritar-estoica)>button {flex:1 1 auto; min-height:44px!important}
+}

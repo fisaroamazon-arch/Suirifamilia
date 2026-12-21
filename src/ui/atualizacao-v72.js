@@ -72,7 +72,7 @@
         const restante = intervaloApoio - (Date.now() - Number(localStorage.getItem(key) || 0));
         if (restante > 0) {
             agendarApoio(Math.min(restante, intervaloApoio));
-        } else if (document.querySelector('.modal-overlay:not(.oculto),[data-suiri-menu-aberto]')) {
+        } else if (document.querySelector('.modal-overlay:not(.oculto),dialog[open],[data-suiri-menu-aberto],input:focus,textarea:focus,select:focus')) {
             agendarApoio(30000);
         } else if (window.abrirModalApoioPix()) {
             localStorage.setItem(key, String(Date.now()));
