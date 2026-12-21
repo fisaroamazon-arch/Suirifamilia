@@ -98,7 +98,7 @@ window.injetarPinosNosModais = function() {
         btnPin.className = 'btn-secundario';
         btnPin.style.cssText = 'padding:9px 12px; border-radius:12px; margin-left:6px; flex: 0 0 auto; display:flex; align-items:center; justify-content:center; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);';
         btnPin.innerHTML = imgPinHtml;
-        btnPin.title = "Fixar painel de Missões no Meu Espaço";
+        btnPin.title = "Fixar painel de Missões no Início";
         btnPin.onclick = () => { if(window.alfinetarWidgetArea) window.alfinetarWidgetArea('secao-inicio', 'Painel de Missões'); };
         headerMissoes.appendChild(btnPin);
     }
@@ -110,7 +110,7 @@ window.injetarPinosNosModais = function() {
         btnPin.id = 'pin-widget-recados';
         btnPin.style.cssText = 'cursor:pointer; margin-left:8px; display:inline-flex; align-items:center; vertical-align: middle; transition: transform 0.15s ease;';
         btnPin.innerHTML = imgPinHtml;
-        btnPin.title = "Fixar Mural de Recados no Meu Espaço";
+        btnPin.title = "Fixar Mural de Recados no Início";
         btnPin.onclick = (e) => { e.stopPropagation(); if(window.alfinetarWidgetArea) window.alfinetarWidgetArea('bloco-card-mural-recados', 'Mural de Avisos'); };
         headerRecados.parentNode.insertBefore(btnPin, headerRecados.nextSibling);
     }
@@ -122,7 +122,7 @@ window.injetarPinosNosModais = function() {
         btnPin.id = 'pin-widget-calendario';
         btnPin.style.cssText = 'cursor:pointer; margin-left:8px; display:inline-flex; align-items:center; vertical-align: middle; transition: transform 0.15s ease;';
         btnPin.innerHTML = imgPinHtml;
-        btnPin.title = "Fixar Calendário no Meu Espaço";
+        btnPin.title = "Fixar Calendário no Início";
         btnPin.onclick = (e) => { e.stopPropagation(); if(window.alfinetarWidgetArea) window.alfinetarWidgetArea('secao-calendario', 'Calendário da Casa'); };
         headerCalendario.appendChild(btnPin);
     }
@@ -133,7 +133,7 @@ window.injetarPinosNosModais = function() {
         const btnPin = document.createElement('button');
         btnPin.id = 'pin-widget-carteira';
         btnPin.type = 'button';
-        btnPin.setAttribute('aria-label', 'Fixar saldo no Meu Espaço');
+        btnPin.setAttribute('aria-label', 'Fixar saldo no Início');
         btnPin.innerHTML = imgPinHtml;
         btnPin.onclick = () => window.alfinetarWidgetArea?.('box-carteira-topo', 'Minha Carteira (Saldo)');
         tituloCarteira.appendChild(btnPin);
@@ -146,7 +146,7 @@ window.injetarPinosNosModais = function() {
         btnPin.id = 'pin-widget-registro-rapido';
         btnPin.style.cssText = 'cursor:pointer; margin-left:8px; display:inline-flex; align-items:center; vertical-align: middle; transition: transform 0.15s ease;';
         btnPin.innerHTML = imgPinHtml;
-        btnPin.title = "Fixar Lançamento Rápido no Meu Espaço";
+        btnPin.title = "Fixar Lançamento Rápido no Início";
         btnPin.onclick = (e) => { e.stopPropagation(); if(window.alfinetarWidgetArea) window.alfinetarWidgetArea('card-registro-rapido-financas', 'Lançamento de Gastos'); };
         headerRegRapido.appendChild(btnPin);
     }
@@ -159,7 +159,7 @@ window.injetarPinosNosModais = function() {
         btnPin.className = 'btn-secundario';
         btnPin.style.cssText = 'padding: 6px 12px; border-radius: 12px; flex: 0 0 auto; margin-left: 4px; display:flex; align-items:center; justify-content:center; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);';
         btnPin.innerHTML = imgPinHtml;
-        btnPin.title = "Fixar Mercado no Meu Espaço";
+        btnPin.title = "Fixar Mercado no Início";
         btnPin.onclick = (e) => { e.stopPropagation(); if(window.alfinetarWidgetArea) window.alfinetarWidgetArea('secao-mercado', 'Supermercado'); };
         btnAbaLista.parentNode.appendChild(btnPin);
     }
@@ -171,7 +171,7 @@ window.injetarPinosNosModais = function() {
         btnPin.id = 'pin-widget-metas';
         btnPin.style.cssText = 'cursor:pointer; margin-left:8px; display:inline-flex; align-items:center; vertical-align: middle; transition: transform 0.15s ease;';
         btnPin.innerHTML = imgPinHtml;
-        btnPin.title = "Fixar Metas do Ano no Meu Espaço";
+        btnPin.title = "Fixar Metas do Ano no Início";
         btnPin.onclick = (e) => { e.stopPropagation(); if(window.alfinetarWidgetArea) window.alfinetarWidgetArea('modal-metas-anuais', 'Planos & Metas do Ano'); };
         spanMetas.parentElement.appendChild(btnPin);
     }

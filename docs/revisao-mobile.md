@@ -1,24 +1,27 @@
-# Revisão de uso no celular
+# Suíri Família · revisão do site e do Android
 
-Foram comparadas a página principal da web e a interface embarcada no Android 1.0.13. Cada uma continua com seus recursos próprios. O ambiente de teste usa perfis fictícios e bloqueia chamadas externas. Nenhum dado real é necessário.
+O Início dá prioridade ao que acontece hoje. A cena animada continua como identidade do Suíri. O painel mostra a data e o andamento das missões quando há tarefas. A agenda abre no dia atual, o mural abre na seção original e o registro de valor usa o formulário existente. Os itens fixados aparecem no Início conforme as permissões do perfil.
 
-## Problemas reproduzidos e mudanças
+Família reúne o resumo e a gestão do lar. Preferências individuais e permissões de notificações ficam no Perfil. Nos espaços pessoais, os atalhos expandem a seção de destino. Saúde, jornada, bem-estar e entretenimento podem ser consultados separadamente. Os jogos ficam fora desta revisão.
 
-- A barra chamava o perfil de Início e destacava Missões ao entrar. Agora Perfil abre a área pessoal e Início reúne os atalhos do dia e as missões. Os quatro atalhos repetidos saíram do perfil. Desafixar todos identifica o que será removido.
-- O sino ficava sobre o botão de troca de pessoa. Agora tem espaço próprio. As janelas abertas escondem a barra. Os menus de missão escolhem espaço acima ou abaixo do botão.
-- A inicialização passava pelo carregamento do módulo e também navegava duas vezes para a seção inicial. A seleção inicial agora usa os painéis já carregados. O período financeiro é preparado antes da consulta do extrato.
-- Gestos iniciados em listas horizontais e controles deixaram de trocar abas. Perfil, barra, histórico e gestos consultam a mesma lista de destinos. As permissões do banco continuam independentes.
-- A Agenda cortava Novo compromisso em 320 px. A ação agora fica em linha própria. O Mercado mostrava a ação de descartar pendências mesmo quando marcada como oculta. Ações de recuperação ficam restritas ao estado correspondente.
-- O retorno do Espaço Masculino passou para cima do player, como no Feminino. Ações da reflexão quebram linha em telas pequenas. Aumentaram as áreas de toque no ciclo, música, sorteio e desenho.
-- O seletor de período da Jornada na web conflitou com o resumo familiar. A correção está na versão web que contém esse seletor. O Android tem uma implementação anterior de Jornada. A versão Android desta revisão trata Voltar em Medicamentos, Jornada, menus e janelas comuns antes de sair da tela.
+O resumo da Jornada usa os mesmos componentes nas duas versões. O Android mantém os recursos locais, o tratamento do botão Voltar e a sincronização de dados. A verificação de paridade compara arquivos e referências. Cada versão mantém seu processo de publicação.
 
-## Verificação
+## Como validar
 
-Com as dependências instaladas, use CHROME_BIN apontando para Chromium e execute node tests/ux-mobile.cjs e node tests/jornada-mobile.cjs. O primeiro verifica seis abas, dois espaços pessoais, seleção de jogos e desenho em 320, 360 e 412 px, permissões, gestos e fechamento de janelas. O segundo verifica a Jornada com temas e dados simulados. A inspeção inicial de jogos e arte não cobre todas as fases. Validar em aparelho físico a tecla Voltar, o teclado virtual, rotação, alarmes e retorno de segundo plano antes de lançar um APK.
+Com Node e Chromium instalados, execute em cada versão
 
-## Próximas decisões de produto
+- `node tests/static.cjs`
+- `node tests/medicamentos.cjs`
+- `node tests/temas.cjs`
+- `CHROME_BIN=/caminho/do/chromium node tests/ux-mobile.cjs`
+- `CHROME_BIN=/caminho/do/chromium node tests/jornada-mobile.cjs`
+- `node tests/paridade-interface.cjs ../outra-versao` com o caminho para a outra cópia
+- `node tests/dados-locais.cjs` somente no Android
 
-1. Oferecer em Início um resumo de hoje com doses, compromissos e tarefas pendentes. Usar os mesmos formulários existentes. Exibir apenas contagens de saúde até o titular tocar.
-2. Separar em Família as tarefas comuns das opções administrativas. Priorizar mural, resumo semanal e membros. Agrupar convites e permissões em Gerenciar lar.
-3. Abrir o Mercado na última lista utilizada por perfil. Mostrar pendências de sincronização e revisão dos itens antes de qualquer descarte.
-4. Gerar os arquivos web e Android a partir do mesmo código de interface. Preservar o empacotamento local, a atualização diária e os recursos nativos. Comparar os fluxos nos dois destinos antes de cada lançamento.
+A simulação usa dados fictícios. Antes de distribuir o APK, conferir no celular o botão Voltar com janelas abertas, o teclado em formulários, a troca de perfil e a retomada após ficar sem conexão.
+
+## Referências de design
+
+- [Hoje no Todoist](https://www.todoist.com/help/todoist/get-started/plan-your-day-with-the-today-view-UVUXaiSs)
+- [Planejamento diário no Microsoft To Do](https://support.microsoft.com/pt-br/todo/plan-and-connect-with-microsoft-to-do)
+- [Preferência por movimento reduzido no W3C](https://www.w3.org/WAI/WCAG22/Techniques/css/C39)

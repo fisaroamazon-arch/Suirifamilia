@@ -142,4 +142,3 @@
   }
   window.JornadaFamilia={iniciar, resumir, inicioMes, juntarSemana};
 })();
-

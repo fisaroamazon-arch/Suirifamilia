@@ -521,4 +521,3 @@ html[data-theme=dark] #jornada, html[data-theme=dark][data-paisagem] #jornada { 
 #jornada #j-mes .j-periodos { grid-template-columns:1fr 1fr; }
 #jornada #j-mes .jm-periodo { flex:1; text-align:center; }
 #jornada #j-mes .jm-periodo small { margin-top:3px; }
-

@@ -117,7 +117,7 @@ window.alfinetarWidgetArea = function(idOrigem, titulo) {
 
     window.salvarAlfinetesMeuEspaco();
     window.renderizarMeuEspaco();
-    if (typeof window.mostrarToast === 'function') window.mostrarToast(`"${titulo}" fixado no Meu Espaço! 📌`);
+    if (typeof window.mostrarToast === 'function') window.mostrarToast(`"${titulo}" fixado no Início! 📌`);
 };
 
 window.alfinetarItemEspecifico = function(categoriaDado, idDado) {
@@ -136,22 +136,22 @@ window.alfinetarItemEspecifico = function(categoriaDado, idDado) {
 
     window.salvarAlfinetesMeuEspaco();
     window.renderizarMeuEspaco();
-    if (typeof window.mostrarToast === 'function') window.mostrarToast("Item fixado no Meu Espaço! 📌");
+    if (typeof window.mostrarToast === 'function') window.mostrarToast("Item fixado no Início! 📌");
 };
 
 window.limparMeuEspaco = async function() {
     if (window.meusAlfinetes.length === 0) return;
 
     const confirmado = typeof window.confirmarAcaoSuiri === 'function' 
-        ? await window.confirmarAcaoSuiri("Deseja remover todas as janelas do seu espaço?")
-        : confirm("Deseja remover todas as janelas do seu espaço?");
+        ? await window.confirmarAcaoSuiri("Desafixar todos os painéis do Início?")
+        : confirm("Desafixar todos os painéis do Início?");
         
     if (!confirmado) return;
 
     window.meusAlfinetes = [];
     window.salvarAlfinetesMeuEspaco();
     window.renderizarMeuEspaco();
-    if (typeof window.mostrarToast === 'function') window.mostrarToast("Meu Espaço foi limpo!");
+    if (typeof window.mostrarToast === 'function') window.mostrarToast("Painéis desafixados.");
 };
 
 window.removerAlfineteUnico = function(idPin) {
@@ -228,6 +228,14 @@ window.renderizarMeuEspaco = function() {
         }
     });
 
+    const painel=document.getElementById('painel-fixados');
+    const visiveis=window.meusAlfinetes.filter(pin=>{
+        if(!pin || window.modoKidsAtivo)return false;
+        if(pin.origem==='secao-mercado')return !!Suiri.podeAbrirTela?.('mercado');
+        if(['box-carteira-topo','card-registro-rapido-financas'].includes(pin.origem)||pin.categoria==='cofre')return !!Suiri.podeAbrirTela?.('financeiro');
+        return true;
+    });
+    if(painel)painel.hidden=visiveis.length===0;
     if (window.meusAlfinetes.length === 0) {
         if (placeholder) placeholder.style.display = 'flex';
         return;
@@ -235,7 +243,7 @@ window.renderizarMeuEspaco = function() {
 
     if (placeholder) placeholder.style.display = 'none';
 
-    const alfinetesOrdenados = [...window.meusAlfinetes].reverse();
+    const alfinetesOrdenados = visiveis.reverse();
 
     alfinetesOrdenados.forEach(pin => {
         const wrapper = document.createElement('div');

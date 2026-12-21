@@ -302,4 +302,3 @@ iniciar().catch((e) => {
   console.error(e.stack);
   process.exitCode = 1;
 });
-

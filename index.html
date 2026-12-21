@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script src="src/core/config.js?v=50eb0e2f989b"></script>
-<script src="src/core/foundation.js?v=cffec5f95c5c"></script>
+<script src="src/core/foundation.js?v=134013abdc96"></script>
 <script src="src/ui/tema-principal.js?v=20a4156766f5"></script>
     <meta charset="UTF-8">
     <script src="src/ui/download-android.js?v=9e097e9805cc" defer></script>
@@ -39,9 +39,10 @@
     <link rel="stylesheet" href="styles/ajustes-v76.css?v=ee678c1be835">
     <link rel="stylesheet" href="styles/tema-principal.css?v=821dc84ce744">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
-    <link rel="stylesheet" href="styles/jornada.css?v=99663210a289">
+    <link rel="stylesheet" href="styles/jornada.css?v=3eeaa44ea969">
     <link rel="stylesheet" href="styles/medicamentos.css?v=9e0c55f4f590">
     <link rel="stylesheet" href="styles/temas-familia.css?v=011c41747bb0">
+    <link rel="stylesheet" href="styles/rotina.css?v=8134413989e1">
 </head>
 <body>
 
@@ -125,7 +126,7 @@
 
                 <!-- MÓDULO 0: MEU ESPAÇO COM IMAGENS INTEGRAIS E TEXTO SOLTO -->
                 <section id="secao-meuespaco" class="secao-conteudo-app oculto">
-                    <h3>Meu perfil</h3><button type="button" class="med-atalho" data-med-open="tratamentos" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos e tratamentos</strong><small>Programação, registros e histórico pessoal</small></span></button><button type="button" class="j-atalho" data-j="minha" ><span>Jornada e histórico familiar<small>Tarefas e horas de trabalho</small></span></button>
+                    <h2 class="rotina-titulo">Meu perfil</h2><button type="button" class="med-atalho" data-med-open="tratamentos" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos e tratamentos</strong><small>Programação, registros e histórico pessoal</small></span></button><button type="button" class="j-atalho" data-j="minha" ><span>Jornada e histórico familiar<small>Tarefas e horas de trabalho</small></span></button>
                     <p class="suiri-hint" data-missao-status role="status" hidden></p>
                     
                     <div id="card-acesso-espaco-mulher" role="link" tabindex="0" aria-label="Entrar no Espaço Mulher" onkeydown="if(event.key==='Enter'){window.acessarModuloMulherHTML()}" class="banner-acesso-puro-solto oculto" onclick="window.acessarModuloMulherHTML()" style="background-image: url('assets/images/espacomulher.png');">
@@ -148,7 +149,39 @@
                         <button type="button" class="btn-rodape-banner" style="color: #0369a1; border-color: #bae6fd;" onclick="event.stopPropagation(); window.acessarModuloHomemHTML();">⚔️ Acessar Forja →</button>
                     </div>
 
-                    <div class="cartao-geral">
+<div class="cartao-geral" style="text-align: center;">
+                        <span style="font-size: 12px; font-weight: 800; color: #f97316; display: block; margin-bottom: 4px;">Configurações pessoais</span>
+                        <p style="font-size: 12px; color: #94a3b8; margin: 0 0 12px 0;">Foto, temas e acesso à conta.</p>
+                        <button type="button" class="btn-secundario" style="width: 100%; padding: 12px;" onclick="window.abrirSeletorFotoPerfil()">Alterar foto</button><button type="button" class="btn-secundario" style="width:100%;margin-top:8px" onclick="window.abrirConfiguracoesSuiri()">Configurações</button>
+                    </div>
+
+                    <div class="cartao-geral" style="display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #8b5cf6;">
+                        <div>
+                            <span style="font-size: 13.5px; font-weight: 800; color: #0f172a; display: block;">Lembretes</span>
+                            <span style="font-size: 11.5px; color: #64748b;">Receba os lembretes da agenda durante o uso</span>
+                        </div>
+                        <button type="button" id="btn-ativar-push" class="btn-secundario" style="font-size: 11.5px; padding: 7px 13px; border-radius: 10px;" onclick="window.solicitarPermissaoPush()">Ativar Alertas</button>
+                    </div>
+
+                </section>
+
+                <section id="secao-espaco-mulher" class="secao-conteudo-app oculto"></section>
+                <section id="secao-espaco-masculino" class="secao-conteudo-app oculto"></section>
+
+                <!-- MÓDULO 1: MISSÕES -->
+                <section id="secao-inicio" class="secao-conteudo-app">
+                    <section class="rotina-dia" aria-labelledby="rotina-data">
+                        <header><h2 id="rotina-data">Hoje</h2><span id="rotina-total"></span></header>
+                        <progress id="rotina-progresso" aria-label="Missões concluídas no filtro atual" hidden></progress>
+                        <nav aria-label="Ações do dia" class="rotina-acoes">
+                            <button type="button" id="rotina-agenda" aria-label="Agenda de hoje"><img alt="" src="assets/icons-modern/icone-calendario.svg">Agenda<small></small></button>
+                            <button type="button" id="rotina-mural"><img alt="" src="assets/icons-modern/icone-familia.svg">Mural<small></small></button>
+                            <button type="button" id="rotina-valor" hidden><img alt="" src="assets/icons-modern/icone-financas.svg">Registrar valor</button>
+                        </nav>
+                    </section>
+                    <button type="button" class="med-atalho" data-med-open="hoje" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos de hoje</strong><small></small></span></button>
+
+                    <div class="cartao-geral" id="painel-fixados" hidden>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                             <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
                                 <img src="assets/icons-modern/icone-alfinete.svg" alt="Alfinete" style="width: 20px; height: 20px;"> Painéis Fixados
@@ -162,15 +195,6 @@
                             </div>
                         </div>
                     </div>
-                </section>
-
-                <section id="secao-espaco-mulher" class="secao-conteudo-app oculto"></section>
-                <section id="secao-espaco-masculino" class="secao-conteudo-app oculto"></section>
-
-                <!-- MÓDULO 1: MISSÕES -->
-                <section id="secao-inicio" class="secao-conteudo-app">
-                    <button type="button" class="med-atalho" data-med-open="hoje" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos de hoje</strong><small></small></span></button>
-                    <button type="button" class="j-atalho" data-j="coletiva" data-j-destaque hidden><span>Veja a semana do seu lar<small>Contribuições da última semana</small></span></button>
                     <div class="acoes-missoes">
                         <h3>Missões</h3>
                         <div class="sf-filtros-missoes" style="display:flex; background:#f1f5f9; padding:4px; border-radius:14px; flex:1;">
@@ -245,10 +269,12 @@
                             </div>
                         </div>
                     </div>
+                    <button type="button" class="j-atalho" data-j="coletiva" data-j-destaque hidden><span>Veja a semana do seu lar<small>Contribuições da última semana</small></span></button>
                 </section>
 
                 <!-- MÓDULO 2: SUPERMERCADO EXPANDIDO POR PADRÃO -->
                 <section id="secao-mercado" class="secao-conteudo-app oculto">
+                    <h2 class="rotina-titulo">Mercado</h2>
                     <div style="display: flex; gap: 8px; margin-bottom: 12px;">
                         <button type="button" id="btn-aba-modo-mercado" class="btn-principal" aria-pressed="true" style="flex:1; border-radius:14px;" onclick="window.alternarVisualizacaoMercado('planilha')">No Mercado</button>
                         <button type="button" id="btn-aba-lista-mes" class="btn-secundario" aria-pressed="false" style="flex:1; border-radius:14px;" onclick="window.alternarVisualizacaoMercado('lista')">Lista do Mês</button>
@@ -257,7 +283,7 @@
                     <!-- FORMULÁRIO DE ADICIONAR PRODUTO SEMPRE VISÍVEL -->
                     <div class="cartao-geral" style="padding: 12px 14px; margin-bottom: 12px;">
                         <div class="campo-com-voz" style="margin-bottom: 8px;">
-                            <input type="text" id="input-novo-item-mercado" placeholder="Nome do produto" oninput="window.filtrarAutocompleteMercado(this.value)">
+                            <input type="text" aria-label="Nome do produto" id="input-novo-item-mercado" placeholder="Nome do produto" oninput="window.filtrarAutocompleteMercado(this.value)">
                             <button type="button" id="btn-mic-mercado" class="btn-microfone" aria-label="Ditar produto" onclick="window.ouvirComandoVozMercado()" title="Falar Produto">
                                 <img src="assets/icons-modern/icone-microfone.svg" alt="Microfone" style="width: 16px; height: 16px; object-fit: contain;">
                             </button>
@@ -269,9 +295,9 @@
                                 <option value="auto">Automática</option>
                             </select>
                             <input type="text" inputmode="decimal" id="input-novo-item-qtd" data-quantidade-mercado autocomplete="off" value="1" aria-label="Quantidade do novo produto" placeholder="Qtd">
-                            <input type="number" id="input-novo-item-unit" step="0.01" placeholder="R$ Unit.">
+                            <input type="number" aria-label="Preço unitário em reais" id="input-novo-item-unit" step="0.01" placeholder="R$ Unit.">
                         </div>
-                        <button type="button" class="btn-principal" style="width: 100%; padding: 12px; border-radius: 12px;" onclick="window.adicionarItemMercado()">+ Adicionar Produto</button>
+                        <button type="button" class="btn-principal" style="width: 100%; padding: 12px; border-radius: 12px;" onclick="window.adicionarItemMercado()">+ Adicionar produto</button>
                     </div>
 
                     <div class="mercado-filtros" role="group" aria-label="Filtros de produtos">
@@ -326,6 +352,7 @@
 
                 <!-- MÓDULO 3: FINANÇAS -->
                 <section id="secao-financeiro" class="secao-conteudo-app oculto">
+                    <h2 class="rotina-titulo">Finanças</h2>
                     <div class="card-fintech-hero box-carteira-topo">
                         <div class="carteira-cabecalho">
                             <div class="carteira-saldo">
@@ -499,6 +526,7 @@
 
                 <!-- MÓDULO 4: CALENDÁRIO -->
                 <section id="secao-calendario" class="secao-conteudo-app oculto">
+                    <h2 class="rotina-titulo">Agenda</h2>
                     <div class="cartao-geral">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                             <button type="button" class="btn-secundario" style="padding: 6px 12px;" aria-label="Mês anterior" onclick="window.navegarMesCalendario(-1)">◄</button>
@@ -528,16 +556,8 @@
 
                 <!-- MÓDULO 5: FAMÍLIA E EDIÇÃO DE PERFIL -->
                 <section id="secao-familia" class="secao-conteudo-app oculto">
+                    <h2 class="rotina-titulo">Família</h2>
                     <button type="button" class="j-atalho" data-j="coletiva" ><span>Contribuições da semana<small>Cada pessoa ajuda de um jeito.</small></span></button><button type="button" class="j-atalho" data-j="preferencias" ><span>O que minha família pode ver<small>Escolha o que aparece no seu cartão.</small></span></button>
-                    <div class="cartao-geral">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                            <h3 id="lbl-titulo-lista-membros" style="margin: 0; font-size: 15.5px; font-weight: 800;">Membros da Família</h3>
-                            
-                            <button type="button" id="btn-novo-membro-familia" class="btn-principal" style="width: auto; padding: 7px 13px; font-size: 12px;" onclick="window.abrirModalNovoMembro()">+ Adicionar</button>
-                        </div>
-                        <div id="lista-membros-cadastrados"></div>
-                    </div>
-
                     <div id="bloco-card-mural-recados" class="cartao-geral" style="border-left: 4px solid #f97316;">
                         <div onclick="window.alternarSecaoRetratil('mural-recados-conteudo', 'seta-mural-recados')" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
                             <div style="display:flex; align-items:center; gap:8px;">
@@ -559,20 +579,15 @@
                             <div id="lista-recados-lar" style="display: flex; flex-direction: column; gap: 8px;"></div>
                         </div>
                     </div>
-
-                    <div class="cartao-geral" style="text-align: center;">
-                        <span style="font-size: 12px; font-weight: 800; color: #f97316; display: block; margin-bottom: 4px;">Seu perfil</span>
-                        <p style="font-size: 12px; color: #94a3b8; margin: 0 0 12px 0;">Foto, aparência e configurações.</p>
-                        <button type="button" class="btn-secundario" style="width: 100%; padding: 12px;" onclick="window.abrirSeletorFotoPerfil()">Alterar Minha Foto</button><button type="button" class="btn-secundario" style="width:100%;margin-top:8px" onclick="window.abrirConfiguracoesSuiri()">Configurações</button>
-                    </div>
-
-                    <div class="cartao-geral" style="display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #8b5cf6;">
-                        <div>
-                            <span style="font-size: 13.5px; font-weight: 800; color: #0f172a; display: block;">Lembretes</span>
-                            <span style="font-size: 11.5px; color: #64748b;">Receba os lembretes da agenda durante o uso</span>
+                    <details class="rotina-grupo" id="gerenciar-lar" open><summary>Gerenciar lar</summary>
+                    <div class="cartao-geral">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h3 id="lbl-titulo-lista-membros" style="margin: 0; font-size: 15.5px; font-weight: 800;">Membros da Família</h3>
+                            <button type="button" id="btn-novo-membro-familia" class="btn-principal" style="width: auto; padding: 7px 13px; font-size: 12px;" onclick="window.abrirModalNovoMembro()">+ Adicionar</button>
                         </div>
-                        <button type="button" id="btn-ativar-push" class="btn-secundario" style="font-size: 11.5px; padding: 7px 13px; border-radius: 10px;" onclick="window.solicitarPermissaoPush()">Ativar Alertas</button>
-                    </div>
+                        <div id="lista-membros-cadastrados"></div>
+                    </div></details>
+
 
                     <div id="apoio-topo-familia" class="cartao-geral">
                         <button type="button" id="btn-doacao-familia" class="btn-principal" onclick="window.abrirModalApoioPix()">
@@ -1796,10 +1811,10 @@
     </dialog>
 
     <script src="src/ui/paisagens.js?v=3b2176ef7cf0"></script>
-    <script src="src/features/help/tour-roteiro.js?v=59393a255e7f"></script>
+    <script src="src/features/help/tour-roteiro.js?v=9fa7e9256cb5"></script>
     <script src="src/features/help/tour.js?v=8561ca38ca49"></script>
     <!-- Scripts Modulares -->
-    <script src="src/core/session.js?v=7429616b5ff5"></script>
+    <script src="src/core/session.js?v=64b0283a9baa"></script>
 <script src="src/core/offline.js?v=63b990511789"></script>
     <script src="src/ui/icons.js?v=8be3e6f08036"></script>
     <script src="src/features/rewards/gamificacao.js?v=916057bb2471"></script>
@@ -1813,10 +1828,10 @@
 <script src="vendor/jsqr-1.4.0.js?v=41fdad3e08b3"></script>
 <script src="src/features/shopping/nota-fiscal.js?v=7afb14f98c4f"></script>
 <script src="src/features/agenda/recorrencia.js?v=13c1afca0fb3"></script>
-    <script src="src/features/missions/state-and-ui.js?v=4570e0e54391"></script>
+    <script src="src/features/missions/state-and-ui.js?v=a6e79b868fa4"></script>
 <script src="src/features/missions/kids.js?v=a3c144800456"></script>
 <script src="src/core/swipe.js?v=ed9ba86df283"></script>
-<script src="src/features/missions/missoes.js?v=1a88bd2f0933"></script>
+<script src="src/features/missions/missoes.js?v=2b390ef3b9a4"></script>
 <script src="src/ui/emoji-selector.js?v=51099e79ed38"></script>
 <script src="src/features/finances/voice-and-entry.js?v=09167114112c"></script>
 <script src="src/features/finances/graficos.js?v=954c9ad9ad28"></script>
@@ -1826,16 +1841,16 @@
 <script src="src/features/notices/recados.js?v=7da866d472eb"></script>
 <script src="src/features/goals/metas-anuais.js?v=f93c6ad566c2"></script>
 <script src="src/core/lifecycle.js?v=052c90096f0d"></script>
-    <script src="src/features/family/membros.js?v=99917b6741de"></script>
-<script src="src/features/agenda/calendario.js?v=66f8d6e8cd37"></script>
+    <script src="src/features/family/membros.js?v=1807a0a96ced"></script>
+<script src="src/features/agenda/calendario.js?v=28f680ceea01"></script>
 <script src="src/features/notifications/android.js?v=60a833821ad1"></script>
 <script src="src/features/notifications/painel.js?v=425972fd4fa2"></script>
 <script src="src/core/realtime.js?v=f81ce057c2e0"></script>
     <script src="src/features/reports/relatorios.js?v=570fc633037d"></script>
     <script src="src/features/kids/mascote.js?v=54e199567431"></script>
-    <script src="src/features/personal/meu-espaco.js?v=737570a89a4b"></script>
+    <script src="src/features/personal/meu-espaco.js?v=21ff45010ac9"></script>
     <script src="src/features/missions/sugestoes.js?v=633f2cd129e1"></script>
-<script src="src/services/operations.js?v=67e1729a6412"></script>
+<script src="src/services/operations.js?v=9501c88593fa"></script>
 <script src="src/core/personal-state.js?v=b042ebb3c4b6"></script>
 <script src="src/core/navigation.js?v=3445efc1ecad"></script>
 
@@ -1850,10 +1865,11 @@
 <script src="src/ui/visual-v75.js?v=7a49cd28095e"></script>
 <script src="src/ui/photo-crop-v75.js?v=11120596c908"></script>
 <script src="src/ui/ajustes-v76.js?v=2ef30fba93dc"></script>
-    <script src="src/features/personal/jornada-metricas.js?v=ea99caabe2f8"></script>
-    <script src="src/features/personal/jornada-familia.js?v=92e1eea614cf"></script>
-    <script src="src/features/personal/jornada.js?v=6818dc23a550"></script>
+    <script src="src/features/personal/jornada-metricas.js?v=89181f578425"></script>
+    <script src="src/features/personal/jornada-familia.js?v=a71bd0a8ee00"></script>
+    <script src="src/features/personal/jornada.js?v=513f9fffd613"></script>
     <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
     <script src="src/features/personal/medicamentos.js?v=bfbdbd06d4f2"></script>
+    <script src="src/ui/rotina.js?v=53c5e2dd4bba"></script>
 </body>
 </html>

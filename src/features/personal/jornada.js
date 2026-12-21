@@ -747,4 +747,3 @@
   }, 15000);
   window.SuiriJornada = { sessao, abrir: (qual) => abrir(qual).catch(falha), atualizar, limpar };
 })();
-

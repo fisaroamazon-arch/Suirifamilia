@@ -141,7 +141,34 @@ if(pagina==='index')assert.equal(state[1],t)
 if(process.env.SHOTS)await page.screenshot({path:'/tmp/'+width+t+'.png'})
 }
 }
+if(['homem','mulher'].includes(pagina)){
+ const grupos=page.locator('.rotina-grupo')
+ assert.equal(await grupos.count(),pagina==='homem'?5:4)
+ await page.locator('.rotina-grupo summary').filter({hasText:'Entretenimento'}).first().click()
+ assert.equal(await page.locator('[id^=card-carrossel-midia]').first().isVisible(),true)
+}
 if(pagina==='index'){
+await page.evaluate(()=>window.navegarParaTela('inicio'))
+await page.locator('#rotina-agenda').click()
+await page.locator('#modal-detalhes-dia-calendario').waitFor()
+await page.evaluate(()=>Suiri.fecharJanelaAtual())
+await page.locator('#rotina-valor').click()
+await page.locator('#modal-registro-rapido-financas').waitFor()
+await page.evaluate(()=>Suiri.fecharJanelaAtual())
+await page.locator('#rotina-mural').click()
+await page.locator('#input-novo-recado').waitFor()
+assert.equal(await page.evaluate(()=>window.telaAtualVisivel),'familia')
+await page.evaluate(async()=>{
+  window.navegarParaTela('inicio');
+  const perfil=window.perfilAtual;
+  window.__tables.missoes=[0,1,2,3].map(i=>({
+    id:crypto.randomUUID(),titulo:'Tarefa '+i,familia_id:perfil.familia_id,escopo:'casa',
+    status:'pendente',concluidos_por_array:i<2?[perfil.id]:[],falhados_por_array:[],subitens:[],
+    prioridade:2,criado_em:new Date().toISOString()
+  }));
+  await window.carregarMissoesDoDia();
+})
+assert.equal(await page.locator('#rotina-progresso').evaluate(el=>el.position),0.5)
 await page.evaluate(()=>{window.navegarParaTela('inicio');document.querySelector('#modal-nova-missao').classList.remove('oculto')})
 assert.equal(await page.locator('#barra-navegacao-principal').isVisible(),false)
 assert.equal(await page.evaluate(()=>Suiri.fecharJanelaAtual()),true)
@@ -150,8 +177,10 @@ await page.evaluate(()=>window.SuiriMedicamentos.open('tratamentos'))
 assert.equal(await page.locator('#medicamentos-dialog').isVisible(),true)
 assert.equal(await page.evaluate(()=>Suiri.fecharJanelaAtual()),true)
 assert.equal(await page.locator('#medicamentos-dialog').isVisible(),false)
-await page.evaluate(()=>{window.perfilAtual.permissoes.mercado=false;window.aplicarRegrasPerfilKidsOuAdulto();})
+await page.evaluate(()=>{window.perfilAtual.permissoes.gastos=false;window.perfilAtual.permissoes.mercado=false;window.aplicarRegrasPerfilKidsOuAdulto();})
 assert.equal(await page.locator('[data-tela=mercado].bottom-nav-item').isVisible(),false)
+assert.equal(await page.locator('#rotina-valor').isVisible(),false)
+await page.evaluate(()=>{window.perfilAtual.permissoes.gastos=true;window.aplicarRegrasPerfilKidsOuAdulto()})
 const swipe=selector=>page.evaluate(sel=>{const el=document.querySelector(sel);for(const type of ['touchstart','touchend']){const e=new Event(type,{bubbles:true});e.touches=type==='touchstart'?[{}]:[];e.changedTouches=[{screenX:type==='touchstart'?260:60,screenY:240}];el.dispatchEvent(e)}return window.telaAtualVisivel},selector)
 assert.equal(await swipe('#btn-filtro-missao-todas'),'inicio')
 assert.equal(await swipe('#secao-inicio'),'financeiro')

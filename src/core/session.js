@@ -615,6 +615,7 @@ window.aplicarRegrasPerfilKidsOuAdulto = function(inicializando = false) {
     window.modoKidsAtivo = ehKids;
     window.SuiriJornada?.sessao();
     window.SuiriMedicamentos?.sessao();
+    window.SuiriRotina?.perfil();
     window.SuiriAlertasAndroid?.sincronizarPerfil();
 
     const telaKids = document.getElementById('tela-kids-exclusiva');
