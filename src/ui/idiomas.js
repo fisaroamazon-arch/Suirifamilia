@@ -112,7 +112,7 @@
  }
  function idioma(user){
    const pref=localStorage.getItem('suiri_lang')||'auto';
-   const lang=String(pref==='auto'?user?.user_metadata?.locale||navigator.language:pref).toLowerCase().split(/[-_]/)[0];
+   const lang=String(pref==='auto'?user?.user_metadata?.locale||'pt-BR':pref).toLowerCase().split(/[-_]/)[0];
    const i=Math.max(0,['pt','en','es','fr'].indexOf(lang));
    selected=i;
    document.documentElement.lang=['pt-BR','en','es','fr'][i];

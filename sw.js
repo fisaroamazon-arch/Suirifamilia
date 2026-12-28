@@ -1,7 +1,7 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
 const CACHE='suiri-family-pessoal-v5';
 const SHELL=[
-  "./src/ui/idiomas.js?v=4b15a8303e6a",
+  "./src/ui/idiomas.js?v=9e5c31f42fe2",
   "./src/core/conta.js?v=0ab69214dd7b",
   "./styles/rotina.css?v=dd14eb1998a4",
   "./src/ui/rotina.js?v=52bf2ca3fa98",
