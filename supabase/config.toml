@@ -3,3 +3,7 @@ verify_jwt = false
 [functions.minha-jornada]
 # Valida o JWT em Auth e a sessão no banco. A rotina usa HMAC efêmero.
 verify_jwt = false
+
+[functions.push-vida]
+# Validação por bilhete efêmero, consumido uma única vez pela rotina privada.
+verify_jwt = false

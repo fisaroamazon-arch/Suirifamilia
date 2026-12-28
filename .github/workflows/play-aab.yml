@@ -2,8 +2,6 @@ name: Preparar AAB Suíri
 
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/push-vida-21]
 
 permissions:
   contents: read
@@ -34,6 +32,7 @@ jobs:
           node tests/google-sdk.cjs
           node tests/medicamentos.cjs
           node tests/medicamentos-db.cjs
+          node tests/push-vida.cjs
       - name: Validar segredos da assinatura
         shell: bash
         env:

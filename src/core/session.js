@@ -785,6 +785,14 @@ window.fazerLogoff = async function() {
         await window.SuiriMedicamentos.sync();
         if(window.SuiriMedicamentos.temFila() && !await window.confirmarAcaoSuiri('Há registros de medicamentos ainda não sincronizados. Sair remove a cópia local e pode perder esses registros. Deseja sair mesmo assim?','Registros pendentes'))return;
     }
+    const vinculoPush = localStorage.getItem('suiri:push:vinculo');
+    if (vinculoPush && cliente?.rpc) {
+        try {
+            await Promise.race([cliente.rpc('suiri_push_desvincular',{p_vinculo:vinculoPush}),
+                new Promise(resolve => setTimeout(resolve,1500))]);
+        } catch {}
+        localStorage.removeItem('suiri:push:vinculo');
+    }
     try{if(cliente)Suiri.check(await cliente.auth.signOut());}
     catch(error){Suiri.notifyError(error);return;}
     window.SuiriMedicamentos?.clearLocal();

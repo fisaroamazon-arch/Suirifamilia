@@ -24,6 +24,7 @@
     function sincronizarPerfil() {
         const contexto = ativo();
         if (contexto === perfil) return;
+        if (perfil && perfil !== contexto) void desvincularPush();
         perfil = contexto;
         canais = {};
         consulta++;
@@ -97,7 +98,35 @@
         sincronizarLancamentos();
     }
 
+    const adultoPush = () => navigator.userAgent.includes('SuiriPush/1') &&
+        !!ativo() && !kid() && !window.modoKidsAtivo &&
+        window.usuarioAtual.id === window.perfilAtual.id;
+    let registro;
+    async function desvincularPush() {
+        const vinculo = registro?.vinculo || localStorage.getItem('suiri:push:vinculo');
+        registro = undefined;
+        if (!vinculo) return;
+        localStorage.removeItem('suiri:push:vinculo');
+        try { await window.cliente.rpc('suiri_push_desvincular',{p_vinculo:vinculo}); } catch {}
+    }
+    async function registrarPush(contexto, vinculo, token) {
+        if (!adultoPush() || contexto !== ativo() || !vinculo || !token ||
+            !window.cliente?.rpc || !navigator.onLine) return;
+        if (registro?.vinculo === vinculo && registro.token === token &&
+            Date.now() < registro.ate) return;
+        try {
+            const {error} = await window.cliente.rpc('suiri_push_registrar', {
+                p_membro: window.usuarioAtual.id, p_familia: window.familiaAtualId,
+                p_vinculo: vinculo, p_token: token
+            });
+            if (!error && contexto === ativo() && adultoPush()) {
+                registro = {vinculo, token, ate: Date.now() + 21600000};
+                localStorage.setItem('suiri:push:vinculo',vinculo);
+            } else if (!error) await window.cliente.rpc('suiri_push_desvincular',{p_vinculo:vinculo});
+        } catch { /* A próxima sincronização tenta novamente sem registrar o token no console. */ }
+    }
     window.SuiriAlertasAndroid = {
+        registrarPush,
         sincronizarPerfil,
         atualizar,
         atualizarMissoes(itens) {
@@ -122,6 +151,7 @@
         ler() {
             sincronizarPerfil();
             const snapshot = {perfil};
+            if (adultoPush()) snapshot.pushAdulto = true;
             if (canais.missoes) snapshot.missoes = canais.missoes;
             if (canais.contas) snapshot.contas = canais.contas;
             if (canais.lancamentos) snapshot.lancamentos = canais.lancamentos;
