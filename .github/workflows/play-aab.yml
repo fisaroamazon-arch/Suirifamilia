@@ -1,7 +1,9 @@
-name: Preparar APK e AAB Suíri
+name: Preparar AAB Suíri
 
 on:
   workflow_dispatch:
+  push:
+    branches: [codex/google-vida-20]
 
 permissions:
   contents: read
@@ -60,20 +62,20 @@ jobs:
           printf '%s' "$SUIRI_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$SUIRI_ANDROID_KEYSTORE"
           actual="$(keytool -exportcert -keystore "$SUIRI_ANDROID_KEYSTORE" -storetype PKCS12 -storepass:env SUIRI_ANDROID_STORE_PASSWORD -alias "$SUIRI_ANDROID_KEY_ALIAS" | sha256sum | cut -d' ' -f1)"
           [[ "$actual" == "$SUIRI_ANDROID_CERT_SHA256" ]] || { echo '::error::A chave não corresponde ao certificado cadastrado'; exit 1; }
-          gradle -p android --no-daemon --console=plain :app:bundleRelease :app:assembleRelease
+          gradle -p android --no-daemon --console=plain :app:bundleRelease
           mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release.apk dist/Suiri-Vida-em-Equilibrio-1.0.19.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs dist/Suiri-Vida-em-Equilibrio-1.0.19.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-Vida-em-Equilibrio-1.0.19.aab
-          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
-          "$aapt" dump badging dist/*.apk > "$RUNNER_TEMP/badging.txt"
-          grep -F "application-label:'Suíri Vida em Equilíbrio'" "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='br.com.suirifamilia.app' versionCode='19' versionName='1.0.19'" "$RUNNER_TEMP/badging.txt"
-          jarsigner -verify -certs dist/Suiri-Vida-em-Equilibrio-1.0.19.aab
-          sha256sum dist/Suiri-Vida-em-Equilibrio-1.0.19.aab dist/Suiri-Vida-em-Equilibrio-1.0.19.apk | tee dist/Suiri-Vida-em-Equilibrio-1.0.19.sha256
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-Vida-em-Equilibrio-1.0.20.aab
+          unzip -p dist/*.aab 'base/dex/classes*.dex' > "$RUNNER_TEMP/dex"
+          grep -aFq '875568585629-ne57nks0sgdd4abgmnk40un20cv75bng.apps.googleusercontent.com' "$RUNNER_TEMP/dex"
+          unzip -p dist/*.aab base/manifest/AndroidManifest.xml > "$RUNNER_TEMP/manifest"
+          grep -aFq 'br.com.suirifamilia.app' "$RUNNER_TEMP/manifest"
+          grep -aFq '1.0.20' "$RUNNER_TEMP/manifest"
+          grep -aFq 'Suíri Vida em Equilíbrio' "$RUNNER_TEMP/manifest"
+          jarsigner -verify -certs dist/Suiri-Vida-em-Equilibrio-1.0.20.aab
+          sha256sum dist/Suiri-Vida-em-Equilibrio-1.0.20.aab | tee dist/Suiri-Vida-em-Equilibrio-1.0.20.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Suiri-Vida-em-Equilibrio-1.0.19-AAB
+          name: Suiri-Vida-em-Equilibrio-1.0.20-AAB
           path: dist/*
           retention-days: 7
           if-no-files-found: error
