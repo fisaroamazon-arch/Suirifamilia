@@ -169,11 +169,14 @@ async function atualizar(){
   if(ok()){notas=check(r);listar()}
  });
  carregar('dia-agenda',async()=>{
-  const r=await cliente.from('compromissos_familia').select('*').eq('familia_id',familia).eq('data_evento',dia);
+  const [r,marcas]=await Promise.all([
+   cliente.from('compromissos_familia').select('*').eq('familia_id',familia).eq('data_evento',dia),
+   cliente.from('suiri_agenda_feita').select('evento_id').eq('usuario_id',user).eq('dia',dia)
+  ]);
   if(ok()){
    const eventos=check(r).filter(e=>e.data_evento===dia);
-   window.SuiriRotina?.agenda(+dia.slice(0,4),+dia.slice(5,7)-1,eventos,true);
-   $('dia-agenda').textContent=eventos.length?'':'Sem compromissos na agenda de hoje.';
+   window.SuiriRotina?.agenda(+dia.slice(0,4),+dia.slice(5,7)-1,eventos,true,marcas.error?null:new Set(marcas.data.map(m=>m.evento_id)));
+   $('dia-agenda').textContent=marcas.error?'Não foi possível conferir as conclusões da agenda.':'';
   }
  });
 }

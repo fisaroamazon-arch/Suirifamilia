@@ -180,7 +180,17 @@ window.renderizarMissoesTela = function() {
             : 'Missões para todos da casa e as suas individuais. Missões Kids ficam no espaço infantil.';
     }
 
-    window.SuiriRotina?.progresso(0,0);
+    const prazosDoDia=[];
+    for(const m of missoesAutorizadas){
+        const coletiva=(m.escopo==='casa'||!m.escopo)&&!m.atribuido_a;
+        const fiz=m.concluidos_por_array?.includes(meuId)||(!coletiva&&m.status==='concluida');
+        const falhou=m.falhados_por_array?.includes(meuId)||(!coletiva&&m.status==='falhou');
+        if((fiz||falhou)&&m.concluido_em&&Suiri.today(new Date(m.concluido_em))!==Suiri.today())continue;
+        if(!fiz&&!falhou&&(window.prazoMissaoVencido(m)||m.data_limite>window.hojeMissoes()&&(!m.recorrencia_tipo||m.recorrencia_tipo==='nenhuma')))continue;
+        prazosDoDia.push({id:m.id,missao:true,titulo:m.titulo,hora:m.horario_limite?.slice(0,5)||'99:99',
+            feita:!!(fiz||falhou),falhou,pode:podeOperarMissaoSuiri(m)});
+    }
+    window.SuiriRotina?.progresso(0,0,prazosDoDia);
     if (listaExibicao.length === 0) {
         container.innerHTML = `<p class="status-texto" style="text-align:center; padding:20px 0; font-weight:600;">${filtroMissoesAtivo==='minhas'?'Você não tem missões individuais neste momento. Confira as coletivas em Todas.':'Nenhuma missão para este filtro.'}</p>`;
         return;
@@ -212,7 +222,7 @@ window.renderizarMissoesTela = function() {
     wrapperConcluidas.id = 'container-concluidas-adulto';
     wrapperConcluidas.className = 'oculto';
 
-    const prazosDoDia = [];
+
     let totalPendentes = 0;
     let totalConcluidas = 0;
 
@@ -435,9 +445,6 @@ window.renderizarMissoesTela = function() {
             totalConcluidas++;
         } else {
             wrapperPendentes.appendChild(itemLinha);
-            if (!falhada && missao.horario_limite && (!missao.data_limite || missao.data_limite===window.hojeMissoes() || missao.recorrencia_tipo&&missao.recorrencia_tipo!=='nenhuma'&&!vencida)) {
-                prazosDoDia.push({hora:missao.horario_limite.slice(0,5), titulo:missao.titulo, alvo:itemLinha});
-            }
             if(!vencida) totalPendentes++;
         }
     });

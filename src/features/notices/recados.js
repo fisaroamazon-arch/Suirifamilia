@@ -2,7 +2,7 @@
 window.carregarRecadosLar = async function() {
     const cli = obterClienteSupabase();
     const container = document.getElementById('lista-recados-lar');
-    const lblContador = document.getElementById('contador-recados-pendentes');
+
     if (!cli || !window.familiaAtualId || !container) return;
 
     if (!window.listaMembrosFamilia || window.listaMembrosFamilia.length === 0) {
@@ -12,28 +12,34 @@ window.carregarRecadosLar = async function() {
         window.listaMembrosFamilia = membros || [];
     }
 
-    const { data, error } = await cli.from('recados_lar')
-        .select('*')
-        .eq('familia_id', window.familiaAtualId)
-        .order('fixado', { ascending: false })
-        .order('criado_em', { ascending: false })
-        .limit(10);
-
-    window.recadosLarLista = (!error && data) ? data : [];
-    
-    if (lblContador) {
-        lblContador.textContent = `${window.recadosLarLista.length} aviso${window.recadosLarLista.length === 1 ? '' : 's'}`;
+    const leitor=obterUsuarioId(), familia=window.familiaAtualId;
+    const visiveis=[];
+    for(let inicio=0;visiveis.length<10;inicio+=40){
+        const {data,error}=await cli.from('recados_lar').select('*').eq('familia_id',familia)
+            .order('fixado',{ascending:false}).order('criado_em',{ascending:false}).order('id').range(inicio,inicio+39);
+        if(leitor!==obterUsuarioId()||familia!==window.familiaAtualId||error||!data)return;
+        visiveis.push(...data.filter(r=>!avisoCicloLido(r,leitor)));
+        if(data.length<40)break;
     }
-
+    window.recadosLarLista=visiveis.slice(0,10);
     window.renderizarRecadosLar();
 };
 
+function avisoCiclo(r){
+    return /Aviso com carinho: A .+ (?:iniciou a fase menstrual|entrou na fase (?:lútea|folicular)|está na fase ovulatória)/i.test(r.mensagem);
+}
+function avisoCicloLido(r,id){
+    return avisoCiclo(r)&&Array.isArray(r.lido_por)&&r.lido_por.includes(id);
+}
 window.renderizarRecadosLar = function() {
     const container = document.getElementById('lista-recados-lar');
     if (!container) return;
 
     const meuId = obterUsuarioId();
 
+    window.recadosLarLista=window.recadosLarLista.filter(r=>!avisoCicloLido(r,meuId));
+    const contador=document.getElementById('contador-recados-pendentes'), n=window.recadosLarLista.length;
+    if(contador)contador.textContent=n+(n===1?' aviso':' avisos');
     if (window.recadosLarLista.length === 0) {
         container.innerHTML = '<span style="font-size:11.5px; color:var(--texto-suave); text-align:center; display:block; padding:8px 0;">Nenhum recado no mural hoje.</span>';
         return;
@@ -78,9 +84,9 @@ window.renderizarRecadosLar = function() {
                 </div>
 
                 <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-                    <button type="button" class="btn-secundario" style="padding:4px 7px; font-size:11px; border-radius:8px; display:inline-flex; align-items:center;" onclick="if(window.alfinetarItemEspecifico) window.alfinetarItemEspecifico('recado', '${r.id}')" title="Fixar no Meu Espaço">
+                    ${avisoCiclo(r)?'':`<button type="button" class="btn-secundario" style="padding:4px 7px; font-size:11px; border-radius:8px; display:inline-flex; align-items:center;" onclick="if(window.alfinetarItemEspecifico) window.alfinetarItemEspecifico('recado', '${r.id}')" title="Fixar no Meu Espaço">
                         <img src="assets/icons-modern/icone-alfinete.svg" alt="Fixar" style="width:13px; height:13px; object-fit:contain;">
-                    </button>
+                    </button>`}
                     ${!jaLi ? `
                         <button type="button" class="btn-secundario" style="padding:5px 9px; font-size:10.5px; font-weight:800; border-radius:8px;" onclick="window.marcarRecadoLido('${r.id}')" title="Marcar como lido">
                             Marcar Lido
@@ -138,9 +144,12 @@ window.marcarRecadoLido = async function(recadoId) {
     const lidosArray = Array.isArray(recado.lido_por) ? [...recado.lido_por] : [];
     if (!lidosArray.includes(meuId)) {
         lidosArray.push(meuId);
-        await cli.from('recados_lar').update({ lido_por: lidosArray }).eq('id', recadoId);
+        const {error,data}=await cli.from('recados_lar').update({lido_por:lidosArray}).eq('id',recadoId).select('id');
+        if(meuId!==obterUsuarioId())return;
+        if(error||!data?.length)return window.mostrarToast('Não foi possível salvar a leitura. Tente novamente.','erro');
         recado.lido_por = lidosArray;
         window.renderizarRecadosLar();
+        if(avisoCiclo(recado)){window.renderizarMeuEspaco?.();await window.carregarRecadosLar();}
     }
 };
 

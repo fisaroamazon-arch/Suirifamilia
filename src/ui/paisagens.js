@@ -178,12 +178,17 @@
         });
     };
     Suiri.theme.apply();
-    if ('IntersectionObserver' in window) {
-        const observador = new IntersectionObserver(entradas => {
-            for (const entrada of entradas) {
-                entrada.target.classList.toggle('sf-fora-da-tela', !entrada.isIntersecting);
-            }
+    // A WebView pode voltar do segundo plano sem emitir uma nova interseção.
+    function atualizarCenas(){
+        document.querySelectorAll('[data-cenario]').forEach(el=>{
+            const r=el.getBoundingClientRect();
+            el.classList.toggle('sf-fora-da-tela',document.hidden||r.bottom<0||r.top>innerHeight);
         });
-        document.querySelectorAll('[data-cenario]').forEach(alvo => observador.observe(alvo));
     }
+    if ('IntersectionObserver' in window) {
+        const observador=new IntersectionObserver(atualizarCenas);
+        document.querySelectorAll('[data-cenario]').forEach(el=>observador.observe(el));
+    }
+    for(const evento of ['pageshow','focus','resize'])window.addEventListener(evento,atualizarCenas);
+    for(const evento of ['visibilitychange','suiri:session-ready'])document.addEventListener(evento,atualizarCenas);
 })();
