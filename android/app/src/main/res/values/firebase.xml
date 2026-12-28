@@ -1,0 +1,6 @@
+<resources>
+    <string name="google_app_id" translatable="false">1:594525064576:android:82d4a0e07fc1a4073cc565</string>
+    <string name="google_api_key" translatable="false">AIzaSyC7bpqP0V_p4hcgJ2V-A7zgye_xl70a_RU</string>
+    <string name="gcm_defaultSenderId" translatable="false">594525064576</string>
+    <string name="project_id" translatable="false">suiri-vida-em-equilibrio-f5ab5</string>
+</resources>
