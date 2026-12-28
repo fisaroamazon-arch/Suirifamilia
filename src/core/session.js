@@ -15,10 +15,9 @@ const SUPABASE_KEY = window.SuiriConfig.supabasePublishableKey;
 var cliente = (typeof window.supabase !== 'undefined' && window.supabase.createClient && SUPABASE_URL.startsWith('http'))
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
         auth: {
-            flowType: 'pkce',
             persistSession: true,
             autoRefreshToken: true,
-            detectSessionInUrl: true,
+            detectSessionInUrl: !window.SuiriConta?.retornoPendente(),
             storage: window.localStorage
         }
     })
@@ -803,6 +802,7 @@ window.executarFastPathVisual = function() { return false; };
 window.verificarSessao = async function() {
     try{
         if(!cliente)throw new Error('Não foi possível carregar a conexão. Verifique sua internet.');
+        await window.SuiriConta?.retorno();
         const {data,error}=await cliente.auth.getSession();
         if (!window.document) return false;
         if(error)throw error;

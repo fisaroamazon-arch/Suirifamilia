@@ -8,57 +8,81 @@
  }
  const warn=e=>window.mostrarToast(e.message||'Confira os dados e tente novamente.','erro');
  const adulto=()=>window.perfilAtual?.id===window.usuarioAtual?.id && window.perfilAtual && !perfilAtual.eh_kids && perfilAtual.papel!=='dependente';
- const labels=[
- ['Perfil','Profile','Perfil','Profil'],['Agenda','Calendar','Agenda','Agenda'],['Como protegemos seus dados','How we protect your data','Cómo protegemos tus datos','Protection de vos données'],
- ['Gerar convite Google para adulto','Create adult Google invitation','Invitar a un adulto con Google','Inviter un adulte avec Google'],
- ['Prefiro não informar','Prefer not to say','Prefiero no decirlo','Je préfère ne pas répondre'],['Masculino','Male','Masculino','Masculin'],['Feminino','Female','Femenino','Féminin'],
- ['Idioma','Language','Idioma','Langue'],['Entrar','Sign in','Entrar','Connexion'],['Entrar →','Sign in →','Entrar →','Connexion →'],
- ['Criar conta','Create account','Crear cuenta','Créer un compte'],['Continuar com Google','Continue with Google','Continuar con Google','Continuer avec Google'],
- ['Vincular conta Google','Link Google account','Vincular cuenta de Google','Associer un compte Google'],
- ['Configurar biometria','Biometric settings','Configurar biometría','Réglages biométriques'],
- ['Seu e-mail cadastrado','Your email','Tu correo','Votre e-mail'],['Sua senha de acesso','Password','Contraseña','Mot de passe'],
- ['Nome do seu espaço','Space name','Nombre de tu espacio','Nom de votre espace'],['Seu Nome Completo','Full name','Nombre completo','Nom complet'],
- ['Seu E-mail principal','Email','Correo electrónico','E-mail'],['Esqueci a minha senha','Forgot password','Olvidé mi contraseña','Mot de passe oublié'],
- ['Confirmar Cadastro','Confirm registration','Confirmar registro','Confirmer'],
- ['Configurações','Settings','Ajustes','Paramètres'],['Aparência','Appearance','Apariencia','Apparence'],
- ['Início','Home','Inicio','Accueil'],['Família','Family','Familia','Famille'],['Mercado','Shopping','Compras','Courses'],
- ['Finanças','Finances','Finanzas','Finances'],['Calendário','Calendar','Calendario','Calendrier'],['Missões','Tasks','Tareas','Tâches'],
- ['Medicamentos','Medicines','Medicamentos','Médicaments'],['Meu perfil','My profile','Mi perfil','Mon profil'],
- ['Seu CPF (apenas números)','Brazilian CPF (digits only)','CPF brasileño (solo números)','CPF brésilien (chiffres)'],
- ['Crie uma senha (mín. 8 caracteres)','Password (8+ characters)','Contraseña (mín. 8 caracteres)','Mot de passe (8 caractères min.)']
- ];
- const originals=[];
- for(const node of document.querySelectorAll('button,span,h3,h4,input,label,small,option')){
-   const attr=node.tagName==='INPUT'?'placeholder':'textContent';
-   if(attr==='textContent'&&node.childElementCount)continue;
-   const row=labels.find(r=>r[0]===node[attr]?.trim());
-   if(row)originals.push({node,attr,row});
- }
- function idioma(user){
-   const pref=localStorage.getItem('suiri_lang')||'auto';
-   const lang=(pref==='auto'?user?.user_metadata?.locale||navigator.language:pref).split(/[-_]/)[0];
-   const i=Math.max(0,['pt','en','es','fr'].indexOf(lang));
-   document.documentElement.lang=['pt-BR','en','es','fr'][i];
-   for(const {node,attr,row} of originals)if(row.includes(node[attr].trim()))node[attr]=row[i];
-   document.querySelectorAll('[data-idioma]').forEach(n=>{n.value=pref;n.onchange=()=>{localStorage.setItem('suiri_lang',n.value);idioma(window.usuarioAtual)}});
- }
- idioma();
  el('bio').hidden=!navigator.userAgent.includes('SuiriBio/1');
  el('convite-info').hidden=!sessionStorage.getItem('convite');
  if(typeof fetch==='function' && (native||!navigator.userAgent.includes('SuiriFamiliaAndroid/'))){
   fetch(SuiriConfig.supabaseUrl+'/auth/v1/settings',{headers:{apikey:SuiriConfig.supabasePublishableKey}})
    .then(r=>r.json()).then(s=>{if(s.external?.google)document.querySelectorAll('[data-google]').forEach(n=>n.hidden=false)}).catch(()=>{});
  }
+    async function android() {
+        const hex = bytes => Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('');
+        const nonce = hex(crypto.getRandomValues(new Uint8Array(32)));
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce));
+        const hash = hex(new Uint8Array(digest));
+        let timer;
+        try {
+            const token = await new Promise((resolve, reject) => {
+                timer = setTimeout(() => reject(Error()), 120000);
+                window.suiriGoogleResultado = (key, value) => { if (key === hash) resolve(value); };
+                location.assign('suiri-native://google?nonce='+hash);
+            });
+            if (token === '') return; // Conta não escolhida.
+            if (typeof token !== 'string') throw Error();
+            const {data, error} = await cliente.auth.signInWithIdToken({provider: 'google', token, nonce});
+            if (error || !data?.session) throw Error('Falha ao autenticar com Google.');
+            location.reload();
+        } finally {
+            clearTimeout(timer);
+            delete window.suiriGoogleResultado;
+        }
+    }
+
+ const key='suiri-personal-google',verifier=key+'-code-verifier';
+ const pending=()=>sessionStorage.getItem(verifier) && (new URL(location.href).searchParams.has('code')||new URL(location.href).searchParams.has('error'));
+ function oauth(session){
+   // A sessão principal permanece no cliente padrão. Só o verificador fica na aba.
+   let temporary=session?JSON.stringify(session):null;
+   return window.supabase.createClient(SuiriConfig.supabaseUrl,SuiriConfig.supabasePublishableKey,{
+    auth:{storageKey:key,flowType:'pkce',detectSessionInUrl:false,autoRefreshToken:false,
+     storage:{
+      getItem:k=>k===verifier?sessionStorage.getItem(k):k===key?temporary:null,
+      setItem:(k,v)=>{if(k===verifier)sessionStorage.setItem(k,v);else if(k===key)temporary=v},
+      removeItem:k=>{if(k===verifier)sessionStorage.removeItem(k);else if(k===key)temporary=null}
+     }}
+   }).auth;
+ }
+ let busy=false;
  window.SuiriConta={
+  retornoPendente:pending,
+  async retorno(){
+    if(!pending())return;
+    const target=new URL(location.href),code=target.searchParams.get('code');
+    history.replaceState(null,'',target.pathname);
+    try{
+     if(!code)throw Error('Acesso Google cancelado.');
+     const {data,error}=await oauth().exchangeCodeForSession(code);
+     if(error||!data?.session)throw Error('Não foi possível confirmar sua conta Google.');
+     const {access_token,refresh_token}=data.session;
+     const result=await cliente.auth.setSession({access_token,refresh_token});
+     if(result.error)throw result.error;
+    }finally{sessionStorage.removeItem(verifier)}
+  },
   async google(link=false){
+   if(busy)return;
+   busy=true;
    try{
     if(link&&!adulto())throw Error('Acesse seu perfil adulto.');
+    if(!link&&navigator.userAgent.includes('SuiriGoogle/1'))return await android();
     const options={redirectTo:native?'br.com.suirifamilia.app://login-callback':new URL('index.html',location.href).href,skipBrowserRedirect:true,queryParams:{prompt:'select_account'}};
-    const {data,error}=await cliente.auth[link?'linkIdentity':'signInWithOAuth']({provider:'google',options});
+    const session=link?(await cliente.auth.getSession()).data.session:null;
+    if(link&&(!session||session.user.id!==window.perfilAtual.id))throw Error('Confira sua sessão.');
+    const {data,error}=await oauth(session)[link?'linkIdentity':'signInWithOAuth']({provider:'google',options});
     if(error)throw error;
-    if(new URL(data.url).protocol!=='https:')throw Error('Endereço inválido.');
-    location.assign(data.url);
-   }catch(e){warn(e)}
+    const target=new URL(data.url);
+    if(target.protocol!=='https:'||![new URL(SuiriConfig.supabaseUrl).origin,'https://accounts.google.com'].includes(target.origin)||!sessionStorage.getItem(verifier))throw Error('Não foi possível iniciar o acesso Google.');
+    location.assign(target.href);
+   }catch(e){warn(e.message?e:Error('Não foi possível entrar com Google. Use seu e-mail ou tente novamente.'))}
+   finally{busy=false}
   },
   async convidar(){
    try{
@@ -71,7 +95,7 @@
    }catch(e){if(e.name!=='AbortError')warn(e)}
   },
   async preparar(user){
-   idioma(user);
+   window.suiriIdioma?.(user);
    const id=sessionStorage.getItem('convite');
    if(!id)return;
    sessionStorage.removeItem('convite');

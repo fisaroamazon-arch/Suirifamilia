@@ -32,6 +32,7 @@ jobs:
           node tests/static.cjs
           node tests/convites.cjs
           node tests/conta.cjs
+          node tests/google-sdk.cjs
           node tests/medicamentos.cjs
           node tests/medicamentos-db.cjs
       - name: Validar segredos da assinatura

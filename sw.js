@@ -1,11 +1,12 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v4';
+const CACHE='suiri-family-pessoal-v5';
 const SHELL=[
-  "./src/core/conta.js?v=a0233506553a",
+  "./src/ui/idiomas.js?v=4b15a8303e6a",
+  "./src/core/conta.js?v=0ab69214dd7b",
   "./styles/rotina.css?v=dd14eb1998a4",
   "./src/ui/rotina.js?v=52bf2ca3fa98",
   "./src/features/personal/medicamentos-agenda.js?v=b1a990258a40",
-  "./src/features/personal/medicamentos.js?v=684033426cd4",
+  "./src/features/personal/medicamentos.js?v=b516de76e6f5",
   "./styles/medicamentos.css?v=c3b7f43b666e",
   "./styles/visual-v77.css?v=8b8e37948a3b",
   "./src/features/personal/jornada-familia.js?v=a71bd0a8ee00",
@@ -126,7 +127,7 @@ const SHELL=[
   "./styles/visual-v74.css?v=b3d44e521ae0",
   "./styles/visual-v75.css?v=43775077c5a9",
   "./styles/ajustes-v76.css?v=ee678c1be835",
-  "./src/core/session.js?v=ee4484c63652",
+  "./src/core/session.js?v=b8fd42085137",
   "./src/core/offline.js?v=63b990511789",
   "./src/ui/icons.js?v=8be3e6f08036",
   "./src/features/rewards/gamificacao.js?v=916057bb2471",
