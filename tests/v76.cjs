@@ -53,7 +53,7 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
 (async()=>{
  const main=await load('index.html'),w=main.w,d=w.document;
  await test('três atalhos pertencem ao cabeçalho e troca aparece uma única vez sob a foto',()=>{
-  const header=d.getElementById('cabecalho-topo-usuario');assert.equal(header.querySelectorAll('.usuario-card-atalhos button').length,3);assert.equal(header.querySelectorAll('.avatar-trocar-label').length,1);assert.equal(header.querySelector('.avatar-trocar-label').textContent,'Trocar usuário');assert.equal(header.querySelectorAll('button[aria-label="Trocar usuário"]').length,1);assert(header.querySelector('.usuario-card-foto #btn-sino-notificacoes-topo'));assert.equal(header.querySelector('.header-logo-container span').textContent,'Vida em Equilíbrio');
+  const header=d.getElementById('cabecalho-topo-usuario');assert.equal(header.querySelectorAll('.usuario-card-atalhos button').length,3);assert.equal(header.querySelectorAll('.avatar-trocar-label').length,1);assert.equal(header.querySelector('.avatar-trocar-label').textContent,'Trocar usuário');assert.equal(header.querySelectorAll('button[aria-label="Trocar usuário"]').length,1);assert(header.querySelector('.usuario-card-foto #btn-sino-notificacoes-topo'));assert.equal(header.querySelector('.header-logo-container span').textContent,'Organizador Pessoal');
  });
  await test('Cupom fiscal exibe o ícone de câmera e abre as opções de captura',()=>{
   const atalho=[...d.querySelectorAll('#secao-financeiro button')].find(btn=>btn.textContent.trim()==='Cupom fiscal');

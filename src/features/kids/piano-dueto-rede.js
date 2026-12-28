@@ -151,7 +151,7 @@ window.DuetoPiano = (() => {
                 auth: {detectSessionInUrl: false}
             });
             const {data: {session}} = await cliente.auth.getSession();
-            if (!session) throw new Error('Entre no Suíri Vida em Equilíbrio e abra o convite novamente.');
+            if (!session) throw new Error('Entre no Suíri Organizador Pessoal e abra o convite novamente.');
             const {data, error} = await cliente.from('membros').select('familia_id')
                 .eq('id', session.user.id).maybeSingle();
             if (error || !idValido.test(data?.familia_id || '')) throw new Error('Não foi possível confirmar sua família.');
@@ -198,7 +198,7 @@ window.DuetoPiano = (() => {
             }
         } catch {}
         if (!codigo) {
-            mostrar('Cole o link de convite copiado no Dueto do Suíri Vida em Equilíbrio.');
+            mostrar('Cole o link de convite copiado no Dueto do Suíri Organizador Pessoal.');
             return;
         }
         campo.value = '';

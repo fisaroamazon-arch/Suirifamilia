@@ -75,7 +75,7 @@ public final class SuiriPush extends FirebaseMessagingService {
         Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent tap = PendingIntent.getActivity(this,ID,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         n.notify(ID,new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.suiri_notificacao)
-            .setContentTitle("Suíri Vida em Equilíbrio").setContentText(body)
+            .setContentTitle("Suíri Organizador Pessoal").setContentText(body)
             .setContentIntent(tap).setVisibility(Notification.VISIBILITY_PRIVATE).setAutoCancel(true).build());
     }
 }

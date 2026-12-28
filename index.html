@@ -6,20 +6,20 @@
 <script src="src/core/foundation.js?v=134013abdc96"></script>
 <script src="src/ui/tema-principal.js?v=fdb362415380"></script>
     <meta charset="UTF-8">
-    <script src="src/ui/download-android.js?v=0a08e6c4256f" defer></script>
+    <script src="src/ui/download-android.js?v=63f253b29ffd" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Suíri Vida em Equilíbrio</title>
+    <title>Suíri Organizador Pessoal</title>
     
     <!-- Configurações PWA e Metadados Mobile -->
-    <meta name="description" content="Organize sua rotina, agenda, finanças e cuidados no Suíri Vida em Equilíbrio. O modo Kids reúne missões e jogos no perfil da criança.">
+    <meta name="description" content="Organize sua rotina, agenda, finanças e cuidados no Suíri Organizador Pessoal. O modo Kids reúne missões e jogos no perfil da criança.">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#000000">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Suíri">
-    <link rel="icon" href="assets/images/icone.jpg">
-    <link rel="apple-touch-icon" href="assets/images/icone.jpg">
+    <link rel="icon" href="assets/images/suiri-organizador.png">
+    <link rel="apple-touch-icon" href="assets/images/suiri-organizador.png">
 
     <!-- Buster Absoluto: Obriga o Telemóvel a Descarregar o Novo Design -->
     <link rel="stylesheet" href="styles/base.css?v=69d7f56573a6">
@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="styles/jornada.css?v=3eeaa44ea969">
     <link rel="stylesheet" href="styles/medicamentos.css?v=c3b7f43b666e">
     <link rel="stylesheet" href="styles/visual-v77.css?v=8b8e37948a3b">
-    <link rel="stylesheet" href="styles/temas-familia.css?v=8a279325e510">
+    <link rel="stylesheet" href="styles/temas-familia.css?v=b0a7ad30d6e3">
     <link rel="stylesheet" href="styles/rotina.css?v=3c1e4caa395c">
 <link rel="stylesheet" href="styles/painel-dia.css?v=44cc563add8b">
 </head>
@@ -65,8 +65,8 @@
         <section id="tela-login" class="secao-conteudo-app oculto" style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px 10px 40px 10px;">
             <div class="cartao-geral" style="width: 100%; max-width: 420px; text-align: center; margin: 10px auto 20px auto; padding: 32px 24px; border-radius: 28px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);">
                 <div class="sf-boas-vindas">
-                    <h1>Suíri</h1>
-                    <span id="lbl-subtitulo-login">Vida em Equilíbrio</span>
+                    <h1 class="marca-pessoal"><img src="assets/images/suiri-organizador.png" alt="">Suíri</h1>
+                    <span id="lbl-subtitulo-login">Organizador Pessoal</span>
                     <div class="sf-cena" data-cenario aria-hidden="true"></div>
                 </div>
                 <div class="suiri-download-android" data-suiri-download-android hidden>
@@ -100,7 +100,7 @@
                     <button type="button" class="btn-sucesso" style="width: 100%; padding: 14px; font-size: 15px; font-weight: 800; border-radius: 16px; margin-top: 6px;" onclick="window.cadastrarNovaFamiliaADM({ nomeFamilia: document.getElementById('cad-nome-familia').value, nomeAdm: document.getElementById('cad-nome-adm').value, emailAdm: document.getElementById('cad-email-adm').value, cpfAdm: document.getElementById('cad-cpf-adm').value, senha: document.getElementById('cad-senha-adm').value, nacionalidade: document.getElementById('cad-nacionalidade-adm')?.value || 'BR', genero: document.getElementById('cad-genero-adm').value })">Confirmar Cadastro</button>
                 </div>
             </div>
-            <div style="text-align: center; font-size: 12px; color: #94a3b8; font-weight: 600;">Suíri Vida em Equilíbrio © 2026</div>
+            <div style="text-align: center; font-size: 12px; color: #94a3b8; font-weight: 600;">Suíri Organizador Pessoal © 2026</div>
         </section>
 
         <!-- APLICAÇÃO PRINCIPAL: VISÍVEL POR PADRÃO -->
@@ -111,7 +111,7 @@
                 <!-- Cabeçalho do perfil -->
                 <header class="top-bar-moderna" id="cabecalho-topo-usuario">
                     <div class="usuario-card-linha">
-                        <div class="header-logo-container"><div class="logo-suiri-marca"><img src="assets/icons/logo_suiri.png" alt="Suíri"><img class="suiri-logo-texto-claro" src="assets/icons/logo_suiri.png" alt="" aria-hidden="true"></div><span class="vida-marca">Vida em Equilíbrio</span></div>
+                        <div class="header-logo-container"><div class="marca-pessoal"><img src="assets/images/suiri-organizador.png" alt="">Suíri</div><span class="vida-marca">Organizador Pessoal</span></div>
                         <div class="perfil-textos-topo"><h3 id="nome-membro-topo">Meu perfil</h3><span id="nome-familia-topo">Meu Lar</span></div>
                         <div class="usuario-card-foto">
                             <button type="button" class="perfil-hero-info" aria-label="Trocar usuário" onclick="window.abrirTrocaUsuarioTopo(event)"><span id="container-avatar-perfil-topo"><img id="img-avatar-topo" class="avatar-topo-usuario" src="assets/icons-modern/icone-pessoa-escopo.svg" alt="Foto do usuário"><span class="avatar-trocar-label">Trocar usuário</span></span></button>
@@ -641,7 +641,7 @@
             </div>
 
             <!-- MODO KIDS EXCLUSIVO -->
-            <section aria-label="Modo Kids do Suíri Vida em Equilíbrio" id="tela-kids-exclusiva" class="oculto">
+            <section aria-label="Modo Kids do Suíri Organizador Pessoal" id="tela-kids-exclusiva" class="oculto">
                 <div class="cabecalho-kids-container">
                     <div class="kids-perfil">
                         <button type="button" class="chuiri-avatar" onclick="window.abrirSeletorFotoPerfil()" aria-label="Mudar foto"><img id="img-avatar-kids" class="avatar-kids-circulo" src="assets/icons-modern/icone-casa-escopo.svg" alt=""></button>
@@ -760,7 +760,7 @@
 <div id="modal-apoio-semanal" class="modal-overlay modal-overlay-bottom oculto">
     <div class="modal-conteudo modal-bottom-sheet apoio-semanal">
         <div class="modal-header">
-            <h2>Apoie o Suíri Vida em Equilíbrio</h2>
+            <h2>Apoie o Suíri Organizador Pessoal</h2>
             <button type="button" aria-label="Fechar doação" onclick="Suiri.closeModal('modal-apoio-semanal')">×</button>
         </div>
         <p>Sua contribuição espontânea ajuda a manter o projeto ativo.</p>
@@ -1831,7 +1831,7 @@
     </div>
 
     <dialog id="modal-tour-instrucoes" class="oculto" aria-labelledby="tour-passo-titulo">
-        <iframe id="tour-tela" sandbox="allow-same-origin" title="Tela demonstrativa do Suíri Vida em Equilíbrio" tabindex="-1" aria-hidden="true"></iframe>
+        <iframe id="tour-tela" sandbox="allow-same-origin" title="Tela demonstrativa do Suíri Organizador Pessoal" tabindex="-1" aria-hidden="true"></iframe>
         <div id="tour-toque" aria-hidden="true" hidden></div>
         <section class="conteudo-tour-flutuante" id="tour-guia">
             <header class="tour-cabecalho">
@@ -1892,9 +1892,9 @@
     <script src="src/features/family/membros.js?v=e3487f04824a"></script>
 <script src="src/features/agenda/calendario.js?v=28f680ceea01"></script>
 <script src="src/features/notifications/android.js?v=28b70528f0ec"></script>
-<script src="src/features/notifications/painel.js?v=17159ce2ce09"></script>
+<script src="src/features/notifications/painel.js?v=6a7ec1c16fea"></script>
 <script src="src/core/realtime.js?v=f81ce057c2e0"></script>
-    <script src="src/features/reports/relatorios.js?v=c06ba700f1c4"></script>
+    <script src="src/features/reports/relatorios.js?v=959c9f3cc7ca"></script>
     <script src="src/features/kids/mascote.js?v=54e199567431"></script>
     <script src="src/features/personal/meu-espaco.js?v=21ff45010ac9"></script>
     <script src="src/features/missions/sugestoes.js?v=633f2cd129e1"></script>

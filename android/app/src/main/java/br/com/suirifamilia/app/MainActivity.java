@@ -347,7 +347,7 @@ public final class MainActivity extends Activity {
             Uri arquivo = Uri.parse(SITE + "downloads/suiri-familia.apk").buildUpon().appendQueryParameter("v", versao).build();
             String nome = "suiri-familia-" + versao + "-" + System.currentTimeMillis() + ".apk";
             DownloadManager.Request pedido = new DownloadManager.Request(arquivo)
-                    .setTitle("Suíri Vida em Equilíbrio " + versao)
+                    .setTitle("Suíri Organizador Pessoal " + versao)
                     .setDescription("Atualização do aplicativo")
                     .setMimeType("application/vnd.android.package-archive")
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
@@ -409,7 +409,7 @@ public final class MainActivity extends Activity {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         manager.notify(1, new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.suiri_notificacao)
-                .setContentTitle("Suíri Vida em Equilíbrio").setContentText("Confira os lembretes de hoje no aplicativo.")
+                .setContentTitle("Suíri Organizador Pessoal").setContentText("Confira os lembretes de hoje no aplicativo.")
                 .setContentIntent(open).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).build());
         getPreferences(MODE_PRIVATE).edit().putString("last_reminder", today).apply();
     }

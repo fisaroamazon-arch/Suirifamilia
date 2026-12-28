@@ -1,5 +1,5 @@
-/* Suíri Vida em Equilíbrio 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v12';
+/* Suíri Organizador Pessoal 7.0: somente arquivos públicos, nunca respostas autenticadas. */
+const CACHE='suiri-family-pessoal-v14';
 const SHELL=[
   "./src/ui/painel-dia.js?v=0f0b3543879a",
   "./styles/painel-dia.css?v=44cc563add8b",
@@ -20,9 +20,9 @@ const SHELL=[
   "./styles/financas.css?v=61fc75219cc0",
   "./",
   "./index.html",
-  "./styles/temas-familia.css?v=8a279325e510",
+  "./styles/temas-familia.css?v=b0a7ad30d6e3",
   "./src/ui/paisagens.js?v=243b200af697",
-  "./src/ui/download-android.js?v=0a08e6c4256f",
+  "./src/ui/download-android.js?v=63f253b29ffd",
   "./styles/tema-principal.css?v=821dc84ce744",
   "./src/ui/tema-principal.js?v=fdb362415380",
   "./styles/espaco-kids.css?v=86694b279ac4",
@@ -106,10 +106,10 @@ const SHELL=[
   "./src/data/partituras-extras.js?v=cf58d3b9dbee",
   "./src/features/kids/piano-fases.js?v=93059932c07a",
   "./src/features/kids/piano-banda.js?v=10bf5debed25",
-  "./src/features/kids/piano-dueto-rede.js?v=a2ffe4b844a6",
+  "./src/features/kids/piano-dueto-rede.js?v=3795148762cf",
   "./src/features/kids/piano.js?v=b18a62e393c6",
   "./vendor/qrcode-generator-1.4.4.js?v=18ae399f8118",
-  "./src/pages/arcade-sala-conexao.js?v=41d0aab439be",
+  "./src/pages/arcade-sala-conexao.js?v=abd061e90ee5",
   "./src/pages/arcade-sala-jogos.js?v=f6e60210214a",
   "./src/pages/arcade-sala.js?v=77872eaf1256",
   "./src/pages/arcade-recordes.js?v=a8f65ef958da",
@@ -157,9 +157,9 @@ const SHELL=[
   "./src/features/family/membros.js?v=e3487f04824a",
   "./src/features/agenda/calendario.js?v=28f680ceea01",
   "./src/features/notifications/android.js?v=28b70528f0ec",
-  "./src/features/notifications/painel.js?v=17159ce2ce09",
+  "./src/features/notifications/painel.js?v=6a7ec1c16fea",
   "./src/core/realtime.js?v=f81ce057c2e0",
-  "./src/features/reports/relatorios.js?v=c06ba700f1c4",
+  "./src/features/reports/relatorios.js?v=959c9f3cc7ca",
   "./styles/tour.css?v=245b93b4ad66",
   "./src/features/help/tour-roteiro.js?v=1f25f6f247dc",
   "./src/features/help/tour.js?v=8561ca38ca49",
@@ -199,7 +199,7 @@ const SHELL=[
   "./src/pages/men-player.js?v=e27cac66cbd4",
   "./src/pages/men-page.js?v=ff3411215282",
   "./assets/icons/icone-xis.png",
-  "./assets/icons/logo_suiri.png",
+  "./assets/images/suiri-192.png",
   "./assets/icons/icone-microfone.png",
   "./assets/icons/icone-forte.png",
   "./assets/icons/icone-pessoa-escopo.png",
@@ -237,7 +237,7 @@ const SHELL=[
   "./assets/icons/icone-check.png",
   "./assets/icons/icone-escudo.png",
   "./assets/icons/icone-carteira.png",
-  "./assets/images/icone.jpg",
+  "./assets/images/suiri-organizador.png",
   "./assets/images/espacomasculino.png",
   "./assets/images/espacomulher.png",
   "./assets/icons-modern/icone-financas.svg",
@@ -305,7 +305,7 @@ self.addEventListener('fetch',event=>{
 });
 self.addEventListener('push',event=>{
  let data={};try{data=event.data?.json()||{};}catch{data={corpo:event.data?.text()||''};}
- event.waitUntil(self.registration.showNotification(data.titulo||'Suíri Vida em Equilíbrio',{body:data.corpo||data.body||'Você tem uma atualização no lar.',icon:'./assets/images/icone.jpg',data:{url:data.url||'./index.html'}}));
+ event.waitUntil(self.registration.showNotification(data.titulo||'Suíri Organizador Pessoal',{body:data.corpo||data.body||'Você tem uma atualização no lar.',icon:'./assets/images/suiri-organizador.png',data:{url:data.url||'./index.html'}}));
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();

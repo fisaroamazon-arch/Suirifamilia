@@ -13,15 +13,15 @@
     font-display: swap;
 }
 html[data-paisagem="lagoa"] {
-    --v73-bg: #edf7f6;
-    --v73-surface: #fff;
-    --v73-surface2: #e0f2ef;
-    --v73-ink: #102f39;
-    --v73-muted: #43616b;
-    --v73-line: #c3e0df;
-    --v73-accent: #006a68;
-    --v73-accent2: #00617a;
-    --sf-ceu: #baebfa;
+    --v73-bg: #effcfb;
+    --v73-surface: #ffffff;
+    --v73-surface2: #d6f6f3;
+    --v73-ink: #10343d;
+    --v73-muted: #395e68;
+    --v73-line: #addee0;
+    --v73-accent: #006963;
+    --v73-accent2: #00607b;
+    --sf-ceu: #b7f4f3;
     --sf-horizonte: #ffdf9e;
     --sf-nuvem: #fffcf0b8;
     --sf-longe: #95b9b1;
@@ -35,15 +35,15 @@ html[data-paisagem="lagoa"] {
     --sf-luz: #fffbdc;
 }
 html[data-paisagem="lagoa"][data-theme="dark"] {
-    --v73-bg: #081a27;
-    --v73-surface: #102b3b;
-    --v73-surface2: #1a3949;
-    --v73-ink: #edfcff;
-    --v73-muted: #b3cfda;
-    --v73-line: #2d5261;
-    --v73-accent: #78ebcf;
-    --v73-accent2: #76cdf2;
-    --sf-ceu: #13364f;
+    --v73-bg: #041a26;
+    --v73-surface: #092a39;
+    --v73-surface2: #103d49;
+    --v73-ink: #efffff;
+    --v73-muted: #acd6dc;
+    --v73-line: #235360;
+    --v73-accent: #26efd0;
+    --v73-accent2: #37daff;
+    --sf-ceu: #0d3850;
     --sf-horizonte: #786498;
     --sf-nuvem: #a3dfff29;
     --sf-longe: #495681;
@@ -57,15 +57,15 @@ html[data-paisagem="lagoa"][data-theme="dark"] {
     --sf-luz: #fff4ba;
 }
 html[data-paisagem="jardim"] {
-    --v73-bg: #fff4ed;
-    --v73-surface: #fffdfa;
-    --v73-surface2: #fbe7e1;
-    --v73-ink: #4a2334;
-    --v73-muted: #75515b;
-    --v73-line: #efd4c7;
-    --v73-accent: #aa3450;
-    --v73-accent2: #a83d2b;
-    --sf-ceu: #ffd9cd;
+    --v73-bg: #fff4f6;
+    --v73-surface: #fffefe;
+    --v73-surface2: #ffe2eb;
+    --v73-ink: #411c33;
+    --v73-muted: #76445a;
+    --v73-line: #f5c2d4;
+    --v73-accent: #ad1954;
+    --v73-accent2: #a63329;
+    --sf-ceu: #ffd3e1;
     --sf-horizonte: #fff3b1;
     --sf-nuvem: #fffaeda8;
     --sf-longe: #f6b488;
@@ -76,15 +76,15 @@ html[data-paisagem="jardim"] {
     --sf-folha: #518450;
 }
 html[data-paisagem="jardim"][data-theme="dark"] {
-    --v73-bg: #21141f;
-    --v73-surface: #352231;
-    --v73-surface2: #492e3d;
-    --v73-ink: #fff3ed;
-    --v73-muted: #e6c2c7;
-    --v73-line: #684555;
-    --v73-accent: #ffa6b2;
-    --v73-accent2: #ffc086;
-    --sf-ceu: #432542;
+    --v73-bg: #211125;
+    --v73-surface: #351b32;
+    --v73-surface2: #4d243c;
+    --v73-ink: #fff4f8;
+    --v73-muted: #edc0d1;
+    --v73-line: #70344e;
+    --v73-accent: #ff81aa;
+    --v73-accent2: #ffa38b;
+    --sf-ceu: #4a1c40;
     --sf-horizonte: #c65c70;
     --sf-nuvem: #ffb8a324;
     --sf-longe: #873b65;
@@ -95,15 +95,15 @@ html[data-paisagem="jardim"][data-theme="dark"] {
     --sf-folha: #42746a;
 }
 html[data-paisagem="orbita"] {
-    --v73-bg: #f2f1ff;
-    --v73-surface: #fefeff;
-    --v73-surface2: #e9e6fc;
-    --v73-ink: #231c48;
-    --v73-muted: #5e567c;
-    --v73-line: #d9d4f4;
-    --v73-accent: #6241b1;
-    --v73-accent2: #414aa9;
-    --sf-ceu: #d6ccff;
+    --v73-bg: #f4f4ff;
+    --v73-surface: #ffffff;
+    --v73-surface2: #e7e6ff;
+    --v73-ink: #1c1948;
+    --v73-muted: #504e7e;
+    --v73-line: #ceccfa;
+    --v73-accent: #4934bf;
+    --v73-accent2: #2843b9;
+    --sf-ceu: #d6d7ff;
     --sf-horizonte: #ac9ceb;
     --sf-longe: #e4ccff;
     --sf-morro: #f9d9f4;
@@ -112,15 +112,15 @@ html[data-paisagem="orbita"] {
     --sf-anel: #fff9eb;
 }
 html[data-paisagem="orbita"][data-theme="dark"] {
-    --v73-bg: #111027;
-    --v73-surface: #201e40;
-    --v73-surface2: #302d55;
-    --v73-ink: #f6f2ff;
-    --v73-muted: #c6c1e6;
-    --v73-line: #47416c;
-    --v73-accent: #d8b6ff;
-    --v73-accent2: #a8bcff;
-    --sf-ceu: #292251;
+    --v73-bg: #0d1030;
+    --v73-surface: #1a1c46;
+    --v73-surface2: #2d295b;
+    --v73-ink: #f6f4ff;
+    --v73-muted: #c6c7ef;
+    --v73-line: #46467d;
+    --v73-accent: #bc9dff;
+    --v73-accent2: #90b8ff;
+    --sf-ceu: #262456;
     --sf-horizonte: #514190;
     --sf-longe: #8354b2;
     --sf-morro: #6855bb;
@@ -685,4 +685,56 @@ html[data-theme] body #cabecalho-topo-usuario .header-logo-container span {lette
     #secao-calendario .acoes-agenda > * {flex-basis:100%}
     html body #barra-navegacao-principal .bottom-nav-list {padding-inline:3px !important;gap:0 !important}
     html body #barra-navegacao-principal .bottom-nav-item {min-width:0 !important;flex:1 1 0 !important;padding-inline:0 !important}
+}
+
+/* A marca mantém as três cores em todas as paisagens. */
+.marca-pessoal {display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:-.045em;gap:.04em}
+#tela-login .marca-pessoal img {width:1.58em;height:1.58em}
+html[data-theme] body #cabecalho-topo-usuario .header-logo-container .marca-pessoal {font-size:clamp(17px,5vw,23px);line-height:1;color:var(--v73-ink)}
+html[data-theme] body #cabecalho-topo-usuario .header-logo-container .marca-pessoal img {width:1.8em!important;height:1.8em!important;filter:none!important}
+.sf-opcoes [data-escolher-paisagem=lagoa]{--amostra:linear-gradient(100deg,#17f4de,#00c5d3)}
+.sf-opcoes [data-escolher-paisagem=jardim]{--amostra:linear-gradient(100deg,#ff548c,#ffa08d)}
+.sf-opcoes [data-escolher-paisagem=orbita]{--amostra:linear-gradient(100deg,#475aff,#af59fa)}
+#suiri-aparencia .sf-opcoes button::before{content:"";height:5px;width:52%;background:var(--amostra);border-radius:8px}
+html[data-paisagem][data-theme] body #cabecalho-topo-usuario #metas-diarias :is(span,b,strong){color:var(--v73-ink)!important}
+html[data-paisagem] body #secao-inicio .atalho-missoes button,
+html[data-paisagem] body #barra-navegacao-principal [data-tela=inicio] svg,
+html[data-paisagem] body #painel-adulto-container .missao-vencida button:first-child,
+html[data-paisagem] body #painel-adulto-container #secao-inicio .dia-grupo .dia-item>div button:first-child:not(:only-child){
+ background:var(--sf-gradiente)!important;color:var(--v73-contrast)!important
+}
+
+/* Luz difusa das três faixas da marca. Os tons de texto e de progresso
+   continuam independentes do preenchimento dos botões. */
+html[data-theme=light][data-paisagem=lagoa] {
+    --luz-a:#65f1d9; --luz-b:#70dafa;
+}
+html[data-theme=light][data-paisagem=jardim] {
+    --luz-a:#ff92bb; --luz-b:#ffb390;
+}
+html[data-theme=light][data-paisagem=orbita] {
+    --luz-a:#99afff; --luz-b:#d6a1ff;
+}
+html[data-theme=light][data-paisagem] body:not(.modo-kids-ativo) {
+    --luz-acao:linear-gradient(115deg,var(--luz-a),var(--luz-b));
+    --luz-ceu:linear-gradient(180deg,transparent 25%,var(--sf-ceu)),
+        linear-gradient(110deg,color-mix(in srgb,var(--luz-a) 42%,white),color-mix(in srgb,var(--luz-b) 50%,white));
+    background:linear-gradient(145deg,color-mix(in srgb,var(--luz-a) 21%,white),var(--v73-bg) 49%,color-mix(in srgb,var(--luz-b) 18%,white))!important;
+}
+html[data-theme=light][data-paisagem] body:not(.modo-kids-ativo) #cabecalho-topo-usuario .amanhecer,
+html[data-theme=light][data-paisagem] body:not(.modo-kids-ativo) #tela-login .sf-boas-vindas {
+    background:var(--luz-ceu)!important;
+}
+html[data-theme=light][data-paisagem] body #tela-login .sf-boas-vindas :is(h1,#lbl-subtitulo-login) {
+    background:transparent!important;
+}
+html[data-theme=light][data-paisagem] body:not(.modo-kids-ativo) :is(.btn-principal,.suiri-download-android-link,#tela-login .btn-sucesso),
+html[data-theme=light][data-paisagem] body #suiri-aparencia .sf-opcoes [aria-pressed=true],
+html[data-theme=light][data-paisagem] body #barra-navegacao-principal [data-tela=inicio] svg,
+html[data-theme=light][data-paisagem] body #bloco-pessoal #salvar-nota,
+html[data-theme=light][data-paisagem] body #painel-adulto-container .missao-vencida button:first-child,
+html[data-theme=light][data-paisagem] body #painel-adulto-container #secao-inicio :is(.atalho-missoes button,#roteiro .dia-missao button,.dia-grupo .dia-item>div button:first-child:not(:only-child)) {
+    background:var(--luz-acao)!important;
+    color:var(--v73-ink)!important;
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v73-accent) 15%,transparent)!important;
 }
