@@ -1,7 +1,7 @@
 {
-  "name": "Suiri Gestão Familiar",
-  "short_name": "Suiri",
-  "description": "Gestão financeira, mercado e missões da família",
+  "name": "Suíri Vida em Equilíbrio",
+  "short_name": "Suíri",
+  "description": "Rotina, agenda, finanças e cuidados pessoais com modo Kids integrado.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#000000",

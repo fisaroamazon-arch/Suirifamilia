@@ -1,6 +1,6 @@
 (()=>{
  const labels=[
- ["Gestão Familiar", "Family management", "Gestión familiar", "Gestion familiale"],
+ ["(Acesso pela conta do adulto)", "(Access through the adult’s account)", "(Acceso desde la cuenta del adulto)", "(Accès via le compte adulte)"],
  ["Trocar usuário", "Switch user", "Cambiar usuario", "Changer de profil"],
  ["Espaço Mulher", "Women's space", "Espacio femenino", "Espace féminin"],
  ["Espaço Masculino", "Men's space", "Espacio masculino", "Espace masculin"],

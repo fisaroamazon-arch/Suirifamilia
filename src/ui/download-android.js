@@ -19,7 +19,7 @@
 
     const versaoInterface = document.getElementById('suiri-versao-interface');
     if (versaoInterface && window.Suiri?.version) {
-        versaoInterface.textContent = `Suiri Família ${window.Suiri.version}`;
+        versaoInterface.textContent = `Suíri Vida em Equilíbrio ${window.Suiri.version}`;
     }
 
     function compararVersoes(a, b) {
@@ -72,7 +72,7 @@
                 ? `Baixar atualização Android ${versao}` : `Baixar APK Android ${versao}`;
             if (reinstalacao) {
                 const aviso = android
-                    ? 'Baixe o APK pelo navegador. Depois desinstale o Suíri Família antigo, instale o novo e entre com a mesma conta.'
+                    ? 'Baixe o APK pelo navegador. Depois desinstale a versão antiga do Suíri, instale o novo e entre com a mesma conta.'
                     : `Se você já tem a versão ${reinstalarAte} ou anterior, baixe o APK e desinstale a versão antiga antes de instalar.`;
                 status.textContent = [atual, aviso].filter(Boolean).join(' ');
                 continue;

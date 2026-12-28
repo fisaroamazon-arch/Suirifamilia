@@ -346,7 +346,7 @@ public final class MainActivity extends Activity {
             Uri arquivo = Uri.parse(SITE + "downloads/suiri-familia.apk").buildUpon().appendQueryParameter("v", versao).build();
             String nome = "suiri-familia-" + versao + "-" + System.currentTimeMillis() + ".apk";
             DownloadManager.Request pedido = new DownloadManager.Request(arquivo)
-                    .setTitle("Suiri Família " + versao)
+                    .setTitle("Suíri Vida em Equilíbrio " + versao)
                     .setDescription("Atualização do aplicativo")
                     .setMimeType("application/vnd.android.package-archive")
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
@@ -408,7 +408,7 @@ public final class MainActivity extends Activity {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         manager.notify(1, new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.suiri_notificacao)
-                .setContentTitle("Suiri Família").setContentText("Confira os lembretes de hoje no aplicativo.")
+                .setContentTitle("Suíri Vida em Equilíbrio").setContentText("Confira os lembretes de hoje no aplicativo.")
                 .setContentIntent(open).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).build());
         getPreferences(MODE_PRIVATE).edit().putString("last_reminder", today).apply();
     }
@@ -671,7 +671,7 @@ public final class MainActivity extends Activity {
                 pdfToSave = pdf;
                 startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType(exportandoImagem ? "image/png" : "application/pdf")
-                    .putExtra(Intent.EXTRA_TITLE, exportandoImagem ? "meu-desenho-suiri.png" : "Suiri_Familia_" + LocalDate.now() + ".pdf"), SAVE_PDF);
+                    .putExtra(Intent.EXTRA_TITLE, exportandoImagem ? "meu-desenho-suiri.png" : "Suiri_Vida_em_Equilibrio_" + LocalDate.now() + ".pdf"), SAVE_PDF);
             } catch (Exception error) {
                 pdfToSave = null;
                 finishPdfRead("Não foi possível abrir o seletor de arquivos para o PDF.");
