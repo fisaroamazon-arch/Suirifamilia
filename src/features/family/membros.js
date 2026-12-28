@@ -433,13 +433,8 @@ window.salvarNovoFamiliar = async function() {
         if (!email || !email.includes('@')) return window.mostrarToast("Informe um e-mail válido para acesso do familiar.", "erro");
         if (!senha || senha.length < 6) return window.mostrarToast("A senha deve ter pelo menos 6 dígitos.", "erro");
     } else {
-        if (!email) {
-            const hashAleatorio = Math.random().toString(36).substring(2, 8);
-            email = `kids_${Date.now()}_${hashAleatorio}@suirifamilia.app`;
-        }
-        if (!senha || senha.length < 6) {
-            senha = 'kids_' + Math.random().toString(36).substring(2, 10);
-        }
+        email = null;
+        senha = null;
     }
 
     const cpfLimpo = cpf ? cpf.replace(/\D/g, '') : null;
@@ -451,7 +446,7 @@ window.salvarNovoFamiliar = async function() {
         const supabaseUrl = window.SUPABASE_URL || cli.supabaseUrl || window.supabaseUrl;
         const supabaseKey = window.SUPABASE_KEY || cli.supabaseKey || window.supabaseKey;
 
-        if (supabaseUrl && supabaseKey && window.supabase && typeof window.supabase.createClient === 'function') {
+        if (!ehKids && supabaseUrl && supabaseKey && window.supabase && typeof window.supabase.createClient === 'function') {
             try {
                 const memStorage = {};
                 const authTempClient = window.supabase.createClient(supabaseUrl, supabaseKey, {

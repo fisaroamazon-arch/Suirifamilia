@@ -19,3 +19,6 @@ html[data-theme] body :is(.container-homem,.container-mulher) :is(button,a,[role
 html[data-theme] body :is(.container-homem,.container-mulher) :is(.btn-principal,.btn-sucesso){box-shadow:0 5px 14px color-mix(in srgb,var(--v73-accent) 20%,transparent)!important}
 @media(hover:hover){html[data-theme] body :is(.container-homem,.container-mulher) .cartao-geral:hover{transform:translateY(-2px);box-shadow:0 12px 28px color-mix(in srgb,var(--v73-ink,#19372e) 10%,transparent)!important}}
 @media(prefers-reduced-motion:reduce){html[data-theme] body :is(.container-homem,.container-mulher) .cartao-geral{transition:none!important;animation:none!important}}
+[data-google][hidden],#bio[hidden]{display:none!important}
+[data-google],#bio{width:100%;margin:8px 0;padding:12px}
+[data-idioma]{width:auto;min-height:44px}

@@ -15,6 +15,7 @@ const SUPABASE_KEY = window.SuiriConfig.supabasePublishableKey;
 var cliente = (typeof window.supabase !== 'undefined' && window.supabase.createClient && SUPABASE_URL.startsWith('http'))
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
         auth: {
+            flowType: 'pkce',
             persistSession: true,
             autoRefreshToken: true,
             detectSessionInUrl: true,
@@ -715,11 +716,16 @@ window.aplicarRegrasPerfilKidsOuAdulto = function(inicializando = false) {
 window.iniciarAppFamilia = async function() {
     return Suiri.once('bootstrap-family',async()=>{
         if(!window.usuarioAtual||!cliente)return false;
+        await window.SuiriConta?.preparar(window.usuarioAtual);
         const {data:membro,error}=await cliente.from('membros').select('*').eq('id',window.usuarioAtual.id).maybeSingle();
         if(error)throw error;
         let membroAuth=membro;
         if(!membroAuth){
             const cadastro=window.usuarioAtual.user_metadata?.suiri_cadastro;
+            if(!cadastro && window.SuiriConta && window.usuarioAtual.app_metadata?.providers?.includes('google')){
+                window.SuiriConta.completar(window.usuarioAtual);
+                return false;
+            }
             if(!cadastro)throw new Error('Seu acesso ainda não possui um perfil familiar. Solicite o vínculo ao administrador do lar.');
             const r=await cliente.rpc('suiri_criar_familia_v7',{p_payload:cadastro});
             if(r.error){if(['42883','PGRST202'].includes(r.error.code))throw new Error('Execute supabase/02_ATUALIZAR_V7.sql para concluir o cadastro.');throw r.error;}
