@@ -616,6 +616,7 @@ window.aplicarRegrasPerfilKidsOuAdulto = function(inicializando = false) {
     window.SuiriJornada?.sessao();
     window.SuiriMedicamentos?.sessao();
     window.SuiriRotina?.perfil();
+    window.SuiriPainel?.perfil();
     window.SuiriAlertasAndroid?.sincronizarPerfil();
 
     const telaKids = document.getElementById('tela-kids-exclusiva');
@@ -1001,6 +1002,7 @@ if(cliente?.auth?.onAuthStateChange)cliente.auth.onAuthStateChange((event,sessio
     if(event==='PASSWORD_RECOVERY')setTimeout(()=>Suiri.openModal('modal-suiri-nova-senha'),0);
     if(event==='SIGNED_IN'&&window.usuarioAtual?.id&&session?.user?.id!==window.usuarioAtual.id)setTimeout(()=>location.reload(),0);
     if(event==='SIGNED_OUT'){
+        window.SuiriPainel?.limpar();
         window.SuiriMedicamentos?.clearLocal();
         window.usuarioAtual=null;window.perfilAtual=null;window.familiaAtualId=null;
         for(const k of ['suiri_perfil_ativo','suiri_familia_ativa','suiri_membros_ativos'])localStorage.removeItem(k);

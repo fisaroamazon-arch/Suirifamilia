@@ -46,6 +46,7 @@
     <link rel="stylesheet" href="styles/visual-v77.css?v=8b8e37948a3b">
     <link rel="stylesheet" href="styles/temas-familia.css?v=011c41747bb0">
     <link rel="stylesheet" href="styles/rotina.css?v=dd14eb1998a4">
+<link rel="stylesheet" href="styles/painel-dia.css?v=8c860dca5dff">
 </head>
 <body>
 
@@ -180,6 +181,12 @@
                     <section class="rotina-dia" aria-labelledby="rotina-data">
                         <button type="button" class="med-atalho" data-med-open="hoje" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos de hoje</strong><small></small></span></button>
                         <div id="roteiro" hidden></div>
+                        <div id="meu-painel" hidden>
+                            <div id="dia-agenda"></div>
+                            <div id="dia-financas"></div>
+                            <div id="dia-ciclo"></div>
+                            <div><button type="button" id="abrir-notas">Minhas notas</button><div id="dia-fixadas"></div></div>
+                        </div>
                         <progress id="rotina-progresso" aria-label="Missões concluídas no filtro atual" hidden></progress>
                         <nav aria-label="Ações do dia" class="rotina-acoes">
                             <button type="button" id="rotina-agenda" aria-label="Agenda de hoje"><img alt="" src="assets/icons-modern/icone-calendario.svg">Agenda<small></small></button>
@@ -1827,7 +1834,7 @@
     <!-- Scripts Modulares -->
     <script src="src/ui/idiomas.js?v=9e5c31f42fe2"></script>
     <script src="src/core/conta.js?v=0ab69214dd7b"></script>
-    <script src="src/core/session.js?v=b8fd42085137"></script>
+    <script src="src/core/session.js?v=2fbecd0f88ee"></script>
 <script src="src/core/offline.js?v=63b990511789"></script>
     <script src="src/ui/icons.js?v=8be3e6f08036"></script>
     <script src="src/features/rewards/gamificacao.js?v=916057bb2471"></script>
@@ -1865,7 +1872,7 @@
     <script src="src/features/missions/sugestoes.js?v=633f2cd129e1"></script>
 <script src="src/services/operations.js?v=9501c88593fa"></script>
 <script src="src/core/personal-state.js?v=b042ebb3c4b6"></script>
-<script src="src/core/navigation.js?v=3445efc1ecad"></script>
+<script src="src/core/navigation.js?v=ba320ee4a0bd"></script>
 
     <script src="src/pages/profile-menu.js?v=149adf7a2036"></script>
 
@@ -1884,5 +1891,15 @@
     <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
     <script src="src/features/personal/medicamentos.js?v=b516de76e6f5"></script>
     <script src="src/ui/rotina.js?v=52bf2ca3fa98"></script>
+<dialog id="bloco-pessoal" aria-labelledby="notas-titulo">
+ <div class="dia-flex"><strong id="notas-titulo">Notas pessoais</strong><button id="fechar-notas">Fechar</button></div>
+ <textarea id="texto-nota" rows="5" maxlength="8000" placeholder="Escreva uma ideia ou lembrete…" aria-label="Texto da nota"></textarea>
+ <label><input type="checkbox" id="nota-fixa"> Fixar no início</label>
+ <div class="dia-flex"><button id="nova-nota">+ Nova</button><button id="apagar-nota" hidden>Excluir</button><button id="salvar-nota">Salvar</button></div>
+ <p id="erro-nota" role="status"></p>
+ <input type="search" id="busca-nota" aria-label="Buscar notas" placeholder="Buscar notas">
+ <div id="lista-notas"></div>
+</dialog>
+<script src="src/ui/painel-dia.js?v=947a35126bd9"></script>
 </body>
 </html>
