@@ -4,5 +4,7 @@ node_modules/
 .env.*
 
 android/build/
+android/.gradle/
+android/app/build/
 
 supabase/.temp/

@@ -1,0 +1,21 @@
+/* Suíri 7.7 — uma camada visual comum ao site e ao app Android. */
+:root{--ui-radius-card:22px;--ui-radius-control:13px;--ui-space-section:clamp(16px,3.5vw,24px)}
+html[data-theme] body .cartao-geral,
+html[data-theme] body :is(.container-homem,.container-mulher) .cartao-geral{
+  background:var(--v73-surface,var(--pastel-card,#fff))!important;
+  border:1px solid var(--v73-line,var(--suiri-border,#d8e1dc))!important;
+  border-radius:var(--ui-radius-card)!important;
+  box-shadow:0 8px 24px color-mix(in srgb,var(--v73-ink,#19372e) 7%,transparent)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s ease,border-color .22s ease!important;
+}
+html[data-theme] body :is(.container-homem,.container-mulher) .cartao-geral:active{transform:translateY(1px)!important;box-shadow:0 3px 12px color-mix(in srgb,var(--v73-ink,#19372e) 8%,transparent)!important}
+html[data-theme] body :is(.container-homem,.container-mulher) .cartao-geral :is(.cartao-geral,.bloco-integrado){background:transparent!important;box-shadow:none!important;border-color:color-mix(in srgb,var(--v73-line) 65%,transparent)!important}
+html[data-theme] body :is(.container-homem,.container-mulher) :is(h1,h2,h3){letter-spacing:-.025em;line-height:1.2}
+html[data-theme] body :is(.container-homem,.container-mulher) :is(h2,h3){margin-block:0 10px}
+html[data-theme] body :is(.container-homem,.container-mulher) :is(p,.suiri-hint,small){line-height:1.5}
+html[data-theme] body :is(.container-homem,.container-mulher) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:var(--ui-radius-control)!important}
+html[data-theme] body :is(.container-homem,.container-mulher) :is(button,a,[role=button]):focus-visible{outline:3px solid color-mix(in srgb,var(--v73-accent) 60%,white)!important;outline-offset:3px!important}
+html[data-theme] body :is(.container-homem,.container-mulher) :is(.btn-principal,.btn-sucesso){box-shadow:0 5px 14px color-mix(in srgb,var(--v73-accent) 20%,transparent)!important}
+@media(hover:hover){html[data-theme] body :is(.container-homem,.container-mulher) .cartao-geral:hover{transform:translateY(-2px);box-shadow:0 12px 28px color-mix(in srgb,var(--v73-ink,#19372e) 10%,transparent)!important}}
+@media(prefers-reduced-motion:reduce){html[data-theme] body :is(.container-homem,.container-mulher) .cartao-geral{transition:none!important;animation:none!important}}

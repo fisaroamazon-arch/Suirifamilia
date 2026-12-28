@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+def signingFile = System.getenv('SUIRI_ANDROID_KEYSTORE')
+
+android {
+    namespace 'br.com.suirifamilia.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'br.com.suirifamilia.app'
+        minSdk 26
+        targetSdk 36
+        versionCode 16
+        versionName '1.0.16'
+    }
+
+    signingConfigs {
+        if (signingFile) {
+            release {
+                storeFile file(signingFile)
+                storeType 'PKCS12'
+                storePassword System.getenv('SUIRI_ANDROID_STORE_PASSWORD')
+                keyAlias System.getenv('SUIRI_ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('SUIRI_ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingFile) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

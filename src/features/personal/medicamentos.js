@@ -159,10 +159,27 @@ function button(l,action,cls=''){return '<button type="button" class="'+cls+'" d
 function go(v){if(!priv())return;view=v;targetDose=null;render();}
 function doseCard(d,logs){
  const st=A.estado(d,logs), reg=logs.get(d.tratamento+'|'+d.chave);
- return '<article class="med-dose" data-status="'+st+'"><div><strong>'+esc(d.nome)+'</strong><small>'+esc(d.hora)+' · '+esc(d.dose||'Dose prescrita')+(d.agenda.fuso!==zone?' · '+esc(d.agenda.fuso):'')+'</small><span class="med-state">'+labels[st]+(reg?.ingerido_em?' às '+esc(A.local(Date.parse(reg.ingerido_em),d.agenda.fuso).hora):'')+'</span></div>'+button(st==='programada'?'Registrar':'Editar','dose','med-edit')+'</article>';
+ const actions=d.ms>Date.now()&&st==='programada'
+  ?'<span class="med-state">Programada</span>'
+  :'<div class="med-dose-actions"><button type="button" class="med-taken" data-act="dose-taken">Tomei</button><button type="button" class="med-not-taken" data-act="dose-not-taken">Não tomei</button></div>';
+ return '<article class="med-dose" data-status="'+st+'"><div><strong>'+esc(d.nome)+'</strong><small>'+esc(d.hora)+' · '+esc(d.dose||'Dose prescrita')+(d.agenda.fuso!==zone?' · '+esc(d.agenda.fuso):'')+'</small><span class="med-state">'+labels[st]+(reg?.ingerido_em?' às '+esc(A.local(Date.parse(reg.ingerido_em),d.agenda.fuso).hora):'')+'</span></div>'+actions+'</article>';
 }
 function wireDoses(list){
- modal.querySelectorAll('[data-act="dose"]').forEach((el,i)=>el.onclick=()=>editDose(list[i]));
+ modal.querySelectorAll('.med-dose').forEach((card,i)=>{
+  const d=list[i];if(!d)return;
+  card.querySelector('[data-act="dose-taken"]')?.addEventListener('click',()=>registrarDose(d,'ingerida'));
+  card.querySelector('[data-act="dose-not-taken"]')?.addEventListener('click',()=>registrarDose(d,'nao_ingerida'));
+ });
+}
+function registrarDose(d,st){
+ if(!priv())return;
+ if(d.ms>Date.now()&&st==='nao_ingerida'){show('Este horário ainda é futuro.','erro');return;}
+ try{
+  const n=now();
+  queue('registros',{id:id(),usuario_id:owner,tratamento_id:d.tratamento,chave:d.chave,previsto_em:d.iso,ingerido_em:st==='ingerida'?n:null,estado:st,alterado_em:n});
+  show(st==='ingerida'?'Dose registrada como tomada.':'Dose registrada como não tomada.');
+  render();refreshCalendar();
+ }catch(e){show(e.message,'erro');}
 }
 function render(){
  if(!priv()){close();return;}

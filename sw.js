@@ -1,11 +1,12 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-lagoa-v2';
+const CACHE='suiri-family-lagoa-v3';
 const SHELL=[
   "./styles/rotina.css?v=dd14eb1998a4",
   "./src/ui/rotina.js?v=52bf2ca3fa98",
   "./src/features/personal/medicamentos-agenda.js?v=b1a990258a40",
-  "./src/features/personal/medicamentos.js?v=bfbdbd06d4f2",
-  "./styles/medicamentos.css?v=9e0c55f4f590",
+  "./src/features/personal/medicamentos.js?v=684033426cd4",
+  "./styles/medicamentos.css?v=c3b7f43b666e",
+  "./styles/visual-v77.css?v=cc1065bc75cf",
   "./src/features/personal/jornada-familia.js?v=a71bd0a8ee00",
   "./src/features/personal/jornada.js?v=513f9fffd613",
   "./src/features/personal/jornada-metricas.js?v=89181f578425",
