@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - codex/familia-medicamentos-visual-7.7
+      - codex/vida-em-equilibrio-19
 
 permissions:
   contents: read
@@ -65,14 +65,18 @@ jobs:
           [[ "$actual" == "$SUIRI_ANDROID_CERT_SHA256" ]] || { echo '::error::A chave não corresponde ao certificado cadastrado'; exit 1; }
           gradle -p android --no-daemon --console=plain :app:bundleRelease :app:assembleRelease
           mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release.apk dist/Suiri-1.0.18.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs dist/Suiri-1.0.18.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-1.0.18.aab
-          jarsigner -verify -certs dist/Suiri-1.0.18.aab
-          sha256sum dist/Suiri-1.0.18.aab dist/Suiri-1.0.18.apk | tee dist/Suiri-1.0.18.sha256
+          cp android/app/build/outputs/apk/release/app-release.apk dist/Suiri-Vida-em-Equilibrio-1.0.19.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs dist/Suiri-Vida-em-Equilibrio-1.0.19.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-Vida-em-Equilibrio-1.0.19.aab
+          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          "$aapt" dump badging dist/*.apk > "$RUNNER_TEMP/badging.txt"
+          grep -F "application-label:'Suíri Vida em Equilíbrio'" "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='br.com.suirifamilia.app' versionCode='19' versionName='1.0.19'" "$RUNNER_TEMP/badging.txt"
+          jarsigner -verify -certs dist/Suiri-Vida-em-Equilibrio-1.0.19.aab
+          sha256sum dist/Suiri-Vida-em-Equilibrio-1.0.19.aab dist/Suiri-Vida-em-Equilibrio-1.0.19.apk | tee dist/Suiri-Vida-em-Equilibrio-1.0.19.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Suiri-1.0.18-AAB
+          name: Suiri-Vida-em-Equilibrio-1.0.19-AAB
           path: dist/*
           retention-days: 7
           if-no-files-found: error

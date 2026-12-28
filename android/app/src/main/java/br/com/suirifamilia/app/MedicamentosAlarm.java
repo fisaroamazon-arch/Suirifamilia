@@ -103,7 +103,7 @@ public final class MedicamentosAlarm extends BroadcastReceiver {
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi=PendingIntent.getActivity(c,ID,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         nm.notify(ID,new Notification.Builder(c,CHANNEL).setSmallIcon(R.drawable.suiri_notificacao)
-            .setContentTitle("Suíri Família").setContentText("Você tem um lembrete de cuidado. Confira no aplicativo.")
+            .setContentTitle("Suíri Vida em Equilíbrio").setContentText("Você tem um lembrete de cuidado. Confira no aplicativo.")
             .setVisibility(Notification.VISIBILITY_PRIVATE).setAutoCancel(true).setContentIntent(pi).build());
     }
 }

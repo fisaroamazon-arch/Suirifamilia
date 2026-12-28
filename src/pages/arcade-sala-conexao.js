@@ -10,7 +10,7 @@ window.ConexaoArcade = (() => {
             auth: {detectSessionInUrl: false}
         });
         const {data: {session}} = await cliente.auth.getSession();
-        if (!session) throw new Error('Entre na sua conta do Suíri Família para jogar online.');
+        if (!session) throw new Error('Entre na sua conta do Suíri Vida em Equilíbrio para jogar online.');
         const {data, error} = await cliente.from('membros').select('familia_id').eq('id', session.user.id).maybeSingle();
         if (error || !/^[0-9a-f-]{36}$/.test(data?.familia_id || '')) {
             throw new Error('Não foi possível confirmar a família da sua conta.');

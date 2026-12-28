@@ -1,4 +1,4 @@
-/* Suiri Família 7.0 · domínio extraído de app-painel.js. */
+/* Suíri Vida em Equilíbrio 7.0 · domínio extraído de app-painel.js. */
 window.abrirModalNotificacoesGerais = async function() {
     if (await window.atualizarNotificacoesGeraisPainel() === false) {
         window.mostrarToast("Não foi possível atualizar o quadro de notificações.", "erro");
@@ -277,7 +277,7 @@ window.exibirLembreteAgenda = async function(familia, dia) {
         if (localStorage.getItem(chave) === dia) return;
         localStorage.setItem(chave, dia);
         try {
-            await registro.showNotification('Suiri Família', {
+            await registro.showNotification('Suíri Vida em Equilíbrio', {
                 body: 'Confira os lembretes de hoje no aplicativo.',
                 icon: './assets/images/icone.jpg',
                 tag: 'suiri-agenda',
