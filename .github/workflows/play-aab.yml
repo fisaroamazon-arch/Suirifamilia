@@ -2,9 +2,6 @@ name: Preparar APK e AAB Suíri
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - codex/vida-em-equilibrio-19
 
 permissions:
   contents: read
