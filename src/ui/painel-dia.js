@@ -145,6 +145,7 @@ async function atualizar(){
  if(user!==uid)limpar();
  if(!user||!window.cliente)return;
  uid=user;root.hidden=false;
+ window.SuiriMedicamentos?.dosesNoPainel?.();
  const v=++versao,dia=ultimoDia=S.today(),familia=window.familiaAtualId;
  const ok=()=>v===versao&&user===dono()&&familia===window.familiaAtualId;
  async function carregar(id,fn){
@@ -171,7 +172,7 @@ async function atualizar(){
   const r=await cliente.from('compromissos_familia').select('*').eq('familia_id',familia).eq('data_evento',dia);
   if(ok()){
    const eventos=check(r).filter(e=>e.data_evento===dia);
-   window.SuiriRotina?.agenda(+dia.slice(0,4),+dia.slice(5,7)-1,eventos);
+   window.SuiriRotina?.agenda(+dia.slice(0,4),+dia.slice(5,7)-1,eventos,true);
    $('dia-agenda').textContent=eventos.length?'':'Sem compromissos na agenda de hoje.';
   }
  });
@@ -179,5 +180,5 @@ async function atualizar(){
 window.SuiriPainel={atualizar,limpar,perfil(){if(uid!==dono())limpar();if(dono()&&window.usuarioAtual?.id)atualizar()}};
 document.addEventListener('suiri:session-ready',()=>{if(!uid)atualizar()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dono())atualizar()});
-setInterval(()=>{if(!document.hidden&&dono()&&ultimoDia!==S.today())atualizar()},60000);
+setInterval(()=>{if(document.hidden||!dono())return;if(ultimoDia!==S.today())atualizar();else window.SuiriMedicamentos?.dosesNoPainel?.()},60000);
 })();

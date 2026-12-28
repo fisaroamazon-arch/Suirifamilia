@@ -99,6 +99,7 @@ window.adicionarNovaMissao = async function() {
         status: 'pendente',
         xp_recompensa: xpPadrao,
         recorrencia_tipo: recorrenciaTipo,
+        data_limite: document.getElementById('input-nova-missao-data-limite')?.value || null,
         horario_limite: horaLimite,
         horario_reinicio: horaReinicio.length === 5 ? horaReinicio + ':00' : horaReinicio,
         atribuido_a: atribuidoA,
@@ -125,6 +126,7 @@ window.adicionarNovaMissao = async function() {
     }
 
     if (inTitulo) inTitulo.value = '';
+    document.getElementById('input-nova-missao-data-limite').value = '';
     if (inHoraLimite) inHoraLimite.value = '';
     if (inputEmoji) inputEmoji.value = '';
     
@@ -228,6 +230,7 @@ window.renderizarMissoesTela = function() {
         const euFalhei = falhadosArray.includes(meuId) || (missao.status === 'falhou' && !ehColetiva);
         const concluida = euJaFiz || (missao.status === 'concluida' && !ehColetiva);
         const falhada = euFalhei;
+        const vencida = !concluida && window.prazoMissaoVencido(missao);
 
         const prioCor = missao.prioridade === 1 ? '#f43f5e' : (missao.prioridade === 2 ? '#f97316' : '#10b981');
         const prioTexto = missao.prioridade === 1 ? 'Urgente' : (missao.prioridade === 2 ? 'Importante' : 'Tranquilo');
@@ -239,7 +242,7 @@ window.renderizarMissoesTela = function() {
         if (missao.horario_limite) {
             const partes = missao.horario_limite.split(':');
             const limiteMin = (parseInt(partes[0], 10) * 60) + parseInt(partes[1], 10);
-            const atrasada = !concluida && !falhada && horaAtualMinutos > limiteMin;
+            const atrasada = !concluida && !falhada && (!missao.data_limite || missao.data_limite===window.hojeMissoes()) && horaAtualMinutos > limiteMin;
             badgeHorario = `
                 <span style="font-size:10.5px; font-weight:700; color:${atrasada ? '#e11d48' : '#64748b'}; display:inline-flex; align-items:center; gap:3px;">
                     ${obterIconeSeguro('relogio')}
@@ -343,7 +346,8 @@ window.renderizarMissoesTela = function() {
                         <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:${prioCor};" title="${prioTexto}"></span>
                         ${tagEscopo}
                         ${tagOfensiva}
-                        <span style="font-size:10.5px; color:#ea580c; background:#fff7ed; padding:2px 7px; border-radius:6px; font-weight:800; border:1px solid rgba(249,115,22,0.18);">+${missao.xp_recompensa || 20} XP</span>
+                        <span style="font-size:10.5px; color:#ea580c; background:#fff7ed; padding:2px 7px; border-radius:6px; font-weight:800; border:1px solid rgba(249,115,22,0.18);">${vencida?'0':'+'+(missao.xp_recompensa || 20)} XP</span>
+                        ${missao.data_limite?'<small>Até '+esc(missao.data_limite.split('-').reverse().join('/'))+'</small>':''}
                         ${badgeHorario}
                         ${badgeCumprido}
                     </div>
@@ -400,6 +404,28 @@ window.renderizarMissoesTela = function() {
             </div>
         `;
 
+        if (vencida) {
+            itemLinha.querySelectorAll('[data-missao-acao]').forEach(b=>b.remove());
+            itemLinha.querySelectorAll('input').forEach(b=>b.disabled=true);
+            const faixa=document.createElement('div');
+            faixa.className='missao-vencida';
+            faixa.textContent='Prazo encerrado';
+            if(podeEditarMissaoSuiri(missao)){
+                const tentar=document.createElement('button'), excluir=document.createElement('button');
+                tentar.type=excluir.type='button';
+                tentar.textContent='Tentar novamente';
+                tentar.onclick=()=>{
+                    window.iniciarEdicaoMissao(missao.id);
+                    const campo=document.getElementById('edit-missao-data-limite');
+                    campo.value=window.hojeMissoes();
+                    campo.focus();
+                };
+                excluir.textContent='Excluir missão';
+                excluir.onclick=()=>window.excluirMissao(missao.id);
+                faixa.append(tentar,excluir);
+            }
+            itemLinha.append(faixa);
+        }
         if (!podeOperarMissaoSuiri(missao)) {
             itemLinha.querySelectorAll('button[data-missao-acao]').forEach(b=>{b.disabled=true;b.title='Seu perfil não tem permissão para esta ação';b.setAttribute('aria-label','Seu perfil não tem permissão para esta ação');});
         }
@@ -409,15 +435,15 @@ window.renderizarMissoesTela = function() {
             totalConcluidas++;
         } else {
             wrapperPendentes.appendChild(itemLinha);
-            if (!falhada && missao.horario_limite) {
+            if (!falhada && missao.horario_limite && (!missao.data_limite || missao.data_limite===window.hojeMissoes() || missao.recorrencia_tipo&&missao.recorrencia_tipo!=='nenhuma'&&!vencida)) {
                 prazosDoDia.push({hora:missao.horario_limite.slice(0,5), titulo:missao.titulo, alvo:itemLinha});
             }
-            totalPendentes++;
+            if(!vencida) totalPendentes++;
         }
     });
 
     window.SuiriRotina?.progresso(totalConcluidas,totalPendentes+totalConcluidas,prazosDoDia);
-    if (totalPendentes > 0) {
+    if (wrapperPendentes.childElementCount) {
         container.appendChild(wrapperPendentes);
     } else {
         container.innerHTML = '<p class="status-texto" style="text-align:center; padding:20px 0; font-weight:600;">Todas as tarefas do dia foram concluídas! 🌟</p>';
@@ -507,6 +533,7 @@ window.iniciarEdicaoMissao = function(id) {
     else if (missao.atribuido_a) respSel = missao.atribuido_a;
     setVal('edit-missao-responsavel', respSel);
 
+    setVal('edit-missao-data-limite', missao.data_limite || '');
     setVal('edit-missao-horario-limite', missao.horario_limite ? missao.horario_limite.slice(0, 5) : '');
     setVal('edit-missao-horario-reinicio', missao.horario_reinicio ? missao.horario_reinicio.slice(0, 5) : '04:00');
 
@@ -573,6 +600,7 @@ window.salvarEdicaoMissao = () => Suiri.once('editar-missao', async () => {
         prioridade: prio,
         xp_recompensa: xp,
         recorrencia_tipo: recorrenciaTipo,
+        data_limite: document.getElementById('edit-missao-data-limite')?.value || null,
         horario_limite: horaLimite,
         horario_reinicio: horaReinicio.length === 5 ? horaReinicio + ':00' : horaReinicio
     };
@@ -609,6 +637,8 @@ window.salvarEdicaoMissao = () => Suiri.once('editar-missao', async () => {
 // reabrirMissaoDomestica está em src/services/operations.js.
 
 window.excluirMissao = async function(id) {
+    const alvo=cacheMissoes.find(m=>m.id===id);
+    if(!alvo || !podeEditarMissaoSuiri(alvo)) return;
     const confirmado = window.confirmarAcaoSuiri
         ? await window.confirmarAcaoSuiri("Tem certeza de que deseja confirmar a exclusão desta missão?")
         : confirm("Tem certeza de que deseja confirmar a exclusão desta missão?");
@@ -617,7 +647,9 @@ window.excluirMissao = async function(id) {
     const supabase = obterClienteSupabase();
     if (!supabase) return;
 
-    await supabase.from('missoes').delete().eq('id', id);
+    try {
+        Suiri.check(await supabase.from('missoes').delete().eq('id', id).eq('familia_id',window.familiaAtualId).select('id'),1);
+    } catch(error){ return Suiri.notifyError(error); }
     cacheMissoes = cacheMissoes.filter(m => m.id !== id);
     window.renderizarMissoesTela();
     window.carregarMissoesKidsExclusiva();

@@ -211,7 +211,7 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
    await w.carregarMissoesDoDia();
    const botao=d.querySelector('#lista-missoes-dia [data-missao-acao="complete"]');
    botao.click();await new Promise(resolve=>setTimeout(resolve,20));
-   const status=d.querySelector('#secao-inicio [data-missao-status]');
+   const status=d.querySelector('#secao-missoes [data-missao-status]');
    assert.equal(status.hidden,false);
    assert.equal(status.textContent,'Recusa no teste');
    assert.equal(botao.disabled,false);

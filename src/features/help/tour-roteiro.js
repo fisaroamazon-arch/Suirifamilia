@@ -133,14 +133,14 @@
         {titulo: 'Perfis e permissões', passos: [
             {tela: 'inicio', alvo: '.perfil-hero-info', titulo: 'Troque de perfil', texto: 'Toque na foto do cabeçalho para escolher outro perfil do lar.', depois: perfis, resultado: '#tour-perfil-lia'},
             {tela: 'inicio', alvo: '#tour-perfil-lia', titulo: 'Entre no espaço Kids', texto: 'A criança tem uma tela com a Vila, seus jogos e as suas missões.', antes: perfis, abrir: 'kids', resultado: '#chuiri-vila-titulo'},
-            abrir('inicio', aba('familia'), 'Gerencie a família', 'Abra Família para ver os membros. A adição e edição de perfis dependem das suas permissões.', 'familia', '#btn-novo-membro-familia'),
+            abrir('inicio', aba('familia'), 'Gerencie a família', 'Abra Configurações para ver os membros. A adição e edição de perfis dependem das suas permissões.', 'familia', '#btn-novo-membro-familia'),
             {tela: 'familia', alvo: '#btn-novo-membro-familia', titulo: 'Adicione um membro', texto: 'Escolha o tipo de perfil e confira as áreas a que a pessoa terá acesso antes de salvar.', depois: abrirModal('modal-cadastro-familiar'), resultado: '#modal-cadastro-familiar h3'}
         ]},
         {titulo: 'Missões, da criação à conclusão', passos: [
-            {tela: 'inicio', alvo: '#secao-inicio .btn-principal', titulo: 'Crie uma tarefa', texto: 'Em Início, toque em + Tarefa. Dê à missão um nome que diga o que precisa ser feito.', depois: tarefa, resultado: '#input-nova-missao-titulo'},
-            {tela: 'inicio', alvo: '#input-nova-missao-titulo', titulo: 'Escreva o nome', texto: 'Digite a tarefa. Use a prioridade para definir a recompensa em XP.', antes: tarefa, digitar: 'Organizar a mochila', resultado: '#select-nova-missao-prioridade'},
-            {tela: 'inicio', alvo: '#select-nova-missao-responsavel', titulo: 'Escolha quem vai fazer', texto: 'Escolha Casa para a família ou um perfil específico. Defina também quando a missão se repete.', antes: c => tarefa(c, true), depois: c => c.valor('#select-nova-missao-responsavel', 'lia'), resultado: '#select-nova-missao-responsavel'},
-            {tela: 'inicio', alvo: acao('adicionarLinhaSubitemCriacao'), titulo: 'Inclua um checklist', texto: 'Use + Subitem para dividir a missão em etapas. Confira tudo e toque em Confirmar Missão.', antes: c => tarefa(c, true),
+            {tela: 'missoes', alvo: '#secao-missoes .btn-principal', titulo: 'Crie uma tarefa', texto: 'Em Missões, toque em + Tarefa. Dê à missão um nome que diga o que precisa ser feito.', depois: tarefa, resultado: '#input-nova-missao-titulo'},
+            {tela: 'missoes', alvo: '#input-nova-missao-titulo', titulo: 'Escreva o nome', texto: 'Digite a tarefa. Use a prioridade para definir a recompensa em XP.', antes: tarefa, digitar: 'Organizar a mochila', resultado: '#select-nova-missao-prioridade'},
+            {tela: 'missoes', alvo: '#select-nova-missao-responsavel', titulo: 'Escolha quem vai fazer', texto: 'Escolha Casa para a família ou um perfil específico. Defina também quando a missão se repete.', antes: c => tarefa(c, true), depois: c => c.valor('#select-nova-missao-responsavel', 'lia'), resultado: '#select-nova-missao-responsavel'},
+            {tela: 'missoes', alvo: acao('adicionarLinhaSubitemCriacao'), titulo: 'Inclua um checklist', texto: 'Use + Subitem para dividir a missão em etapas. Confira tudo e toque em Confirmar Missão.', antes: c => tarefa(c, true),
                 depois: c => c.exemplo('#container-inputs-subitens-criacao', '<input value="Guardar os cadernos" aria-label="Subitem de exemplo">'), resultado: acao('adicionarNovaMissao')},
             {tela: 'kids', alvo: '#tour-missao-fiz', titulo: 'Marque como concluída', texto: 'Quando terminar, toque em Fiz. O XP aparece no perfil da criança.', antes: c => missaoKids(c), depois: c => missaoKids(c, true), resultado: '#lista-missoes-kids-container article'}
         ]},

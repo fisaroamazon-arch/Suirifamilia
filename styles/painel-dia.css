@@ -20,3 +20,24 @@
 #bloco-pessoal #apagar-nota{color:inherit}
 #bloco-pessoal input[type=checkbox]{width:auto}
 @media(min-width:760px){#meu-painel{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:30px}#dia-financas{grid-row:span 2}#dia-agenda{grid-column:1/-1}}
+html body #barra-navegacao-principal .bottom-nav-list{display:grid!important;grid-template-columns:1fr 1fr 1fr 1fr .96fr .82fr 1.22fr!important;width:100%!important;gap:0!important;padding-inline:3px!important;box-sizing:border-box}
+html[data-paisagem] body #barra-navegacao-principal .bottom-nav-list .bottom-nav-item{min-width:0!important;width:100%!important;padding-inline:0!important;gap:3px!important;min-height:55px}
+html[data-paisagem] body #barra-navegacao-principal .bottom-nav-list .bottom-nav-item span{font-size:clamp(9px,2.45vw,12px)!important;letter-spacing:-.025em!important;line-height:1.1!important;white-space:normal!important;overflow-wrap:anywhere}
+html[data-paisagem] body #barra-navegacao-principal #nav-item-lbl-familia{font-size:clamp(8px,2.15vw,11px)!important}
+#barra-navegacao-principal [data-tela=inicio] svg{background:#006b63;color:white;border-radius:12px;padding:6px 10px;box-sizing:content-box}
+.atalho-missoes,.missao-vencida,#doses-painel .med-dose{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#painel-adulto-container .atalho-missoes h2{margin:0;color:var(--tinta);font-size:1.45rem}
+#agenda-missoes{padding:12px 14px;border-left:4px solid var(--mar);background:var(--papel);border-radius:12px;margin:12px 0;color:var(--tinta)}
+#agenda-missoes button,.atalho-missoes button,#doses-painel button,.missao-vencida button{border:0;border-radius:14px;padding:8px 11px;min-height:44px;font-size:.86rem;cursor:pointer;background:var(--papel);color:var(--mar);font-weight:700}
+#agenda-missoes button{display:block;text-align:left;width:100%;padding-left:0;border-top:1px solid var(--linha);border-radius:0;margin-top:6px;overflow-wrap:anywhere}
+#doses-painel .med-dose{background:var(--papel);color:var(--tinta);padding:10px;margin-bottom:5px}
+#doses-painel .med-dose-actions{display:flex;gap:6px}
+#doses-painel [hidden],#doses-painel[hidden],#agenda-missoes[hidden]{display:none!important}
+#doses-painel .med-dose small,#doses-painel .med-state{display:block;font-size:.8rem}
+#doses-painel .med-taken,.missao-vencida button:first-child,.atalho-missoes button{background:#006b63;color:white}
+#doses-painel .med-not-taken{border:1px solid var(--linha)}
+.missao-vencida{width:100%;margin-top:10px;border-top:1px solid var(--linha);padding-top:8px;font-weight:700;font-size:.86rem;color:var(--tinta)}
+.missao-vencida button:last-child{background:#fff0ed;color:#992a20}
+html[data-paisagem] body #barra-navegacao-principal .bottom-nav-list .bottom-nav-item #nav-item-lbl-familia{white-space:nowrap!important;letter-spacing:-.045em!important;font-size:clamp(7.5px,2.14vw,11px)!important}
+#barra-navegacao-principal [data-tela=inicio] svg{padding:5px 7px}
+#painel-adulto-container .item-missao-linha-sutil:has(.missao-vencida){flex-wrap:wrap}
