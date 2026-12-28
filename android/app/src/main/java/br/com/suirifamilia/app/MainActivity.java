@@ -54,6 +54,28 @@ public final class MainActivity extends Activity {
     private static final int VOICE = 1, GALLERY = 2, MICROPHONE = 3, CAMERA = 4, NOTIFICATIONS = 5, SAVE_PDF = 6;
     private static final int PDF_CHUNK = 65536, MAX_PDF_BASE64 = 16000000;
     private WebView web;
+    private int pageGeneration;
+    private boolean choosingGoogle;
+    private static final String WEB_CLIENT_ID = "976827521822-j2ntkpdoc4qt460jgj96g2m1ge1m067k.apps.googleusercontent.com";
+
+    private void chooseGoogle(String nonce) {
+        if (choosingGoogle || locked || nonce == null || !nonce.matches("[a-f0-9]{64}")) return;
+        int generation = pageGeneration;
+        choosingGoogle = true;
+        try {
+            GoogleSuiri.start(this, WEB_CLIENT_ID, nonce, token -> {
+                choosingGoogle = false;
+                if (isDestroyed() || isFinishing() || generation != pageGeneration || web.getUrl() == null ||
+                    !isSite(Uri.parse(web.getUrl()))) return;
+                String encoded = token == null ? "null" : org.json.JSONObject.quote(token);
+                web.evaluateJavascript("window.suiriGoogleResultado?.('" + nonce + "'," + encoded + ")", null);
+            });
+        } catch (RuntimeException unavailable) {
+            choosingGoogle = false;
+            web.evaluateJavascript("window.suiriGoogleResultado?.('" + nonce + "',null)", null);
+        }
+    }
+
     private FrameLayout content;
     private boolean pianoTelaInteira;
     private boolean pianoAberto;
@@ -79,13 +101,14 @@ public final class MainActivity extends Activity {
         web.getSettings().setAllowFileAccess(false);
         String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1 SuiriFamiliaMedicamentos/1";
         if (Build.VERSION.SDK_INT >= 30) recursosAndroid += " SuiriBio/1";
-        recursosAndroid += " SuiriConta/1";
+        recursosAndroid += " SuiriConta/1 SuiriGoogle/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1";
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + recursosAndroid);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                pageGeneration++;
                 definirTelaInteiraPiano(false);
                 pianoAberto = false;
             }
@@ -97,6 +120,9 @@ public final class MainActivity extends Activity {
                 Uri pagina = Uri.parse(view.getUrl() == null ? "" : view.getUrl());
                 if ("suiri-native".equals(url.getScheme()) && isSite(pagina)) {
                     switch (url.getHost() == null ? "" : url.getHost()) {
+                        case "google":
+                            if (request.isForMainFrame()) chooseGoogle(url.getQueryParameter("nonce"));
+                            break;
                         case "biometria":
                             if (request.hasGesture() && request.isForMainFrame() && !locked && Build.VERSION.SDK_INT >= 30) authenticateDevice(true);
                             break;

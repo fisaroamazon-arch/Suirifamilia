@@ -64,14 +64,14 @@ jobs:
           [[ "$actual" == "$SUIRI_ANDROID_CERT_SHA256" ]] || { echo '::error::A chave não corresponde ao certificado cadastrado'; exit 1; }
           gradle -p android --no-daemon --console=plain :app:bundleRelease :app:assembleRelease
           mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release.apk dist/Suiri-1.0.17.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs dist/Suiri-1.0.17.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-1.0.17.aab
-          jarsigner -verify -certs dist/Suiri-1.0.17.aab
-          sha256sum dist/Suiri-1.0.17.aab dist/Suiri-1.0.17.apk | tee dist/Suiri-1.0.17.sha256
+          cp android/app/build/outputs/apk/release/app-release.apk dist/Suiri-1.0.18.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs dist/Suiri-1.0.18.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-1.0.18.aab
+          jarsigner -verify -certs dist/Suiri-1.0.18.aab
+          sha256sum dist/Suiri-1.0.18.aab dist/Suiri-1.0.18.apk | tee dist/Suiri-1.0.18.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Suiri-1.0.17-AAB
+          name: Suiri-1.0.18-AAB
           path: dist/*
           retention-days: 7
           if-no-files-found: error
