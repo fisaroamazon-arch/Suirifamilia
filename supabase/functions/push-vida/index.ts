@@ -6,14 +6,22 @@ const endpoint = "https://fcm.googleapis.com/v1/projects/" + project + "/message
 type Target = {token:string; vinculo:string; tipo:string; ate:string};
 let cached: {value:string; until:number} | undefined;
 
-async function rpc(method:string, body:object) {
+async function call(method:string, body:object) {
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const response = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/suiri_push_" + method, {
     method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
     body:JSON.stringify(body),signal:AbortSignal.timeout(8000)
   });
   if (!response.ok) throw new Error("rpc");
+  return response;
+}
+async function rpc(method:string, body:object) {
+  const response = await call(method,body);
   return method === "lote" ? await response.json() as Target[] : [];
+}
+async function credentials():Promise<string> {
+  const value=await (await call("config",{})).json();
+  return value || Deno.env.get("SUIRI_FCM_SERVICE_ACCOUNT") || "";
 }
 async function access(config:string) {
   if (cached && cached.until>Date.now()) return cached.value;
@@ -53,7 +61,7 @@ Deno.serve(async req=>{
   try { rows=await rpc("lote",{p_chamada:ticket}); }
   catch {return new Response(null,{status:403});}
   if(!rows.length)return new Response(null,{status:204});
-  const config=Deno.env.get("SUIRI_FCM_SERVICE_ACCOUNT");
+  const config=await credentials().catch(()=>"");
   if(!config)return new Response("Envio pendente de configuração",{status:503});
   try {
     const bearer=await access(config);
