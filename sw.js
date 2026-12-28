@@ -1,6 +1,8 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v5';
+const CACHE='suiri-family-pessoal-v6';
 const SHELL=[
+  "./src/ui/painel-dia.js?v=947a35126bd9",
+  "./styles/painel-dia.css?v=8c860dca5dff",
   "./src/ui/idiomas.js?v=9e5c31f42fe2",
   "./src/core/conta.js?v=0ab69214dd7b",
   "./styles/rotina.css?v=dd14eb1998a4",
@@ -127,7 +129,7 @@ const SHELL=[
   "./styles/visual-v74.css?v=b3d44e521ae0",
   "./styles/visual-v75.css?v=43775077c5a9",
   "./styles/ajustes-v76.css?v=ee678c1be835",
-  "./src/core/session.js?v=b8fd42085137",
+  "./src/core/session.js?v=2fbecd0f88ee",
   "./src/core/offline.js?v=63b990511789",
   "./src/ui/icons.js?v=8be3e6f08036",
   "./src/features/rewards/gamificacao.js?v=916057bb2471",
@@ -166,7 +168,7 @@ const SHELL=[
   "./src/features/missions/sugestoes.js?v=633f2cd129e1",
   "./src/services/operations.js?v=9501c88593fa",
   "./src/core/personal-state.js?v=b042ebb3c4b6",
-  "./src/core/navigation.js?v=3445efc1ecad",
+  "./src/core/navigation.js?v=ba320ee4a0bd",
   "./src/pages/profile-menu.js?v=149adf7a2036",
   "./src/data/reflexoes-365.js?v=ed637e39d800",
   "./src/ui/atualizacao-v72.js?v=a3f7bef24790",

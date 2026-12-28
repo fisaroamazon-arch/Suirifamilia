@@ -1,0 +1,22 @@
+#meu-painel{color:var(--tinta);display:grid;gap:12px;margin:8px 0 14px;grid-template-columns:minmax(0,1fr);font-size:.93rem;line-height:1.45}
+#meu-painel [hidden],#meu-painel[hidden],#bloco-pessoal [hidden],#meu-painel :empty{display:none}
+#meu-painel button,#bloco-pessoal button{color:var(--mar);background:none;border:0;font:inherit;font-weight:700;padding:8px 0;min-height:44px;cursor:pointer}
+#meu-painel small,#bloco-pessoal small{display:block;font-size:.8rem;font-weight:500}
+#dia-financas{border-block:1px solid var(--linha);padding:5px 0 10px}
+.dia-flex,.dia-fixa,.dia-roda{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dia-valores{align-items:baseline;flex-wrap:wrap;margin:4px 0 8px}
+.dia-valores b{font-size:clamp(1.04rem,4.7vw,1.48rem);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#meu-painel summary{padding:10px 0;cursor:pointer;color:var(--mar);font-weight:700}
+.dia-fixa{padding:7px 0;font-size:.85rem}
+.dia-fixa span{flex:1;overflow-wrap:anywhere}
+.dia-fixa .entrada{color:var(--mar)}
+.dia-roda{justify-content:start;color:inherit;text-decoration:none;font-weight:700}
+.dia-roda b{width:64px;height:64px;flex:none;display:grid;place-items:center;font-size:1.25rem;border-radius:50%;background:radial-gradient(closest-side,var(--papel) 76%,transparent 78%),conic-gradient(#d15a84 var(--progresso),var(--linha) 0)}
+#dia-fixadas button,#lista-notas button{text-align:left;display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--linha)}
+#bloco-pessoal{--mar:var(--v73-accent,#006a68);--linha:var(--v73-line,#c3e0df);background:var(--v73-surface,#fff);color:var(--v73-ink,#102f39);padding:18px;border:none;border-radius:22px;width:min(92vw,530px);max-height:88dvh;overflow:auto;box-sizing:border-box}
+#bloco-pessoal::backdrop{background:#071c287a}
+#bloco-pessoal textarea,#bloco-pessoal input[type=search]{background:transparent;color:inherit;font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--linha);box-sizing:border-box}
+#bloco-pessoal #salvar-nota{background:var(--mar);color:var(--v73-surface,#fff);padding:10px 20px;border-radius:22px}
+#bloco-pessoal #apagar-nota{color:inherit}
+#bloco-pessoal input[type=checkbox]{width:auto}
+@media(min-width:760px){#meu-painel{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:30px}#dia-financas{grid-row:span 2}#dia-agenda{grid-column:1/-1}}

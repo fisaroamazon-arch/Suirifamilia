@@ -14,6 +14,7 @@
         window.navegarParaTela=function(screen, options={}){
             if(!S.podeAbrirTela(screen))return;
             window.suiriFecharMenuFlutuante?.();
+            if(screen==='inicio'&&!options.inicial) window.SuiriPainel?.atualizar();
             if(screen==='financeiro') window.prepararPeriodoFinanceiro();
             window.exibirSecaoFamilia(screen,options.inicial);
             if(screen==='familia'&&!options.inicial) window.carregarRecadosLar?.();
