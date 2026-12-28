@@ -56,7 +56,7 @@ public final class MainActivity extends Activity {
     private WebView web;
     private int pageGeneration;
     private boolean choosingGoogle;
-    private static final String WEB_CLIENT_ID = "976827521822-j2ntkpdoc4qt460jgj96g2m1ge1m067k.apps.googleusercontent.com";
+    private static final String WEB_CLIENT_ID = "875568585629-ne57nks0sgdd4abgmnk40un20cv75bng.apps.googleusercontent.com";
 
     private void chooseGoogle(String nonce) {
         if (choosingGoogle || locked || nonce == null || !nonce.matches("[a-f0-9]{64}")) return;
