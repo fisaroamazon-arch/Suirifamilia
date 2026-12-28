@@ -71,7 +71,9 @@ async function testar() {
         assert.equal(dados.theme, 'dark');
         simular(w, '(prefers-reduced-motion: reduce)', true);
         assert.equal(dados.movimento, 'pausado');
-        assert(pausa.disabled);
+        assert(!pausa.disabled);
+        pausa.click();
+        assert.equal(dados.movimento, 'ativo');
         simular(w, '(prefers-reduced-motion: reduce)', false);
         assert.equal(dados.movimento, 'ativo');
         assert(!pausa.disabled);

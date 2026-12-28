@@ -29,51 +29,72 @@
         let base='',dia='',mesCarregado='',dono='';
         const pessoa=()=>[window.familiaAtualId,window.perfilAtual?.id].join('/');
         const anel=byId('anel-dia'),roteiro=byId('roteiro'),extras=byId('extras-dia'),mais=byId('mais-dia');
-        let compromissos=[],prazos=[],expandido=false;
+        let compromissos=[],prazos=[];
         mais.onclick=()=>{
             extras.hidden=!extras.hidden;
             mais.setAttribute('aria-expanded',String(!extras.hidden));
             mais.lastChild.textContent=extras.hidden?'Mais':'Menos';
         };
+        const feitos=byId('roteiro-feito');
+        function contar(){
+            const total=feitos.childElementCount+byId('doses-feitas').childElementCount;
+            byId('dia-contagem').textContent=String(total);
+        }
+        async function marcarEvento(item,botao){
+            const usuario_id=window.usuarioAtual?.id,conta=pessoa(),data=dia;
+            if(!usuario_id||window.perfilAtual?.id!==usuario_id||window.modoKidsAtivo||data!==S.today())return;
+            botao.disabled=true;
+            try{
+                const tabela=window.cliente.from('suiri_agenda_feita');
+                const q=item.feita?tabela.delete().eq('usuario_id',usuario_id).eq('dia',data).eq('evento_id',item.id)
+                    :tabela.insert({usuario_id,dia:data,evento_id:item.id});
+                S.check(await q.select('evento_id'),1);
+                if(conta!==pessoa()||dia!==data)return;
+                item.feita=!item.feita;
+                desenhar();
+                window.SuiriPainel?.atualizar();
+                window.mostrarToast(item.feita?'Compromisso concluído.':'Compromisso reaberto.');
+            }catch{window.mostrarToast('Não foi possível atualizar o compromisso. Tente novamente.','erro')}
+            finally{botao.disabled=false}
+        }
         function desenhar(){
             const itens=[...compromissos,...prazos].sort((a,b)=>a.hora.localeCompare(b.hora));
-            roteiro.replaceChildren();
-            roteiro.hidden=!itens.length||!!window.modoKidsAtivo;
-            if(roteiro.hidden)return;
-            const header=document.createElement('div'),titulo=document.createElement('h2');
-            titulo.textContent='Agenda e prazos';
-            header.append(titulo);
-            if(itens.length>3){
-                const expandir=document.createElement('button');
-                expandir.type='button';
-                expandir.setAttribute('aria-expanded',String(expandido));
-                expandir.textContent=expandido?'Recolher':'Ver todos ('+itens.length+')';
-                expandir.onclick=()=>{expandido=!expandido;desenhar();roteiro.querySelector('button')?.focus({preventScroll:true})};
-                header.append(expandir);
-            }
-            roteiro.append(header);
-            const horaAtual=new Date().toTimeString().slice(0,5);
-            const proximo=itens.find(x=>x.hora>=horaAtual&&x.hora!=='99:99');
-            const inicio=proximo?Math.min(itens.indexOf(proximo),Math.max(0,itens.length-3)):0;
-            for(const item of expandido?itens:itens.slice(inicio,inicio+3)){
-                const linha=document.createElement('button'),hora=document.createElement('strong'),nome=document.createElement('span'),tipo=document.createElement('small');
-                linha.type='button';
-                linha.className='passo'+(item===proximo?' seguinte':'');
+            const abertos=new Set([...document.querySelectorAll('.dia-atividade[open]')].map(el=>el.parentNode.id+el.dataset.item));
+            roteiro.replaceChildren();feitos.replaceChildren();
+            for(const item of window.modoKidsAtivo?[]:itens){
+                const linha=document.createElement('details'),resumo=document.createElement('summary');
+                linha.className='dia-item dia-atividade';
+                linha.dataset.item=(item.missao?'m':'a')+item.id;
+                linha.open=abertos.has((item.feita?feitos:roteiro).id+linha.dataset.item);linha.style.order=Number(item.hora.replace(':',''));
+                const hora=document.createElement('time'),nome=document.createElement('b'),tipo=document.createElement('small');
                 hora.textContent=item.hora==='99:99'?'Dia todo':item.hora;
                 nome.textContent=item.titulo||'Compromisso';
-                tipo.textContent=item.alvo?'Prazo':'Agenda';
-                linha.append(hora,nome,tipo);
-                linha.onclick=()=>{
-                    if(base!==pessoa()||window.modoKidsAtivo)return;
-                    if(!item.alvo){hoje.click();return}
-                    if(!item.alvo.isConnected)return;
-                    window.navegarParaTela('missoes');
-                    item.alvo.tabIndex=-1;
-                    item.alvo.focus({preventScroll:true});
-                    item.alvo.scrollIntoView({block:'center'});
-                };
-                roteiro.append(linha);
+                tipo.textContent=item.missao?(item.falhou?'Não fiz':'Missão'):'Agenda';
+                resumo.append(hora,nome,tipo);linha.append(resumo);
+                const acoes=document.createElement('div');
+                const botao=texto=>{const b=document.createElement('button');b.type='button';b.textContent=texto;acoes.append(b);return b};
+                if(item.missao){
+                    if(item.pode){
+                        const acao=(nome,valor)=>{const b=botao(nome);b.dataset.missaoAcao=valor;b.dataset.missaoId=item.id};
+                        if(item.feita)acao('Reabrir','reopen');
+                        else{acao('Fiz','complete');acao('Não fiz','fail')}
+                    }
+                    botao('Ver missão').onclick=()=>{
+                        window.navegarParaTela('missoes');
+                        const alvo=byId('card-missao-bloco-'+item.id);
+                        if(alvo){const grupo=alvo.closest('#container-concluidas-adulto');if(grupo?.classList.contains('oculto'))grupo.classList.remove('oculto');alvo.scrollIntoView({block:'center'})}
+                    };
+                }else{
+                    if(item.id&&item.pode){
+                        const b=botao(item.feita?'Reabrir':'Concluir');
+                        b.onclick=()=>marcarEvento(item,b);
+                    }
+                    botao('Ver agenda').onclick=()=>hoje.click();
+                }
+                linha.append(acoes);(item.feita?feitos:roteiro).append(linha);
             }
+            roteiro.hidden=!roteiro.childElementCount;feitos.hidden=!feitos.childElementCount;
+            contar();
         }
         function atualizarData(){
             if(dia!==S.today()){compromissos=[];prazos=[];desenhar()}
@@ -102,7 +123,7 @@
             if(base!==pessoa()){
                 base=pessoa();
                 byId('agenda-missoes')?.replaceChildren();
-                compromissos=[];expandido=false;
+                compromissos=[];
                 if(!extras.hidden)mais.click();
                 if(window.perfilAtual)window.carregarAlfinetesMeuEspaco?.();
                 mesCarregado='';
@@ -111,14 +132,16 @@
                 progresso(0,0);
             }
         }
-        function agenda(ano,mes,eventos,resumo=false){
+        function agenda(ano,mes,eventos,resumo=false,concluidos=null){
             atualizarData();
             mesCarregado=ano+'-'+String(mes+1).padStart(2,'0');
             dono=resumo?null:pessoa();
             if(!dia.startsWith(mesCarregado))return;
             const destaques=byId('agenda-missoes');
             if(destaques){destaques.replaceChildren();destaques.hidden=true;}
+            const marcados=concluidos??new Set(compromissos.filter(e=>e.feita).map(e=>e.id));
             compromissos=eventos.filter(e=>e.data_evento===dia).map(e=>({
+                id:e.id,feita:marcados.has(e.id),pode:e.criado_por===window.usuarioAtual?.id||!(e.escopo==='pessoal'||e.eh_privado),
                 hora:e.horario_inicio?.slice(0,5)||'99:99',
                 titulo:(e.escopo==='pessoal'||e.eh_privado===true)&&e.criado_por!==window.usuarioAtual?.id?'Compromisso particular':e.titulo
             }));
@@ -128,14 +151,14 @@
                 const titulo=document.createElement('strong');titulo.textContent='Hoje na agenda';destaques.append(titulo);
                 for(const ev of [...compromissos].sort((a,b)=>a.hora.localeCompare(b.hora))){
                     const linha=document.createElement('button');linha.type='button';
-                    linha.textContent=(ev.hora==='99:99'?'Dia todo':ev.hora)+' · '+ev.titulo;
+                    linha.textContent=(ev.feita?'✓ ':'')+(ev.hora==='99:99'?'Dia todo':ev.hora)+' · '+ev.titulo;
                     linha.onclick=()=>hoje.click();destaques.append(linha);
                 }
             }
             const n=compromissos.length;
             hoje.querySelector('small').textContent=dia.startsWith(mesCarregado)&&n?n+(n===1?' evento':' eventos'):'';
         }
-        window.SuiriRotina={perfil,progresso,agenda};
+        window.SuiriRotina={perfil,progresso,agenda,contar};
         const cabecalho=byId('bloco-card-mural-recados').firstElementChild;
         const conteudo=byId('mural-recados-conteudo');
         const estado=()=>cabecalho.setAttribute('aria-expanded',String(!conteudo.classList.contains('oculto')));

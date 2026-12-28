@@ -242,7 +242,7 @@ document.addEventListener('click', async event => {
     const botao = event.target.closest?.('button[data-missao-acao][data-missao-id]');
     if (!botao || botao.disabled || !Object.hasOwn(funcoesDeMissaoSuiri, botao.dataset.missaoAcao)) return;
     const perfil = obterUsuarioId();
-    const status = botao.closest('#tela-kids-exclusiva, #secao-missoes, #secao-meuespaco')
+    const status = botao.closest('#tela-kids-exclusiva, #secao-inicio, #secao-missoes, #secao-meuespaco')
         ?.querySelector('[data-missao-status]');
     const informar = mensagem => {
         if (!status || perfil !== obterUsuarioId()) return;

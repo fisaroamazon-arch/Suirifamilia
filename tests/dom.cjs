@@ -52,6 +52,18 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
  const main=await load('index.html'),w=main.w;
  pages.push({page:'index.html',errors:main.errors.slice()});
  await test('bootstrap mostra o lar somente após sessão e perfil',()=>{assert(!w.document.getElementById('tela-app').classList.contains('oculto'));assert.equal(w.perfilAtual.id,uid);assert.equal(w.document.getElementById('nome-familia-topo').textContent,'Lar de Teste');});
+ await test('aviso do ciclo sai após a leitura e recados comuns permanecem',async()=>{
+  const aviso={id:'teste-ciclo',autor_id:'outro',mensagem:'🌸 Aviso com carinho: A Eva iniciou a fase menstrual hoje.',familia_id:fam,lido_por:[]};
+  w.__tables.recados_lar=[aviso,{...aviso,id:'normal',mensagem:'Visita',lido_por:[uid]}];
+  await w.carregarRecadosLar();
+  assert.equal(w.recadosLarLista.length,2);
+  await w.marcarRecadoLido(aviso.id);
+  await w.carregarRecadosLar();
+  assert.equal(w.recadosLarLista.length,1);
+  assert.equal(w.recadosLarLista[0].mensagem,'Visita');
+  assert.equal(w.document.getElementById('contador-recados-pendentes').textContent,'1 aviso');
+  w.__tables.recados_lar=[];await w.carregarRecadosLar();
+ });
  await test('zero IDs duplicados após renderização',()=>{const ids=[...w.document.querySelectorAll('[id]')].map(x=>x.id);assert.equal(ids.length,new Set(ids).size);});
  await test('todos os handlers estáticos têm função definida',()=>{for(const el of w.document.querySelectorAll('*'))for(const attr of el.attributes)if(attr.name.startsWith('on'))for(const match of attr.value.matchAll(/window\.([A-Za-z_$][\w$]*)\s*\(/g))assert.equal(typeof w[match[1]],'function',match[1]);});
  await test('todas as sete seções abrem e histórico acompanha',()=>{for(const screen of ['meuespaco','missoes','inicio','mercado','financeiro','calendario','familia']){w.navegarParaTela(screen);assert(!w.document.getElementById('secao-'+screen).classList.contains('oculto'));assert.equal(w.location.hash,'#'+screen);}});

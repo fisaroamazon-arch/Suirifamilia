@@ -85,6 +85,7 @@ window.enviarNotificacaoCicloParaMural = async function(faseTexto, chaveFase) {
             autor_id: usuarioId,
             destinatario_id: destinatarioId,
             mensagem: mensagem,
+            fixado: false,
             familia_id: familiaId,
             lido_por: []
         };

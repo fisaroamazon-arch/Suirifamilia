@@ -196,7 +196,10 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
     await tick();
     assert(confirm.classList.contains('oculto'));
     assert.equal(fail.disabled,false);
-    botao('completar','complete').click();await tick();
+    if(perfil.eh_kids)botao('completar','complete').click();
+    else d.querySelector('#roteiro [data-missao-id="completar"][data-missao-acao="complete"]').click();
+    await tick();
+    if(!perfil.eh_kids)assert(d.querySelector('#roteiro-feito [data-missao-id="completar"][data-missao-acao="reopen"]'));
     botao('falhar','fail').click();await tick();
     d.getElementById('btn-concordo-confirmacao-suiri').click();await tick();
    }

@@ -1,0 +1,28 @@
+const {PGlite}=require('@electric-sql/pglite');
+const assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{
+ const db=new PGlite();
+ const [user,other,kid,event,secret,lar]=Array.from({length:6},()=>crypto.randomUUID());
+ await db.exec(`create role authenticated;create role anon;create schema auth;
+ create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql as $$select current_setting('app.uid')::uuid$$;
+ create table membros(id uuid,eh_kids bool,papel text,familia_id uuid);
+ create table compromissos_familia(id uuid primary key,familia_id uuid,criado_por uuid,eh_privado bool,escopo text,data_evento date);
+ grant usage on schema auth to authenticated;grant select on membros,compromissos_familia to authenticated;
+ insert into auth.users values('${user}'),('${other}'),('${kid}');
+ insert into membros values('${user}',false,'adm','${lar}'),('${other}',false,'adulto','${lar}'),('${kid}',true,'dependente','${lar}');
+ insert into compromissos_familia values('${event}','${lar}','${other}',false,'familia',current_date),('${secret}','${lar}','${other}',true,'pessoal',current_date);`);
+ await db.exec(fs.readFileSync('supabase/migrations/20261228125100_meu_dia.sql','utf8'));
+ await db.exec('set role authenticated');
+ const login=id=>db.exec("set app.uid='"+id+"'");
+ const done=(id,e)=>db.query("insert into suiri_agenda_feita values($1,$2,current_date)",[id,e]);
+ const count=async()=> (await db.query('select * from suiri_agenda_feita')).rows.length;
+ await login(user);await done(user,event);assert.equal(await count(),1);
+ await assert.rejects(done(user,secret),/row-level/);
+ await assert.rejects(done(other,event),/row-level/);
+ await login(other);assert.equal(await count(),0);
+ await login(kid);await assert.rejects(done(kid,event),/row-level/);
+ await login(user);await db.exec('delete from suiri_agenda_feita');assert.equal(await count(),0);
+ await db.close();
+ console.log('Meu dia: leitura, conclusão e reabertura por adulto, privacidade e Kids OK');
+})().catch(e=>{console.error(e);process.exitCode=1});

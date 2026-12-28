@@ -23,7 +23,7 @@
     // Mesmo sem espaço para gravação, a escolha vale até sair desta página.
     let modo = ler(chaveModo, modos);
     let paisagem = ler(chavePaisagem, paisagens);
-    let pausa = ler(chavePausa, ['0', '1']) === '1';
+    let movimento = ler(chavePausa, ['auto', '0', '1']);
 
     function salvar(chave, valor) {
         try {
@@ -44,7 +44,7 @@
             raiz.style.colorScheme = esquema;
         }
         raiz.dataset.paisagem = paisagem;
-        raiz.dataset.movimento = pausa || reduzir?.matches ? 'pausado' : 'ativo';
+        raiz.dataset.movimento = movimento === '1' || (movimento === 'auto' && reduzir?.matches) ? 'pausado' : 'ativo';
         tema.desenharPaisagens?.(paisagem);
 
         const seletor = campo('suiri-config-tema');
@@ -55,7 +55,7 @@
             });
             const animar = campo('suiri-animacoes');
             animar.setAttribute('aria-checked', String(raiz.dataset.movimento === 'ativo'));
-            animar.disabled = Boolean(reduzir?.matches);
+            animar.disabled = false;
             campo('suiri-aviso-movimento').hidden = !reduzir?.matches;
             if (reduzir?.matches) animar.setAttribute('aria-describedby', 'suiri-aviso-movimento');
             else animar.removeAttribute('aria-describedby');
@@ -86,8 +86,8 @@
             botao.addEventListener('click', () => tema.escolherPaisagem(botao.dataset.escolherPaisagem));
         });
         campo('suiri-animacoes')?.addEventListener('click', () => {
-            pausa = !pausa;
-            salvar(chavePausa, pausa ? '1' : null);
+            movimento = raiz.dataset.movimento === 'ativo' ? '1' : '0';
+            salvar(chavePausa, movimento);
         });
         campo('suiri-abrir-temas')?.addEventListener('click', () => {
             window.abrirConfiguracoesSuiri();

@@ -55,28 +55,33 @@ function close(){
   previousFocus=null;targetDose=null;targetTreatment='';
 }
 function dosesNoPainel(){
- const box=document.getElementById('doses-painel');if(!box)return;
- box.replaceChildren();box.hidden=true;
- if(!priv())return;
- const lista=allDoses(today(),today()),logs=A.ultimos(data.registros);
- if(!lista.length)return;
- box.hidden=false;
+ const box=document.getElementById('doses-painel'), feitas=document.getElementById('doses-feitas');
+ if(!box||!feitas)return;
+ const lista=priv()?allDoses(today(),today()):[],logs=A.ultimos(data.registros);
+ const anteriores=new Map([...box.children,...feitas.children].map(el=>[el.dataset.chave,el]));
+ const ativos=new Set();
  for(const d of lista){
-  const estado=A.estado(d,logs);
-  const linha=document.createElement('div');
-  linha.innerHTML=doseCard(d,logs);
-  const acoes=linha.querySelector('.med-dose-actions');
-  if(acoes&&['ingerida','nao_ingerida'].includes(estado)){
-   const corrigir=document.createElement('button');corrigir.type='button';corrigir.textContent=tr('Editar');
-   corrigir.onclick=()=>{corrigir.remove();acoes.hidden=false};acoes.hidden=true;acoes.after(corrigir);
+  const estado=A.estado(d,logs), encerrada=['ingerida','nao_ingerida'].includes(estado);
+  const destino=encerrada?feitas:box, chave=owner+'|'+d.tratamento+'|'+d.chave;
+  ativos.add(chave);
+  const anterior=anteriores.get(chave);
+  if(anterior?.dataset.status===estado)continue;
+  const linha=document.createElement('details');
+  linha.className='dia-item';linha.style.order=Number(d.hora.replace(':',''));linha.dataset.chave=chave;linha.dataset.status=estado;
+  linha.innerHTML='<summary><time>'+esc(d.hora)+'</time><span><b>'+esc(d.nome)+'</b><small>'+esc(d.dose||'Dose prescrita')+(d.agenda.fuso!==zone?' · '+esc(d.agenda.fuso):'')+'</small></span><small>'+esc(tr(encerrada?(estado==='ingerida'?'Tomei':'Não tomei'):'Marcar'))+'</small></summary>'+
+    '<div class="med-dose-actions"><button type="button" data-painel-dose="ingerida">'+esc(tr('Tomei'))+'</button><button type="button" data-painel-dose="nao_ingerida">'+esc(tr('Não tomei'))+'</button></div>';
+  for(const b of linha.querySelectorAll('[data-painel-dose]')){
+   b.disabled=estado===b.dataset.painelDose;
+   b.onclick=()=>{
+    if(!priv()||!b.isConnected||d.dia!==today()){dosesNoPainel();return}
+    registrarDose(d,b.dataset.painelDose,true);
+   };
   }
-  for(const [acao,st] of [['dose-taken','ingerida'],['dose-not-taken','nao_ingerida']]){
-   const b=linha.querySelector('[data-act="'+acao+'"]');if(!b)continue;
-   b.dataset.painelDose=st;b.removeAttribute('data-act');
-   b.onclick=()=>{if(!priv()||!b.isConnected)return;registrarDose(d,st,true)};
-  }
-  box.append(linha);
+  anterior?.remove();destino.append(linha);
  }
+ for(const [chave,el] of anteriores)if(!ativos.has(chave))el.remove();
+ for(const grupo of [box,feitas])grupo.hidden=!grupo.childElementCount;
+ window.SuiriRotina?.contar?.();
 }
 function updateShortcut(){
   dosesNoPainel();
@@ -185,9 +190,7 @@ function button(l,action,cls=''){return '<button type="button" class="'+cls+'" d
 function go(v){if(!priv())return;view=v;targetDose=null;render();}
 function doseCard(d,logs){
  const st=A.estado(d,logs), reg=logs.get(d.tratamento+'|'+d.chave);
- const actions=d.ms>Date.now()&&st==='programada'
-  ?'<span class="med-state">'+tr('Programada')+'</span>'
-  :'<div class="med-dose-actions"><button type="button" class="med-taken" data-act="dose-taken">'+tr('Tomei')+'</button><button type="button" class="med-not-taken" data-act="dose-not-taken">'+tr('Não tomei')+'</button></div>';
+ const actions='<div class="med-dose-actions"><button type="button" class="med-taken" data-act="dose-taken">'+tr('Tomei')+'</button><button type="button" class="med-not-taken" data-act="dose-not-taken">'+tr('Não tomei')+'</button></div>';
  return '<article class="med-dose" data-status="'+st+'"><div><strong>'+esc(d.nome)+'</strong><small>'+esc(d.hora)+' · '+esc(d.dose||'Dose prescrita')+(d.agenda.fuso!==zone?' · '+esc(d.agenda.fuso):'')+'</small><span class="med-state">'+tr(labels[st])+(reg?.ingerido_em?' às '+esc(A.local(Date.parse(reg.ingerido_em),d.agenda.fuso).hora):'')+'</span></div>'+actions+'</article>';
 }
 function wireDoses(list){
@@ -199,7 +202,7 @@ function wireDoses(list){
 }
 function registrarDose(d,st,painel=false){
  if(!priv())return;
- if(d.ms>Date.now()&&st==='nao_ingerida'){show('Este horário ainda é futuro.','erro');return;}
+
  try{
   const n=now();
   queue('registros',{id:id(),usuario_id:owner,tratamento_id:d.tratamento,chave:d.chave,previsto_em:d.iso,ingerido_em:st==='ingerida'?n:null,estado:st,alterado_em:n});
