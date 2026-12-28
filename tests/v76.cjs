@@ -197,11 +197,22 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
     assert(confirm.classList.contains('oculto'));
     assert.equal(fail.disabled,false);
     if(perfil.eh_kids)botao('completar','complete').click();
-    else d.querySelector('#roteiro [data-missao-id="completar"][data-missao-acao="complete"]').click();
+    else {
+     const resumo=d.querySelector('#roteiro [data-item="mcompletar"]');
+     assert.equal(resumo.querySelectorAll('button').length,1);
+     assert.equal(resumo.querySelector('button').textContent,'Confirmar');
+     resumo.querySelector('button').click();
+    }
     await tick();
-    if(!perfil.eh_kids)assert(d.querySelector('#roteiro-feito [data-missao-id="completar"][data-missao-acao="reopen"]'));
+    if(!perfil.eh_kids){
+     assert(!d.querySelector('#roteiro [data-item="mcompletar"]'));
+     assert.match(d.querySelector('#roteiro-feito [data-item="mcompletar"]').textContent,/Concluída/);
+     assert(!d.querySelector('#roteiro-feito [data-item="mcompletar"] button'));
+     assert.equal(d.querySelector('#anel-dia').textContent,'50%');
+    }
     botao('falhar','fail').click();await tick();
     d.getElementById('btn-concordo-confirmacao-suiri').click();await tick();
+    if(!perfil.eh_kids)assert.equal(d.querySelector('#anel-dia').textContent,'50%');
    }
    assert.deepEqual(calls,[[kid.id,'complete'],[kid.id,'fail'],[adult.id,'complete'],[adult.id,'fail']]);
   } finally {w.__cli.rpc=rpc;}

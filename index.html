@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="styles/medicamentos.css?v=c3b7f43b666e">
     <link rel="stylesheet" href="styles/visual-v77.css?v=8b8e37948a3b">
     <link rel="stylesheet" href="styles/temas-familia.css?v=8a279325e510">
-    <link rel="stylesheet" href="styles/rotina.css?v=dd14eb1998a4">
+    <link rel="stylesheet" href="styles/rotina.css?v=01cccc3e1a31">
 <link rel="stylesheet" href="styles/painel-dia.css?v=44cc563add8b">
 </head>
 <body>
@@ -119,7 +119,10 @@
                     </div>
                     <div class="amanhecer">
                         <div><div id="rotina-data">Hoje</div><h1 id="boas-vindas">Olá!</h1><span id="rotina-total" hidden></span></div>
-                        <div id="anel-dia" aria-hidden="true" hidden><b></b></div>
+                        <button type="button" id="metas-diarias" aria-controls="dia-aberto dia-feito">
+                            <span>Metas diárias</span>
+                            <span id="anel-dia" aria-hidden="true"><b>0%</b></span>
+                        </button>
                     </div>
                     <button id="suiri-abrir-temas" type="button" aria-label="Temas e aparência" aria-haspopup="dialog" aria-controls="modal-suiri-config">
                         <span class="sf-cena" data-cenario aria-hidden="true"></span>
@@ -199,7 +202,7 @@
                             <div id="dia-ciclo"></div>
                             <div><button type="button" id="abrir-notas">Minhas notas</button><div id="dia-fixadas"></div></div>
                         </div>
-                        <progress id="rotina-progresso" aria-label="Missões concluídas no filtro atual" hidden></progress>
+                        <progress id="rotina-progresso" aria-label="Metas diárias cumpridas" hidden></progress>
                         <nav aria-label="Ações do dia" class="rotina-acoes">
                             <button type="button" id="rotina-agenda" aria-label="Agenda de hoje"><img alt="" src="assets/icons-modern/icone-calendario.svg">Agenda<small></small></button>
                             <button type="button" id="rotina-mural"><img alt="" src="assets/icons-modern/icone-familia.svg">Mural<small></small></button>
@@ -1307,14 +1310,15 @@
                         <option value="1">Urgente (+40 XP)</option>
                         <option value="3">Tranquilo (+15 XP)</option>
                     </select>
-                    <select id="select-nova-missao-recorrencia">
+                    <select aria-label="Repetição da missão" id="select-nova-missao-recorrencia">
                         <option value="diaria_24h">Diária (04:00)</option>
                         <option value="semanal_7d">Semanal (7d)</option>
                         <option value="quinzenal_15d">Quinzenal (15d)</option>
                         <option value="mensal_30d">Mensal (30d)</option>
-                        <option value="nenhuma">Não repete</option>
+                        <option value="nenhuma">Uma vez</option>
                     </select>
                 </div>
+                <small class="suiri-hint">Escolha “Uma vez” para a missão sair das pendências ao ser concluída e não voltar a se repetir.</small>
 
                 <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 6px;">
                     <select id="select-nova-missao-responsavel">
@@ -1684,14 +1688,15 @@
                         <option value="1">Urgente (+40 XP)</option>
                         <option value="3">Tranquilo (+15 XP)</option>
                     </select>
-                    <select id="edit-missao-recorrencia">
+                    <select aria-label="Repetição da missão" id="edit-missao-recorrencia">
                         <option value="diaria_24h">Diária (04:00)</option>
                         <option value="semanal_7d">Semanal (7d)</option>
                         <option value="quinzenal_15d">Quinzenal (15d)</option>
                         <option value="mensal_30d">Mensal (30d)</option>
-                        <option value="nenhuma">Não repete</option>
+                        <option value="nenhuma">Uma vez</option>
                     </select>
                 </div>
+                <small class="suiri-hint">Escolha “Uma vez” para a missão sair das pendências ao ser concluída e não voltar a se repetir.</small>
                 <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px;">
                     <select id="edit-missao-responsavel"></select>
                     <label>Hora limite (opcional)<input type="time" id="edit-missao-horario-limite"></label>
@@ -1872,7 +1877,7 @@
     <script src="src/features/missions/state-and-ui.js?v=a67a4043e13c"></script>
 <script src="src/features/missions/kids.js?v=8eeec091ebf9"></script>
 <script src="src/core/swipe.js?v=ed9ba86df283"></script>
-<script src="src/features/missions/missoes.js?v=d2b188bf7854"></script>
+<script src="src/features/missions/missoes.js?v=4b2c9cc655ad"></script>
 <script src="src/ui/emoji-selector.js?v=51099e79ed38"></script>
 <script src="src/features/finances/voice-and-entry.js?v=09167114112c"></script>
 <script src="src/features/finances/graficos.js?v=8cb87b1b9873"></script>
@@ -1911,7 +1916,7 @@
     <script src="src/features/personal/jornada.js?v=513f9fffd613"></script>
     <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
     <script src="src/features/personal/medicamentos.js?v=bdf9c866684c"></script>
-    <script src="src/ui/rotina.js?v=8657cb5a3d34"></script>
+    <script src="src/ui/rotina.js?v=9c18a117dde6"></script>
 <dialog id="bloco-pessoal" aria-labelledby="notas-titulo">
  <div class="dia-flex"><strong id="notas-titulo">Notas pessoais</strong><button id="fechar-notas">Fechar</button></div>
  <textarea id="texto-nota" rows="5" maxlength="8000" placeholder="Escreva uma ideia ou lembrete…" aria-label="Texto da nota"></textarea>

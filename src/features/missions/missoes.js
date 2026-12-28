@@ -97,8 +97,10 @@ window.adicionarNovaMissao = async function() {
         escopo: escopo,
         prioridade: prio,
         status: 'pendente',
+        proxima_execucao: calcularProximaDataExecucao(recorrenciaTipo, horaReinicio),
         xp_recompensa: xpPadrao,
         recorrencia_tipo: recorrenciaTipo,
+        recorrente: recorrenciaTipo !== 'nenhuma',
         data_limite: document.getElementById('input-nova-missao-data-limite')?.value || null,
         horario_limite: horaLimite,
         horario_reinicio: horaReinicio.length === 5 ? horaReinicio + ':00' : horaReinicio,
@@ -186,11 +188,11 @@ window.renderizarMissoesTela = function() {
         const fiz=m.concluidos_por_array?.includes(meuId)||(!coletiva&&m.status==='concluida');
         const falhou=m.falhados_por_array?.includes(meuId)||(!coletiva&&m.status==='falhou');
         if((fiz||falhou)&&m.concluido_em&&Suiri.today(new Date(m.concluido_em))!==Suiri.today())continue;
-        if(!fiz&&!falhou&&(window.prazoMissaoVencido(m)||m.data_limite>window.hojeMissoes()&&(!m.recorrencia_tipo||m.recorrencia_tipo==='nenhuma')))continue;
+        if(!fiz&&!falhou&&(window.prazoMissaoVencido(m)||m.data_limite>window.hojeMissoes()&&(!m.recorrencia_tipo||['nenhuma','unica'].includes(m.recorrencia_tipo))))continue;
         prazosDoDia.push({id:m.id,missao:true,titulo:m.titulo,hora:m.horario_limite?.slice(0,5)||'99:99',
             feita:!!(fiz||falhou),falhou,pode:podeOperarMissaoSuiri(m)});
     }
-    window.SuiriRotina?.progresso(0,0,prazosDoDia);
+    window.SuiriRotina?.progresso(prazosDoDia);
     if (listaExibicao.length === 0) {
         container.innerHTML = `<p class="status-texto" style="text-align:center; padding:20px 0; font-weight:600;">${filtroMissoesAtivo==='minhas'?'Você não tem missões individuais neste momento. Confira as coletivas em Todas.':'Nenhuma missão para este filtro.'}</p>`;
         return;
@@ -223,7 +225,7 @@ window.renderizarMissoesTela = function() {
     wrapperConcluidas.className = 'oculto';
 
 
-    let totalPendentes = 0;
+
     let totalConcluidas = 0;
 
     listaExibicao.forEach(missao => {
@@ -445,15 +447,15 @@ window.renderizarMissoesTela = function() {
             totalConcluidas++;
         } else {
             wrapperPendentes.appendChild(itemLinha);
-            if(!vencida) totalPendentes++;
+
         }
     });
 
-    window.SuiriRotina?.progresso(totalConcluidas,totalPendentes+totalConcluidas,prazosDoDia);
+
     if (wrapperPendentes.childElementCount) {
         container.appendChild(wrapperPendentes);
     } else {
-        container.innerHTML = '<p class="status-texto" style="text-align:center; padding:20px 0; font-weight:600;">Todas as tarefas do dia foram concluídas! 🌟</p>';
+        container.innerHTML = '<p class="status-texto" style="text-align:center; padding:20px 0; font-weight:600;">Nenhuma missão em aberto neste filtro.</p>';
     }
 
     if (totalConcluidas > 0) {
@@ -607,12 +609,13 @@ window.salvarEdicaoMissao = () => Suiri.once('editar-missao', async () => {
         prioridade: prio,
         xp_recompensa: xp,
         recorrencia_tipo: recorrenciaTipo,
+        recorrente: recorrenciaTipo !== 'nenhuma',
         data_limite: document.getElementById('edit-missao-data-limite')?.value || null,
         horario_limite: horaLimite,
         horario_reinicio: horaReinicio.length === 5 ? horaReinicio + ':00' : horaReinicio
     };
 
-    if (missaoAtual.recorrencia_tipo !== recorrenciaTipo || missaoAtual.horario_reinicio !== payloadUpdate.horario_reinicio) {
+    if (recorrenciaTipo==='nenhuma' || missaoAtual.recorrencia_tipo !== recorrenciaTipo || missaoAtual.horario_reinicio !== payloadUpdate.horario_reinicio) {
         payloadUpdate.proxima_execucao = calcularProximaDataExecucao(recorrenciaTipo, horaReinicio);
     }
     try {

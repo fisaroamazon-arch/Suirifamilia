@@ -1,12 +1,12 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v8';
+const CACHE='suiri-family-pessoal-v9';
 const SHELL=[
   "./src/ui/painel-dia.js?v=0f0b3543879a",
   "./styles/painel-dia.css?v=44cc563add8b",
   "./src/ui/idiomas.js?v=9e5c31f42fe2",
   "./src/core/conta.js?v=0ab69214dd7b",
-  "./styles/rotina.css?v=dd14eb1998a4",
-  "./src/ui/rotina.js?v=8657cb5a3d34",
+  "./styles/rotina.css?v=01cccc3e1a31",
+  "./src/ui/rotina.js?v=9c18a117dde6",
   "./src/features/personal/medicamentos-agenda.js?v=b1a990258a40",
   "./src/features/personal/medicamentos.js?v=bdf9c866684c",
   "./styles/medicamentos.css?v=c3b7f43b666e",
@@ -146,7 +146,7 @@ const SHELL=[
   "./src/features/missions/state-and-ui.js?v=a67a4043e13c",
   "./src/features/missions/kids.js?v=8eeec091ebf9",
   "./src/core/swipe.js?v=ed9ba86df283",
-  "./src/features/missions/missoes.js?v=d2b188bf7854",
+  "./src/features/missions/missoes.js?v=4b2c9cc655ad",
   "./src/ui/emoji-selector.js?v=51099e79ed38",
   "./src/features/finances/voice-and-entry.js?v=09167114112c",
   "./src/features/finances/wallet.js?v=99cb8ceab1bb",

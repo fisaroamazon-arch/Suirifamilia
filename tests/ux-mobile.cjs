@@ -132,7 +132,7 @@ await page.getByText('Estou Pronto',{exact:false}).first().click({timeout:350}).
 await page.waitForTimeout(300)
 for(const width of [320,360,412]){
 await page.setViewportSize({width,height:800})
-for(const t of pagina==='index'?['inicio','meuespaco','mercado','financeiro','calendario','familia']:[pagina]){
+for(const t of pagina==='index'?['inicio','missoes','meuespaco','mercado','financeiro','calendario','familia']:[pagina]){
 if(pagina==='index')await page.evaluate(t=>window.navegarParaTela(t),t)
 await page.waitForTimeout(360)
 const state=await page.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('.bottom-nav-item[aria-current=page]')?.dataset.tela,Array.from(document.querySelectorAll('button')).filter(b=>b.offsetWidth&&b.getBoundingClientRect().right>innerWidth+1).map(b=>b.id||b.innerText.slice(0,20))])
@@ -178,9 +178,9 @@ await page.evaluate(()=>{
   {titulo:'Amanhã',data_evento:'2050-04-30'}
  ])
 })
-assert.equal(await page.locator('#roteiro .passo').count(),3)
-await page.locator('#roteiro div button').click()
-assert.deepEqual(await page.locator('#roteiro .passo span').allTextContents(),['Feira','Compromisso particular','Tarefa 2','Tarefa 3'])
+assert.deepEqual(await page.locator('#roteiro b').allTextContents(),['Feira','Compromisso particular','Tarefa 2','Tarefa 3'])
+assert.equal(await page.locator('#roteiro .dia-missao button').count(),2)
+assert.equal(await page.locator('#anel-dia').innerText(),'33%')
 await page.locator('#mais-dia').click()
 assert.equal(await page.locator('#extras-dia').isVisible(),true)
 await page.locator('#mais-dia').click()
@@ -192,8 +192,8 @@ for(const width of [320,390,1280]){
  if(process.env.SHOTS)await page.screenshot({path:'/tmp/'+width+'dia.png'})
 }
 await page.setViewportSize({width:412,height:800})
-await page.locator('#roteiro .passo').last().click()
-assert.equal(await page.locator('.item-missao-linha-sutil:focus').count(),1)
+await page.locator('#secao-inicio .atalho-missoes button').click()
+assert.equal(await page.locator('#secao-missoes').isVisible(),true)
 
 await page.evaluate(()=>{window.navegarParaTela('inicio');document.querySelector('#modal-nova-missao').classList.remove('oculto')})
 assert.equal(await page.locator('#barra-navegacao-principal').isVisible(),false)

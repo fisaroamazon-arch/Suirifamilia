@@ -36,9 +36,28 @@
             mais.lastChild.textContent=extras.hidden?'Mais':'Menos';
         };
         const feitos=byId('roteiro-feito');
+        const metas=byId('metas-diarias');
+        metas.onclick=()=>{
+            const aberto=byId('dia-aberto'),fim=byId('dia-feito');
+            if(!aberto.querySelector('.dia-item')&&fim.querySelector('.dia-item'))fim.open=true;
+            byId('secao-inicio').querySelector('.atalho-missoes').scrollIntoView({block:'start'});
+        };
         function contar(){
-            const total=feitos.childElementCount+byId('doses-feitas').childElementCount;
-            byId('dia-contagem').textContent=String(total);
+            const doses=byId('doses-feitas');
+            const encerradas=feitos.childElementCount+doses.childElementCount;
+            byId('dia-contagem').textContent=String(encerradas);
+            // Uma resposta negativa encerra o registro, mas não cumpre a meta.
+            const todas=encerradas+roteiro.childElementCount+byId('doses-painel').childElementCount;
+            const feitas=encerradas-feitos.querySelectorAll('[data-falhou]').length-doses.querySelectorAll('[data-status="nao_ingerida"]').length;
+            const percentual=feitas===todas&&todas?100:Math.min(99,Math.round(feitas*100/(todas||1)));
+            anel.style.setProperty('--feito',percentual+'%');
+            anel.firstElementChild.textContent=percentual+'%';
+            barra.hidden=!todas;
+            barra.max=todas||1;
+            barra.value=feitas;
+            total.textContent=todas?feitas+' de '+todas+(todas===1?' meta cumprida':' metas cumpridas'):'Sem metas para hoje';
+            total.hidden=false;
+            metas.setAttribute('aria-label','Metas diárias, '+percentual+'%. '+total.textContent+'. Ver meu dia.');
         }
         async function marcarEvento(item,botao){
             const usuario_id=window.usuarioAtual?.id,conta=pessoa(),data=dia;
@@ -62,60 +81,64 @@
             const abertos=new Set([...document.querySelectorAll('.dia-atividade[open]')].map(el=>el.parentNode.id+el.dataset.item));
             roteiro.replaceChildren();feitos.replaceChildren();
             for(const item of window.modoKidsAtivo?[]:itens){
+                if(item.missao){
+                    const linha=document.createElement('article'),hora=document.createElement('time'),nome=document.createElement('b');
+                    linha.className='dia-item dia-missao';
+                    linha.dataset.item='m'+item.id;
+                    linha.style.order=Number(item.hora.replace(':',''));
+                    if(item.falhou)linha.dataset.falhou='1';
+                    hora.textContent=item.hora==='99:99'?'Missão':item.hora;
+                    nome.textContent=item.titulo;
+                    linha.append(hora,nome);
+                    if(!item.feita&&item.pode){
+                        const b=document.createElement('button');
+                        b.type='button';b.textContent='Confirmar';
+                        b.setAttribute('aria-label','Confirmar missão '+item.titulo);
+                        b.dataset.missaoAcao='complete';b.dataset.missaoId=item.id;
+                        linha.append(b);
+                    }else{
+                        const estado=document.createElement('small');
+                        estado.textContent=item.falhou?'Não fiz':item.feita?'Concluída':'Só leitura';
+                        linha.append(estado);
+                    }
+                    (item.feita?feitos:roteiro).append(linha);
+                    continue;
+                }
                 const linha=document.createElement('details'),resumo=document.createElement('summary');
                 linha.className='dia-item dia-atividade';
-                linha.dataset.item=(item.missao?'m':'a')+item.id;
+                linha.dataset.item='a'+item.id;
                 linha.open=abertos.has((item.feita?feitos:roteiro).id+linha.dataset.item);linha.style.order=Number(item.hora.replace(':',''));
                 const hora=document.createElement('time'),nome=document.createElement('b'),tipo=document.createElement('small');
                 hora.textContent=item.hora==='99:99'?'Dia todo':item.hora;
                 nome.textContent=item.titulo||'Compromisso';
-                tipo.textContent=item.missao?(item.falhou?'Não fiz':'Missão'):'Agenda';
+                tipo.textContent='Agenda';
                 resumo.append(hora,nome,tipo);linha.append(resumo);
                 const acoes=document.createElement('div');
                 const botao=texto=>{const b=document.createElement('button');b.type='button';b.textContent=texto;acoes.append(b);return b};
-                if(item.missao){
-                    if(item.pode){
-                        const acao=(nome,valor)=>{const b=botao(nome);b.dataset.missaoAcao=valor;b.dataset.missaoId=item.id};
-                        if(item.feita)acao('Reabrir','reopen');
-                        else{acao('Fiz','complete');acao('Não fiz','fail')}
-                    }
-                    botao('Ver missão').onclick=()=>{
-                        window.navegarParaTela('missoes');
-                        const alvo=byId('card-missao-bloco-'+item.id);
-                        if(alvo){const grupo=alvo.closest('#container-concluidas-adulto');if(grupo?.classList.contains('oculto'))grupo.classList.remove('oculto');alvo.scrollIntoView({block:'center'})}
-                    };
-                }else{
-                    if(item.id&&item.pode){
-                        const b=botao(item.feita?'Reabrir':'Concluir');
-                        b.onclick=()=>marcarEvento(item,b);
-                    }
-                    botao('Ver agenda').onclick=()=>hoje.click();
+                if(item.id&&item.pode){
+                    const b=botao(item.feita?'Reabrir':'Concluir');
+                    b.onclick=()=>marcarEvento(item,b);
                 }
+                botao('Ver agenda').onclick=()=>hoje.click();
                 linha.append(acoes);(item.feita?feitos:roteiro).append(linha);
             }
             roteiro.hidden=!roteiro.childElementCount;feitos.hidden=!feitos.childElementCount;
             contar();
         }
         function atualizarData(){
-            if(dia!==S.today()){compromissos=[];prazos=[];desenhar()}
+            if(dia!==S.today()){
+                compromissos=[];prazos=[];desenhar();
+                window.SuiriMedicamentos?.dosesNoPainel?.();
+            }
             const h=new Date().getHours(),nome=window.perfilAtual?.nome?.trim().split(/\s+/)[0];
             byId('boas-vindas').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(nome?', '+nome:'')+'!';
             dia=S.today();
             const texto=new Date(dia+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
             data.textContent=texto[0].toUpperCase()+texto.slice(1);
         }
-        function progresso(feitas,todas,limites=[]){
+        function progresso(limites=[]){
             prazos=limites;
             desenhar();
-            const percentual=Math.round(feitas*100/(todas||1));
-            anel.hidden=!todas;
-            anel.style.setProperty('--feito',percentual+'%');
-            anel.firstElementChild.textContent=percentual+'%';
-            barra.hidden=!todas;
-            barra.max=todas||1;
-            barra.value=feitas;
-            total.textContent=todas?feitas+' de '+todas+(todas===1?' missão concluída':' missões concluídas'):'';
-            total.hidden=!todas;
         }
         function perfil(){
             atualizarData();
@@ -129,7 +152,7 @@
                 mesCarregado='';
                 hoje.querySelector('small').textContent='';
                 mural.querySelector('small').textContent='';
-                progresso(0,0);
+                progresso();
             }
         }
         function agenda(ano,mes,eventos,resumo=false,concluidos=null){
@@ -202,7 +225,7 @@
             if(!document.hidden&&dia===S.today()){atualizarData();desenhar()}
             if(!document.hidden&&dia!==S.today()&&window.perfilAtual&&!window.modoKidsAtivo){
                 atualizarData();mesCarregado='';hoje.querySelector('small').textContent='';
-                progresso(0,0);
+                progresso();
                 window.carregarMissoesDoDia?.();
                 if(window.dataCalendarioAtual && S.today(window.dataCalendarioAtual).slice(0,7)===dia.slice(0,7)) window.carregarDadosCalendarioMes?.();
             }
