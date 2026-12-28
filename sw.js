@@ -1,7 +1,7 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
 const CACHE='suiri-family-pessoal-v4';
 const SHELL=[
-  "./src/core/conta.js?v=6edfc04ed253",
+  "./src/core/conta.js?v=a0233506553a",
   "./styles/rotina.css?v=dd14eb1998a4",
   "./src/ui/rotina.js?v=52bf2ca3fa98",
   "./src/features/personal/medicamentos-agenda.js?v=b1a990258a40",
@@ -169,7 +169,7 @@ const SHELL=[
   "./src/pages/profile-menu.js?v=149adf7a2036",
   "./src/data/reflexoes-365.js?v=ed637e39d800",
   "./src/ui/atualizacao-v72.js?v=a3f7bef24790",
-  "./src/ui/visual-v73.js?v=5bf2510dd55f",
+  "./src/ui/visual-v73.js?v=81f80a041446",
   "./src/ui/modern-icons.js?v=468066753641",
   "./src/ui/visual-v74.js?v=72b00d70092d",
   "./src/ui/player-v74.js?v=d72735c68d59",

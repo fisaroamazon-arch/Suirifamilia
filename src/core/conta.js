@@ -9,6 +9,9 @@
  const warn=e=>window.mostrarToast(e.message||'Confira os dados e tente novamente.','erro');
  const adulto=()=>window.perfilAtual?.id===window.usuarioAtual?.id && window.perfilAtual && !perfilAtual.eh_kids && perfilAtual.papel!=='dependente';
  const labels=[
+ ['Perfil','Profile','Perfil','Profil'],['Agenda','Calendar','Agenda','Agenda'],['Como protegemos seus dados','How we protect your data','Cómo protegemos tus datos','Protection de vos données'],
+ ['Gerar convite Google para adulto','Create adult Google invitation','Invitar a un adulto con Google','Inviter un adulte avec Google'],
+ ['Prefiro não informar','Prefer not to say','Prefiero no decirlo','Je préfère ne pas répondre'],['Masculino','Male','Masculino','Masculin'],['Feminino','Female','Femenino','Féminin'],
  ['Idioma','Language','Idioma','Langue'],['Entrar','Sign in','Entrar','Connexion'],['Entrar →','Sign in →','Entrar →','Connexion →'],
  ['Criar conta','Create account','Crear cuenta','Créer un compte'],['Continuar com Google','Continue with Google','Continuar con Google','Continuer avec Google'],
  ['Vincular conta Google','Link Google account','Vincular cuenta de Google','Associer un compte Google'],
@@ -25,7 +28,7 @@
  ['Crie uma senha (mín. 8 caracteres)','Password (8+ characters)','Contraseña (mín. 8 caracteres)','Mot de passe (8 caractères min.)']
  ];
  const originals=[];
- for(const node of document.querySelectorAll('button,span,h3,h4,input,label,small')){
+ for(const node of document.querySelectorAll('button,span,h3,h4,input,label,small,option')){
    const attr=node.tagName==='INPUT'?'placeholder':'textContent';
    if(attr==='textContent'&&node.childElementCount)continue;
    const row=labels.find(r=>r[0]===node[attr]?.trim());
