@@ -101,7 +101,7 @@ public final class MainActivity extends Activity {
         web.getSettings().setAllowFileAccess(false);
         String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1 SuiriFamiliaMedicamentos/1";
         if (Build.VERSION.SDK_INT >= 30) recursosAndroid += " SuiriBio/1";
-        recursosAndroid += " SuiriConta/1 SuiriGoogle/1";
+        recursosAndroid += " SuiriConta/1 SuiriGoogle/1 SuiriPush/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1";
@@ -148,6 +148,7 @@ public final class MainActivity extends Activity {
                             }
                             break;
                         case "clear-alerts":
+                            SuiriPush.clear(MainActivity.this);
                             consultaAlertas++;
                             consultaMedicamentos++;
                             MedicamentosAlarm.cancel(MainActivity.this);
@@ -456,6 +457,10 @@ public final class MainActivity extends Activity {
         NotificationManager manager = getSystemService(NotificationManager.class);
         SharedPreferences dados = getPreferences(MODE_PRIVATE);
         String perfil = snapshot.optString("perfil");
+        String pagina = web.getUrl();
+        if (pagina != null && isSite(Uri.parse(pagina))) {
+            SuiriPush.sync(this, web, pagina, snapshot.optBoolean("pushAdulto") ? perfil : "");
+        }
         if (!perfil.equals(dados.getString("perfil_alertas", ""))) {
             limparAlertas(manager);
             dados.edit().putString("perfil_alertas", perfil).apply();
@@ -529,6 +534,7 @@ public final class MainActivity extends Activity {
             else camera.deny();
             camera = null;
         } else if (code == NOTIFICATIONS && granted) {
+            if (web != null && web.getUrl()!=null && isSite(Uri.parse(web.getUrl()))) sincronizarAlertas();
             enableNotifications();
         }
     }
@@ -613,6 +619,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        SuiriPush.foreground = true;
         if (locked && Build.VERSION.SDK_INT >= 30) authenticateDevice(false);
     }
     @Override protected void onStop() {
@@ -622,6 +629,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onPause() {
         pararTourFalado();
+        SuiriPush.foreground = false;
         super.onPause();
     }
 

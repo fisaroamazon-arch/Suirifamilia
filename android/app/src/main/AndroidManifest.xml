@@ -16,6 +16,10 @@
     </queries>
     <application android:label="Suíri Vida em Equilíbrio" android:theme="@style/TemaSuiri"
         android:icon="@drawable/suiri_icon" android:usesCleartextTraffic="false" android:allowBackup="false">
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <service android:name=".SuiriPush" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
         <receiver android:name=".MedicamentosAlarm" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>

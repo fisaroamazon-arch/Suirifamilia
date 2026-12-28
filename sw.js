@@ -1,5 +1,5 @@
 /* Suíri Vida em Equilíbrio 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v10';
+const CACHE='suiri-family-pessoal-v11';
 const SHELL=[
   "./src/ui/painel-dia.js?v=0f0b3543879a",
   "./styles/painel-dia.css?v=44cc563add8b",
@@ -129,7 +129,7 @@ const SHELL=[
   "./styles/visual-v74.css?v=b3d44e521ae0",
   "./styles/visual-v75.css?v=43775077c5a9",
   "./styles/ajustes-v76.css?v=ee678c1be835",
-  "./src/core/session.js?v=987cbee119ed",
+  "./src/core/session.js?v=b066302df90f",
   "./src/core/offline.js?v=63b990511789",
   "./src/ui/icons.js?v=8be3e6f08036",
   "./src/features/rewards/gamificacao.js?v=916057bb2471",
@@ -156,7 +156,7 @@ const SHELL=[
   "./src/core/lifecycle.js?v=052c90096f0d",
   "./src/features/family/membros.js?v=e3487f04824a",
   "./src/features/agenda/calendario.js?v=28f680ceea01",
-  "./src/features/notifications/android.js?v=60a833821ad1",
+  "./src/features/notifications/android.js?v=28b70528f0ec",
   "./src/features/notifications/painel.js?v=17159ce2ce09",
   "./src/core/realtime.js?v=f81ce057c2e0",
   "./src/features/reports/relatorios.js?v=c06ba700f1c4",
