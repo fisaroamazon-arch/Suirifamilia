@@ -209,7 +209,7 @@ window.gerarRelatorio = async function(mostrarGrafico = false) {
 
     const dataInicioFmt = dtInicio.split('-').reverse().join('/');
     const dataFimFmt = dtFim.split('-').reverse().join('/');
-    const nomeFamilia = window.dadosFamiliaAtual?.nome_familia || 'Suíri Vida em Equilíbrio';
+    const nomeFamilia = window.dadosFamiliaAtual?.nome_familia || 'Suíri Organizador Pessoal';
     document.getElementById('periodo-grafico-balanco').textContent = `${nomeFamilia} · ${dataInicioFmt} a ${dataFimFmt}`;
 
     // 5. Agrupamento por Dia e Cálculo do Saldo Acumulado (Rolagem Real)
@@ -433,7 +433,7 @@ window.enviarResumoFechamentoWhatsApp = function() {
     const res = window.ultimoResumoRelatorio;
     if (!res) return window.mostrarToast("Gere o balanço antes de partilhar.", "erro");
 
-    const nomeFam = window.dadosFamiliaAtual?.nome_familia || 'Suíri Vida em Equilíbrio';
+    const nomeFam = window.dadosFamiliaAtual?.nome_familia || 'Suíri Organizador Pessoal';
     const msg = 
 `*Balanço Financeiro - ${nomeFam}*
 Período: ${res.dtInicio.split('-').reverse().join('/')} até ${res.dtFim.split('-').reverse().join('/')}
@@ -446,7 +446,7 @@ Período: ${res.dtInicio.split('-').reverse().join('/')} até ${res.dtFim.split(
   • Transferências Internas: R$ ${res.totalTransferenciasInternas.toFixed(2)}
 
 Resultado Líquido: R$ ${res.saldoLiquidoPeriodo.toFixed(2)}
-_Gerado via Suíri Vida em Equilíbrio_`;
+_Gerado via Suíri Organizador Pessoal_`;
 
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');

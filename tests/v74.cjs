@@ -60,7 +60,7 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   const pin=d.getElementById('pin-widget-missoes');if(pin){pin.click();assert(w.meusAlfinetes.some(x=>x.origem==='secao-inicio'));}
  });
  await test('ícones funcionais usam os novos SVGs e a marca permanece',()=>{
-  assert(d.querySelectorAll('img[src*="assets/icons-modern/"]').length>10);assert(d.querySelector('img[src*="logo_suiri.png"]'));assert(d.querySelectorAll('img[src*="assets/icons/"]:not([src*="logo_suiri"])').length===0);
+  assert(d.querySelectorAll('img[src*="assets/icons-modern/"]').length>10);assert(d.querySelector('.marca-pessoal img[src*="suiri-organizador.png"]'));assert(d.querySelectorAll('img[src*="assets/icons/"]:not([src*="logo_suiri"])').length===0);
   const css=fs.readFileSync('styles/visual-v74.css','utf8');assert(css.includes('.total-mercado-fixo :is(span,strong)'));assert(css.includes('#valor-total-carrinho-mercado'));
  });main.dom.window.close();
  const female=await load('mulher.html'),f=female.w,fd=f.document;

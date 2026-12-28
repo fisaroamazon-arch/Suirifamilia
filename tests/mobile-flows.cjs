@@ -49,7 +49,7 @@ async function testarAtualizacoes() {
             await tick();
 
             assert.equal(consultada, 'https://suiri.test/downloads/android.json');
-            assert.equal(window.document.getElementById('suiri-versao-interface').textContent, 'Suíri Vida em Equilíbrio 7.10.0');
+            assert.equal(window.document.getElementById('suiri-versao-interface').textContent, 'Suíri Organizador Pessoal 7.10.0');
             const botao = window.document.getElementById('link-apk-android-config');
             assert.equal(botao.hidden, !link);
             if (link) assert(botao.href.startsWith(link));

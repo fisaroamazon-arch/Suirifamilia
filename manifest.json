@@ -1,17 +1,23 @@
 {
-  "name": "Suíri Vida em Equilíbrio",
+  "name": "Suíri Organizador Pessoal",
   "short_name": "Suíri",
   "description": "Rotina, agenda, finanças e cuidados pessoais com modo Kids integrado.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#000000",
+  "background_color": "#020f39",
   "theme_color": "#000000",
   "orientation": "any",
   "icons": [
     {
-      "src": "assets/images/icone.jpg",
+      "src": "assets/images/suiri-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/suiri-organizador.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     }
   ],

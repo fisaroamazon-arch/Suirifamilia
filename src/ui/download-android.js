@@ -19,7 +19,7 @@
 
     const versaoInterface = document.getElementById('suiri-versao-interface');
     if (versaoInterface && window.Suiri?.version) {
-        versaoInterface.textContent = `Suíri Vida em Equilíbrio ${window.Suiri.version}`;
+        versaoInterface.textContent = `Suíri Organizador Pessoal ${window.Suiri.version}`;
     }
 
     function compararVersoes(a, b) {
