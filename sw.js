@@ -1,5 +1,5 @@
 /* Suíri Vida em Equilíbrio 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v11';
+const CACHE='suiri-family-pessoal-v12';
 const SHELL=[
   "./src/ui/painel-dia.js?v=0f0b3543879a",
   "./styles/painel-dia.css?v=44cc563add8b",
