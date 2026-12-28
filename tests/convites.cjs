@@ -1,0 +1,24 @@
+const {PGlite}=require('@electric-sql/pglite'),assert=require('node:assert/strict');
+(async()=>{
+ const db=new PGlite(),a=crypto.randomUUID(),b=crypto.randomUUID(),f=crypto.randomUUID();
+ await db.exec(`create role authenticated;create role anon;create schema auth;
+ create function auth.uid() returns uuid language sql as $$select current_setting('app.uid')::uuid$$;
+ create table auth.users(id uuid,email text,email_confirmed_at timestamptz);
+ create table auth.identities(user_id uuid,provider text,identity_data jsonb);
+ create table familias(id uuid primary key);
+ create table membros(id uuid primary key,familia_id uuid,nome text,email text,papel text,eh_kids bool,permissoes jsonb,possui_cartao bool);
+ insert into familias values('${f}');insert into membros values('${a}','${f}','Admin',null,'adm',false);
+ insert into auth.users values('${b}','b@example.org',now());
+ insert into auth.identities values('${b}','google','{"email":"b@example.org","email_verified":true}');
+ set app.uid='${a}';`);
+ await db.exec(require('fs').readFileSync('supabase/migrations/20261228023003_suiri_google_membership_invites.sql','utf8'));
+ const invite=async email=>(await db.query("select suiri_convidar_adulto($1,'Pessoa') t",[email])).rows[0].t;
+ const accept=t=>db.query('select suiri_aceitar_adulto($1)',[t]);
+ const wrong=await invite('other@example.org'),old=await invite('b@example.org'),valid=await invite('B@example.org');
+ await db.exec(`set app.uid='${b}'`);
+ await assert.rejects(invite('x@example.org'),/administradores/);
+ for(const k of [old,wrong])await assert.rejects(accept(k),/inválido/);
+ await accept(valid);await assert.rejects(accept(valid),/inválido/);
+ assert.equal((await db.query('select papel from membros where id=$1',[b])).rows[0].papel,'adulto');
+ await db.close();console.log('Convites OK');
+})().catch(e=>{console.error(e.message);process.exit(1)});

@@ -8,6 +8,7 @@ const id=()=>crypto.randomUUID(), now=()=>new Date().toISOString();
 const zone=A.fusoPadrao(), today=()=>A.local(Date.now(),zone).dia;
 const datePT=s=>s?.split('-').reverse().join('/')||'';
 const display=iso=>new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const tr=key=>window.suiriTexto?.(key)??key;
 const labels={ingerida:'Dose ingerida',nao_ingerida:'Não ingerida',sem_registro:'Sem confirmação',programada:'Programada'};
 const tables={tratamentos:'medicamentos_tratamentos',registros:'medicamentos_registros',diario:'medicamentos_diario'};
 const empty=()=>({tratamentos:[],registros:[],diario:[],fila:[]});
@@ -146,31 +147,48 @@ function shell(title,body,back=false){
   modal.addEventListener('cancel',e=>{e.preventDefault();close();});
   modal.addEventListener('click',e=>{if(e.target===modal)close();});
  }
- modal.innerHTML='<header class="med-head">'+(back?'<button type="button" data-act="back" aria-label="Voltar">‹</button>':'<span aria-hidden="true">💊</span>')+'<h2>'+esc(title)+'</h2><button type="button" data-act="close" aria-label="Fechar">×</button></header><p class="med-sync" role="status" data-med-status></p><div class="med-body">'+body+'</div>';
+ modal.innerHTML='<header class="med-head">'+(back?'<button type="button" data-act="back" aria-label="Voltar">‹</button>':'<span aria-hidden="true">💊</span>')+'<h2>'+esc(tr(title))+'</h2><button type="button" data-act="close" aria-label="Fechar">×</button></header><p class="med-sync" role="status" data-med-status></p><div class="med-body">'+body+'</div>';
  if(!modal.open){previousFocus=document.activeElement;modal.showModal();}
  modal.querySelector('[data-act="close"]').onclick=close;
  modal.querySelector('[data-act="back"]')?.addEventListener('click',()=>go('tratamentos'));
  renderStatus();
 }
 function tabs(){
- return '<nav class="med-tabs" aria-label="Medicamentos">'+[['hoje','Hoje'],['tratamentos','Tratamentos'],['historico','Histórico'],['diario','Diário']].map(([v,l])=>'<button type="button" data-view="'+v+'" aria-pressed="'+(view===v)+'">'+l+'</button>').join('')+'</nav>';
+ return '<nav class="med-tabs" aria-label="Medicamentos">'+[['hoje','Hoje'],['tratamentos','Tratamentos'],['historico','Histórico'],['diario','Diário']].map(([v,l])=>'<button type="button" data-view="'+v+'" aria-pressed="'+(view===v)+'">'+tr(l)+'</button>').join('')+'</nav>';
 }
-function button(l,action,cls=''){return '<button type="button" class="'+cls+'" data-act="'+action+'">'+l+'</button>';}
+function button(l,action,cls=''){return '<button type="button" class="'+cls+'" data-act="'+action+'">'+tr(l)+'</button>';}
 function go(v){if(!priv())return;view=v;targetDose=null;render();}
 function doseCard(d,logs){
  const st=A.estado(d,logs), reg=logs.get(d.tratamento+'|'+d.chave);
- return '<article class="med-dose" data-status="'+st+'"><div><strong>'+esc(d.nome)+'</strong><small>'+esc(d.hora)+' · '+esc(d.dose||'Dose prescrita')+(d.agenda.fuso!==zone?' · '+esc(d.agenda.fuso):'')+'</small><span class="med-state">'+labels[st]+(reg?.ingerido_em?' às '+esc(A.local(Date.parse(reg.ingerido_em),d.agenda.fuso).hora):'')+'</span></div>'+button(st==='programada'?'Registrar':'Editar','dose','med-edit')+'</article>';
+ const actions=d.ms>Date.now()&&st==='programada'
+  ?'<span class="med-state">'+tr('Programada')+'</span>'
+  :'<div class="med-dose-actions"><button type="button" class="med-taken" data-act="dose-taken">'+tr('Tomei')+'</button><button type="button" class="med-not-taken" data-act="dose-not-taken">'+tr('Não tomei')+'</button></div>';
+ return '<article class="med-dose" data-status="'+st+'"><div><strong>'+esc(d.nome)+'</strong><small>'+esc(d.hora)+' · '+esc(d.dose||'Dose prescrita')+(d.agenda.fuso!==zone?' · '+esc(d.agenda.fuso):'')+'</small><span class="med-state">'+tr(labels[st])+(reg?.ingerido_em?' às '+esc(A.local(Date.parse(reg.ingerido_em),d.agenda.fuso).hora):'')+'</span></div>'+actions+'</article>';
 }
 function wireDoses(list){
- modal.querySelectorAll('[data-act="dose"]').forEach((el,i)=>el.onclick=()=>editDose(list[i]));
+ modal.querySelectorAll('.med-dose').forEach((card,i)=>{
+  const d=list[i];if(!d)return;
+  card.querySelector('[data-act="dose-taken"]')?.addEventListener('click',()=>registrarDose(d,'ingerida'));
+  card.querySelector('[data-act="dose-not-taken"]')?.addEventListener('click',()=>registrarDose(d,'nao_ingerida'));
+ });
+}
+function registrarDose(d,st){
+ if(!priv())return;
+ if(d.ms>Date.now()&&st==='nao_ingerida'){show('Este horário ainda é futuro.','erro');return;}
+ try{
+  const n=now();
+  queue('registros',{id:id(),usuario_id:owner,tratamento_id:d.tratamento,chave:d.chave,previsto_em:d.iso,ingerido_em:st==='ingerida'?n:null,estado:st,alterado_em:n});
+  show(st==='ingerida'?'Dose registrada como tomada.':'Dose registrada como não tomada.');
+  render();refreshCalendar();
+ }catch(e){show(e.message,'erro');}
 }
 function render(){
  if(!priv()){close();return;}
  if(view==='hoje'){
   const lista=allHistory(today(),today()), logs=A.ultimos(data.registros), taken=lista.filter(d=>A.estado(d,logs)==='ingerida').length;
   const delayed=allHistory(A.addDays(today(),-7),A.addDays(today(),-1)).filter(d=>A.estado(d,logs)==='sem_registro');
-  shell('Meus medicamentos',tabs()+nudges.map((n,i)=>'<article class="med-treatment"><div><strong>Lembrete de cuidado de um familiar</strong><small>'+esc(display(n.criado_em))+'</small></div>'+button('Dispensar','nudge','med-edit')+'</article>').join('')+'<section class="med-summary"><strong>'+taken+' de '+lista.length+'</strong><small>Doses confirmadas hoje</small><progress max="'+Math.max(1,lista.length)+'" value="'+taken+'"></progress></section>'+
-   (lista.length?lista.map(d=>doseCard(d,logs)).join(''):'<p class="med-empty">Nenhuma dose programada para hoje.</p>')+
+  shell('Meus medicamentos',tabs()+nudges.map((n,i)=>'<article class="med-treatment"><div><strong>Lembrete de cuidado de um familiar</strong><small>'+esc(display(n.criado_em))+'</small></div>'+button('Dispensar','nudge','med-edit')+'</article>').join('')+'<section class="med-summary"><strong>'+taken+' de '+lista.length+'</strong><small>'+tr('Doses confirmadas hoje')+'</small><progress max="'+Math.max(1,lista.length)+'" value="'+taken+'"></progress></section>'+
+   (lista.length?lista.map(d=>doseCard(d,logs)).join(''):'<p class="med-empty">'+tr('Nenhuma dose programada para hoje.')+'</p>')+
    (delayed.length?'<details class="med-late"><summary>'+delayed.length+' doses anteriores sem confirmação</summary>'+delayed.map(d=>'<p class="med-date">'+datePT(d.dia)+'</p>'+doseCard(d,logs)).join('')+'</details>':'')+
    button('+ Adicionar medicamento','add','med-primary')+button('Registrar dose avulsa','prn'));
   wireDoses([...lista,...delayed]);
@@ -183,7 +201,7 @@ function render(){
   shell('Medicamentos e tratamentos',tabs()+button('+ Adicionar medicamento','add','med-primary')+
    (ordered.length?ordered.map(t=>{
     const r=current(t), d=t.dados, quantidade=estoque(t), days=Math.max(0,Math.floor(((d.encerrado_em?Date.parse(d.encerrado_em):Date.now())-Date.parse(d.revisoes[0].agenda.inicio+'T00:00:00'))/86400000)+1);
-    return '<article class="med-treatment"><div><strong>'+esc(r.nome)+'</strong><small>'+esc(r.dose||'Dose conforme prescrição')+' · '+(active(t)?'Ativo':'Encerrado')+'</small><small>Início: '+datePT(d.revisoes[0].agenda.inicio)+' · '+days+' dia(s) desde o início do tratamento</small>'+(quantidade!==null?'<small class="'+(quantidade<=Number(d.estoque_minimo||0)?'med-warning':'')+'">Estoque estimado: '+quantidade+' unidade(s)</small>':'')+(d.renovacao?'<small>Renovar receita: '+datePT(d.renovacao)+'</small>':'')+(t.compartilhar_lar===lar?'<small>• Lembrete familiar autorizado</small>':'')+'</div>'+button('Editar','treat','med-edit')+'</article>';
+    return '<article class="med-treatment"><div><strong>'+esc(r.nome)+'</strong><small>'+esc(r.dose||'Dose conforme prescrição')+' · '+(active(t)?'Ativo':'Encerrado')+'</small><small>Início: '+datePT(d.revisoes[0].agenda.inicio)+' · '+days+' dia(s) desde o início do tratamento</small>'+(quantidade!==null?'<small class="'+(quantidade<=Number(d.estoque_minimo||0)?'med-warning':'')+'">'+tr('Estoque estimado')+': '+quantidade+' '+tr('unidade(s)')+'</small>':'')+(d.renovacao?'<small>Renovar receita: '+datePT(d.renovacao)+'</small>':'')+(t.compartilhar_lar===lar?'<small>• Lembrete familiar autorizado</small>':'')+'</div>'+button('Editar','treat','med-edit')+'</article>';
    }).join(''):'<p class="med-empty">Cadastre seu primeiro tratamento. As informações são privadas por padrão.</p>'));
   modal.querySelectorAll('[data-act="treat"]').forEach((el,i)=>el.onclick=()=>form(ordered[i]));
  }else if(view==='historico'){
@@ -192,7 +210,7 @@ function render(){
   const count=st=>all.filter(d=>A.estado(d,logs)===st).length;
   const full=[...all].reverse(),list=full.slice(0,historyLimit);
   shell('Histórico de tratamentos',tabs()+'<div class="med-grid"><label>Período<select data-period>'+[7,30,90,365,0].map(n=>'<option value="'+n+'" '+(n===period?'selected':'')+'>'+(n?n+' dias':'Todo o tratamento')+'</option>').join('')+'</select></label><label>Medicamento<select data-filter><option value="">Todos</option>'+data.tratamentos.map(t=>'<option value="'+t.id+'" '+(filter===t.id?'selected':'')+'>'+esc(current(t).nome)+'</option>').join('')+'</select></label></div>'+
-   '<div class="med-stats">'+['ingerida','nao_ingerida','sem_registro'].map(st=>'<div data-status="'+st+'"><b>'+count(st)+'</b><small>'+labels[st]+'</small></div>').join('')+'</div>'+
+   '<div class="med-stats">'+['ingerida','nao_ingerida','sem_registro'].map(st=>'<div data-status="'+st+'"><b>'+count(st)+'</b><small>'+tr(labels[st])+'</small></div>').join('')+'</div>'+
    '<div class="med-bars" aria-label="Doses por semana">'+weekly(all,logs,de).map(w=>'<div><small>'+datePT(w.dia).slice(0,5)+'</small><progress max="'+Math.max(w.total,1)+'" value="'+w.taken+'"></progress><small>'+w.taken+'/'+w.total+'</small></div>').join('')+'</div>'+
    button('Gerar relatório PDF','pdf','med-primary')+'<details open><summary>Registros do período ('+full.length+')</summary>'+list.map(d=>'<p class="med-date">'+datePT(d.dia)+'</p>'+doseCard(d,logs)).join('')+(full.length>list.length?button('Mostrar mais','more-history'):'')+'</details>');
   $('[data-period]',modal).onchange=e=>{period=+e.target.value;historyLimit=120;render();};$('[data-filter]',modal).onchange=e=>{filter=e.target.value;historyLimit=120;render()};
@@ -219,7 +237,7 @@ function estoque(t){
  return Math.max(0,Math.round((d.estoque-consumed)*100)/100);
 }
 function field(label,name,value='',type='text',extra=''){
- return '<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';
+ return '<label>'+tr(label)+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';
 }
 function form(t,kind="geral"){
  view='form';targetTreatment=t?.id||'';
@@ -291,11 +309,11 @@ function editDose(d){
  const corrections=data.registros.filter(x=>x.tratamento_id===d.tratamento&&x.chave===d.chave).sort((a,b)=>Date.parse(b.alterado_em)-Date.parse(a.alterado_em));
  shell('Registrar dose','<div class="med-summary"><strong>'+esc(d.nome)+'</strong><small>Programado: '+datePT(d.dia)+' às '+esc(d.hora)+' · '+esc(d.dose)+'</small></div><p>Registre o que realmente aconteceu. Não use este botão como orientação para tomar uma dose atrasada.</p><form data-dose-form>'+
  '<label>Data e horário em que tomou (se ingerida)<input name="quando" type="datetime-local" value="'+taken.dia+'T'+taken.hora+'"></label>'+
- '<div class="med-grid">'+button('Dose ingerida','ingerida','med-success')+button('Não ingerida','nao_ingerida','med-danger')+'</div>'+button('Deixar sem confirmação','sem_registro')+'</form>'+
+ '<div class="med-grid">'+button('Dose ingerida','ingerida','med-success')+button('Não ingerida','nao_ingerida','med-danger')+'</div>'+'</form>'+
  (corrections.length?'<details><summary>Histórico de edições</summary>'+corrections.map(x=>'<p>'+esc(display(x.alterado_em))+' · '+labels[x.estado]+'</p>').join('')+'</details>':'')+
  '<p class="med-help">Em caso de dúvida sobre dose esquecida, consulte a prescrição ou seu médico/farmacêutico.</p>',true);
  const f=$('[data-dose-form]',modal);
- for(const st of ['ingerida','nao_ingerida','sem_registro'])$('[data-act="'+st+'"]',f).onclick=()=>{
+ for(const st of ['ingerida','nao_ingerida'])$('[data-act="'+st+'"]',f).onclick=()=>{
   try{const when=st==='ingerida'?new Date(f.elements.quando.value):null;
    if(when&&(!Number.isFinite(when.getTime())||when.getTime()>Date.now()+60000))throw new Error('Informe uma data e hora de ingestão válida, não futura.');
    if(d.ms>Date.now()&&st!=='ingerida')throw new Error('Este horário ainda é futuro.');

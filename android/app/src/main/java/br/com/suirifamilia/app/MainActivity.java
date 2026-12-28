@@ -54,6 +54,28 @@ public final class MainActivity extends Activity {
     private static final int VOICE = 1, GALLERY = 2, MICROPHONE = 3, CAMERA = 4, NOTIFICATIONS = 5, SAVE_PDF = 6;
     private static final int PDF_CHUNK = 65536, MAX_PDF_BASE64 = 16000000;
     private WebView web;
+    private int pageGeneration;
+    private boolean choosingGoogle;
+    private static final String WEB_CLIENT_ID = "976827521822-j2ntkpdoc4qt460jgj96g2m1ge1m067k.apps.googleusercontent.com";
+
+    private void chooseGoogle(String nonce) {
+        if (choosingGoogle || locked || nonce == null || !nonce.matches("[a-f0-9]{64}")) return;
+        int generation = pageGeneration;
+        choosingGoogle = true;
+        try {
+            GoogleSuiri.start(this, WEB_CLIENT_ID, nonce, token -> {
+                choosingGoogle = false;
+                if (isDestroyed() || isFinishing() || generation != pageGeneration || web.getUrl() == null ||
+                    !isSite(Uri.parse(web.getUrl()))) return;
+                String encoded = token == null ? "null" : org.json.JSONObject.quote(token);
+                web.evaluateJavascript("window.suiriGoogleResultado?.('" + nonce + "'," + encoded + ")", null);
+            });
+        } catch (RuntimeException unavailable) {
+            choosingGoogle = false;
+            web.evaluateJavascript("window.suiriGoogleResultado?.('" + nonce + "',null)", null);
+        }
+    }
+
     private FrameLayout content;
     private boolean pianoTelaInteira;
     private boolean pianoAberto;
@@ -78,12 +100,15 @@ public final class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1 SuiriFamiliaMedicamentos/1";
+        if (Build.VERSION.SDK_INT >= 30) recursosAndroid += " SuiriBio/1";
+        recursosAndroid += " SuiriConta/1 SuiriGoogle/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1";
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + recursosAndroid);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                pageGeneration++;
                 definirTelaInteiraPiano(false);
                 pianoAberto = false;
             }
@@ -95,6 +120,12 @@ public final class MainActivity extends Activity {
                 Uri pagina = Uri.parse(view.getUrl() == null ? "" : view.getUrl());
                 if ("suiri-native".equals(url.getScheme()) && isSite(pagina)) {
                     switch (url.getHost() == null ? "" : url.getHost()) {
+                        case "google":
+                            if (request.isForMainFrame()) chooseGoogle(url.getQueryParameter("nonce"));
+                            break;
+                        case "biometria":
+                            if (request.hasGesture() && request.isForMainFrame() && !locked && Build.VERSION.SDK_INT >= 30) authenticateDevice(true);
+                            break;
                         case "download-update":
                             if (request.hasGesture()) baixarAtualizacao(url.getQueryParameter("version"));
                             break;
@@ -140,7 +171,9 @@ public final class MainActivity extends Activity {
                         case "save-pdf": startPdfExport(view.getUrl(), false); break;
                         case "save-drawing": startPdfExport(view.getUrl(), true); break;
                     }
-                } else if (request.hasGesture() && "https".equals(url.getScheme())) {
+                } else if ("https".equals(url.getScheme()) && (request.hasGesture() ||
+                        (request.isForMainFrame() && isSite(pagina) && ("apbqjbrqwulgohcjkxae.supabase.co".equals(url.getHost())
+                        || "accounts.google.com".equals(url.getHost()))))) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, url)); }
                     catch (ActivityNotFoundException ignored) { message("Nenhum navegador disponível."); }
                 }
@@ -205,6 +238,11 @@ public final class MainActivity extends Activity {
                         .build();
             });
         }
+        unlock = new android.widget.Button(this);
+        unlock.setText("Desbloquear Suíri");
+        unlock.setOnClickListener(v -> { if (Build.VERSION.SDK_INT >= 30) authenticateDevice(false); });
+        content.addView(unlock, new FrameLayout.LayoutParams(-1,-1));
+        setLocked(deviceLock());
         setContentView(content);
         content.requestApplyInsets();
         if (state == null || web.restoreState(state) == null) abrirTelaInicial(getIntent());
@@ -217,6 +255,16 @@ public final class MainActivity extends Activity {
     }
 
     private void abrirTelaInicial(Intent intent) {
+        Uri callback = intent == null ? null : intent.getData();
+        if (callback != null && "br.com.suirifamilia.app".equals(callback.getScheme()) && "login-callback".equals(callback.getHost())) {
+            String code = callback.getQueryParameter("code");
+            intent.setData(null);
+            if (code != null && code.matches("[a-zA-Z0-9_-]{12,256}")) {
+                web.loadUrl(SITE + "index.html?code=" + Uri.encode(code));
+                return;
+            }
+            message("Login cancelado ou inválido.");
+        }
         String tela = intent == null ? null : intent.getStringExtra("suiri_tela");
         if ("medicamentos".equals(tela)) web.loadUrl(SITE + "index.html?medicamentos=1");
         else if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(SITE + "index.html#" + tela);
@@ -526,6 +574,50 @@ public final class MainActivity extends Activity {
         pedidoVozTour++;
         textoVozTour = null;
         if (vozTour != null) vozTour.stop();
+    }
+
+    private boolean locked, prompting;
+    private android.widget.Button unlock;
+    private boolean deviceLock() {
+        return Build.VERSION.SDK_INT >= 30 && getPreferences(MODE_PRIVATE).getBoolean("device_lock",false);
+    }
+    private void setLocked(boolean value) {
+        locked = value;
+        web.setVisibility(value ? View.INVISIBLE : View.VISIBLE);
+        unlock.setVisibility(value ? View.VISIBLE : View.GONE);
+    }
+    @android.annotation.TargetApi(30)
+    private void authenticateDevice(boolean configure) {
+        if (prompting) return;
+        final boolean enabled = deviceLock();
+        int modes = android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG |
+            android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+        if (getSystemService(android.hardware.biometrics.BiometricManager.class).canAuthenticate(modes) != 0) {
+            message("Configure o bloqueio do aparelho para continuar."); return;
+        }
+        prompting = true;
+        new android.hardware.biometrics.BiometricPrompt.Builder(this)
+            .setTitle(configure ? (enabled ? "Desativar bloqueio do Suíri" : "Ativar bloqueio do Suíri") : "Desbloquear Suíri")
+            .setAllowedAuthenticators(modes).build().authenticate(new android.os.CancellationSignal(), getMainExecutor(),
+            new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult result) {
+                    prompting = false;
+                    if (configure) {
+                        getPreferences(MODE_PRIVATE).edit().putBoolean("device_lock", !enabled).apply();
+                        message(enabled ? "Bloqueio desativado" : "Bloqueio ativado");
+                    }
+                    setLocked(false);
+                }
+                @Override public void onAuthenticationError(int code, CharSequence error) { prompting = false; }
+            });
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        if (locked && Build.VERSION.SDK_INT >= 30) authenticateDevice(false);
+    }
+    @Override protected void onStop() {
+        if (deviceLock()) setLocked(true);
+        super.onStop();
     }
 
     @Override protected void onPause() {

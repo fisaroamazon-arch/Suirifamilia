@@ -47,7 +47,7 @@
         for(const el of els){
             if(el.closest("#jornada,.j-atalho"))continue;
             if(el.matches('input[type="range"]')){updateRange(el);continue;}
-            const bg=rgb(el.style.backgroundColor)||(!el.classList.contains('suiri-fundo-legado-claro')?rgb(getComputedStyle(el).backgroundColor):null),color=rgb(el.style.color);
+            const bg=rgb(el.style.backgroundColor)||(el.getClientRects().length&&!el.classList.contains('suiri-fundo-legado-claro')?rgb(getComputedStyle(el).backgroundColor):null),color=rgb(el.style.color);
             if(bg&&Math.max(...bg)>190&&Math.min(...bg)>160&&!['INPUT','HTML','BODY'].includes(el.tagName))el.classList.add('suiri-fundo-legado-claro');
             if(color&&Math.max(...color)<160)el.classList.add('suiri-texto-legado-escuro');
         }

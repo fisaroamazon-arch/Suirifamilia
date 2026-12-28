@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta name="referrer" content="no-referrer">
 <script src="src/core/config.js?v=50eb0e2f989b"></script>
 <script src="src/core/foundation.js?v=134013abdc96"></script>
 <script src="src/ui/tema-principal.js?v=20a4156766f5"></script>
@@ -16,6 +17,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Suiri">
+    <link rel="icon" href="assets/images/icone.jpg">
     <link rel="apple-touch-icon" href="assets/images/icone.jpg">
 
     <!-- Buster Absoluto: Obriga o Telemóvel a Descarregar o Novo Design -->
@@ -40,7 +42,8 @@
     <link rel="stylesheet" href="styles/tema-principal.css?v=821dc84ce744">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
     <link rel="stylesheet" href="styles/jornada.css?v=3eeaa44ea969">
-    <link rel="stylesheet" href="styles/medicamentos.css?v=9e0c55f4f590">
+    <link rel="stylesheet" href="styles/medicamentos.css?v=c3b7f43b666e">
+    <link rel="stylesheet" href="styles/visual-v77.css?v=8b8e37948a3b">
     <link rel="stylesheet" href="styles/temas-familia.css?v=011c41747bb0">
     <link rel="stylesheet" href="styles/rotina.css?v=dd14eb1998a4">
 </head>
@@ -70,18 +73,18 @@
                 </div>
                 <div style="display: flex; gap: 6px; background: #f8fafc; padding: 6px; border-radius: 18px; border: 1px solid #e2e8f0; margin-bottom: 22px;">
                     <button type="button" class="btn-principal" style="flex:1; border-radius: 14px; padding: 11px; font-size: 13.5px; font-weight: 800;" onclick="window.alternarAbaLoginCadastro('login')">Entrar</button>
-                    <button type="button" class="btn-secundario" style="flex:1; border-radius: 14px; padding: 11px; font-size: 13.5px; font-weight: 700;" onclick="window.alternarAbaLoginCadastro('cadastro')">Criar Lar</button>
+                    <button type="button" class="btn-secundario" style="flex:1; border-radius: 14px; padding: 11px; font-size: 13.5px; font-weight: 700;" onclick="window.alternarAbaLoginCadastro('cadastro')">Criar conta</button>
                 </div>
-                <div id="bloco-form-login" style="display: flex; flex-direction: column; gap: 12px;">
+                <label class="sf-ajuste"><span>Idioma</span><select data-idioma><option value="auto">Auto</option><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option></select></label><button hidden data-google type="button" class="btn-secundario" onclick="SuiriConta.google()">Continuar com Google</button><p id="convite-info" hidden>Entre com o Google usando o e-mail convidado.</p><div id="bloco-form-login" style="display: flex; flex-direction: column; gap: 12px;">
                     <input type="email" id="login-email" placeholder="Seu e-mail cadastrado">
                     <input type="password" id="login-senha" placeholder="Sua senha de acesso" onkeydown="if(event.key === 'Enter') window.fazerLoginEmail(document.getElementById('login-email').value, this.value)">
-                    <button type="button" class="btn-principal" style="width: 100%; padding: 14px; font-size: 15px; border-radius: 16px; margin-top: 6px;" onclick="window.fazerLoginEmail(document.getElementById('login-email').value, document.getElementById('login-senha').value)">Entrar no Lar →</button>
+                    <button type="button" class="btn-principal" style="width: 100%; padding: 14px; font-size: 15px; border-radius: 16px; margin-top: 6px;" onclick="window.fazerLoginEmail(document.getElementById('login-email').value, document.getElementById('login-senha').value)">Entrar →</button>
                     <div style="text-align: center; margin-top: 8px;">
                         <button type="button" onclick="window.abrirModalRecuperarSenha()" style="background: none; border: none; font-size: 12.5px; font-weight: 700; color: #ea580c; text-decoration: underline; cursor: pointer; padding: 6px 10px;">Esqueci a minha senha</button>
                     </div>
                 </div>
                 <div id="bloco-form-cadastro" class="oculto" style="display: flex; flex-direction: column; gap: 11px;">
-                    <input type="text" id="cad-nome-familia" placeholder="Nome da Família (ex: Nosso Lar)">
+                    <input type="text" id="cad-nome-familia" placeholder="Nome do seu espaço">
                     <input type="text" id="cad-nome-adm" placeholder="Seu Nome Completo">
                     <input type="email" id="cad-email-adm" placeholder="Seu E-mail principal">
                     <input type="text" id="cad-cpf-adm" placeholder="Seu CPF (apenas números)" maxlength="14" oninput="this.value = window.formatarCPF(this.value)">
@@ -95,7 +98,7 @@
                     <button type="button" class="btn-sucesso" style="width: 100%; padding: 14px; font-size: 15px; font-weight: 800; border-radius: 16px; margin-top: 6px;" onclick="window.cadastrarNovaFamiliaADM({ nomeFamilia: document.getElementById('cad-nome-familia').value, nomeAdm: document.getElementById('cad-nome-adm').value, emailAdm: document.getElementById('cad-email-adm').value, cpfAdm: document.getElementById('cad-cpf-adm').value, senha: document.getElementById('cad-senha-adm').value, nacionalidade: document.getElementById('cad-nacionalidade-adm')?.value || 'BR', genero: document.getElementById('cad-genero-adm').value })">Confirmar Cadastro</button>
                 </div>
             </div>
-            <div style="text-align: center; font-size: 12px; color: #94a3b8; font-weight: 600;">Suiri Gestão Familiar © 2026</div>
+            <div style="text-align: center; font-size: 12px; color: #94a3b8; font-weight: 600;">Suiri Família © 2026</div>
         </section>
 
         <!-- APLICAÇÃO PRINCIPAL: VISÍVEL POR PADRÃO -->
@@ -763,6 +766,8 @@
 
 <div id="modal-suiri-config" class="modal-overlay oculto"><div class="modal-conteudo modal-bottom-sheet">
  <div class="modal-header"><h3>Configurações</h3><button type="button" aria-label="Fechar configurações" onclick="Suiri.closeModal('modal-suiri-config')">✕</button></div>
+ <label class="sf-ajuste"><span>Idioma</span><select data-idioma><option value="auto">Auto</option><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option></select></label><button hidden data-google type="button" class="btn-secundario" onclick="SuiriConta.google(true)">Vincular conta Google</button>
+ <button hidden id="bio" type="button" class="btn-secundario" onclick="location.href='suiri-native://biometria'">Configurar biometria</button>
  <section id="suiri-aparencia" aria-labelledby="sf-titulo">
     <h4 id="sf-titulo">Aparência</h4>
     <div class="sf-cena" data-cenario aria-hidden="true"></div>
@@ -1680,6 +1685,7 @@
             <div style="display: flex; flex-direction: column; gap: 10px;">
                 <input type="text" id="cad-familiar-nome" placeholder="Nome Completo">
                 <input type="email" id="cad-familiar-email" placeholder="E-mail de acesso (opcional no Modo Kids)">
+                <button hidden data-google type="button" class="btn-secundario" onclick="SuiriConta.convidar()">Gerar convite Google para adulto</button>
                 <input type="password" id="cad-familiar-senha" placeholder="Senha de Acesso (opcional no Modo Kids)">
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -1790,7 +1796,7 @@
     </div>
 
     <dialog id="modal-tour-instrucoes" class="oculto" aria-labelledby="tour-passo-titulo">
-        <iframe id="tour-tela" sandbox="allow-same-origin" title="Tela demonstrativa do Suíri Família" tabindex="-1" aria-hidden="true"></iframe>
+        <iframe id="tour-tela" sandbox="allow-same-origin" title="Tela demonstrativa do Suiri Família" tabindex="-1" aria-hidden="true"></iframe>
         <div id="tour-toque" aria-hidden="true" hidden></div>
         <section class="conteudo-tour-flutuante" id="tour-guia">
             <header class="tour-cabecalho">
@@ -1819,7 +1825,9 @@
     <script src="src/features/help/tour-roteiro.js?v=9fa7e9256cb5"></script>
     <script src="src/features/help/tour.js?v=8561ca38ca49"></script>
     <!-- Scripts Modulares -->
-    <script src="src/core/session.js?v=64b0283a9baa"></script>
+    <script src="src/ui/idiomas.js?v=9e5c31f42fe2"></script>
+    <script src="src/core/conta.js?v=0ab69214dd7b"></script>
+    <script src="src/core/session.js?v=b8fd42085137"></script>
 <script src="src/core/offline.js?v=63b990511789"></script>
     <script src="src/ui/icons.js?v=8be3e6f08036"></script>
     <script src="src/features/rewards/gamificacao.js?v=916057bb2471"></script>
@@ -1846,7 +1854,7 @@
 <script src="src/features/notices/recados.js?v=7da866d472eb"></script>
 <script src="src/features/goals/metas-anuais.js?v=f93c6ad566c2"></script>
 <script src="src/core/lifecycle.js?v=052c90096f0d"></script>
-    <script src="src/features/family/membros.js?v=1807a0a96ced"></script>
+    <script src="src/features/family/membros.js?v=397aa67a87a1"></script>
 <script src="src/features/agenda/calendario.js?v=28f680ceea01"></script>
 <script src="src/features/notifications/android.js?v=60a833821ad1"></script>
 <script src="src/features/notifications/painel.js?v=425972fd4fa2"></script>
@@ -1863,7 +1871,7 @@
 
 <script src="src/data/reflexoes-365.js?v=ed637e39d800"></script>
 <script src="src/ui/atualizacao-v72.js?v=a3f7bef24790"></script>
-<script src="src/ui/visual-v73.js?v=5bf2510dd55f"></script>
+<script src="src/ui/visual-v73.js?v=81f80a041446"></script>
 <script src="src/ui/modern-icons.js?v=468066753641"></script>
 <script src="src/ui/visual-v74.js?v=72b00d70092d"></script>
 <script src="src/ui/player-v74.js?v=d72735c68d59"></script>
@@ -1874,7 +1882,7 @@
     <script src="src/features/personal/jornada-familia.js?v=a71bd0a8ee00"></script>
     <script src="src/features/personal/jornada.js?v=513f9fffd613"></script>
     <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
-    <script src="src/features/personal/medicamentos.js?v=bfbdbd06d4f2"></script>
+    <script src="src/features/personal/medicamentos.js?v=b516de76e6f5"></script>
     <script src="src/ui/rotina.js?v=52bf2ca3fa98"></script>
 </body>
 </html>

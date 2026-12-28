@@ -1,11 +1,14 @@
 /* Suiri Família 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-lagoa-v2';
+const CACHE='suiri-family-pessoal-v5';
 const SHELL=[
+  "./src/ui/idiomas.js?v=9e5c31f42fe2",
+  "./src/core/conta.js?v=0ab69214dd7b",
   "./styles/rotina.css?v=dd14eb1998a4",
   "./src/ui/rotina.js?v=52bf2ca3fa98",
   "./src/features/personal/medicamentos-agenda.js?v=b1a990258a40",
-  "./src/features/personal/medicamentos.js?v=bfbdbd06d4f2",
-  "./styles/medicamentos.css?v=9e0c55f4f590",
+  "./src/features/personal/medicamentos.js?v=b516de76e6f5",
+  "./styles/medicamentos.css?v=c3b7f43b666e",
+  "./styles/visual-v77.css?v=8b8e37948a3b",
   "./src/features/personal/jornada-familia.js?v=a71bd0a8ee00",
   "./src/features/personal/jornada.js?v=513f9fffd613",
   "./src/features/personal/jornada-metricas.js?v=89181f578425",
@@ -124,7 +127,7 @@ const SHELL=[
   "./styles/visual-v74.css?v=b3d44e521ae0",
   "./styles/visual-v75.css?v=43775077c5a9",
   "./styles/ajustes-v76.css?v=ee678c1be835",
-  "./src/core/session.js?v=64b0283a9baa",
+  "./src/core/session.js?v=b8fd42085137",
   "./src/core/offline.js?v=63b990511789",
   "./src/ui/icons.js?v=8be3e6f08036",
   "./src/features/rewards/gamificacao.js?v=916057bb2471",
@@ -149,7 +152,7 @@ const SHELL=[
   "./src/features/notices/recados.js?v=7da866d472eb",
   "./src/features/goals/metas-anuais.js?v=f93c6ad566c2",
   "./src/core/lifecycle.js?v=052c90096f0d",
-  "./src/features/family/membros.js?v=1807a0a96ced",
+  "./src/features/family/membros.js?v=397aa67a87a1",
   "./src/features/agenda/calendario.js?v=28f680ceea01",
   "./src/features/notifications/android.js?v=60a833821ad1",
   "./src/features/notifications/painel.js?v=425972fd4fa2",
@@ -167,7 +170,7 @@ const SHELL=[
   "./src/pages/profile-menu.js?v=149adf7a2036",
   "./src/data/reflexoes-365.js?v=ed637e39d800",
   "./src/ui/atualizacao-v72.js?v=a3f7bef24790",
-  "./src/ui/visual-v73.js?v=5bf2510dd55f",
+  "./src/ui/visual-v73.js?v=81f80a041446",
   "./src/ui/modern-icons.js?v=468066753641",
   "./src/ui/visual-v74.js?v=72b00d70092d",
   "./src/ui/player-v74.js?v=d72735c68d59",
@@ -281,6 +284,7 @@ self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const ke
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==self.location.origin||/\/(supabase|docs|downloads)\//.test(url.pathname))return;
+ if(['code','convite','error','access_token'].some(k=>url.searchParams.has(k)))return;
  const navigation=req.mode==='navigate';
  const paginaDemo=/\/(jogos|arte)\.html$/.test(url.pathname);
  const entradaMedicamentos=/\/index\.html$/.test(url.pathname)&&url.searchParams.get('medicamentos')==='1'&&[...url.searchParams.keys()].length===1;

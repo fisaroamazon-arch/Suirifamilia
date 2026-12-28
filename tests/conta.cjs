@@ -1,0 +1,32 @@
+const {JSDOM}=require('jsdom'),fs=require('fs'),assert=require('node:assert/strict');
+(async()=>{
+const w=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://example.org/Suirifamilia/index.html',runScripts:'outside-only'}).window;
+w.SuiriConfig={supabaseUrl:'https://example.org',supabasePublishableKey:'test'};
+w.fetch=async()=>({json:async()=>({external:{google:true}})});
+const calls=[],errors=[];
+w.mostrarToast=m=>errors.push(m);
+const record=async args=>{calls.push(args);return {error:Error('mock')}};
+w.cliente={auth:{signInWithOAuth:record,linkIdentity:record},rpc:record};
+w.cliente.auth.getSession=async()=>({data:{session:{user:{id:'1'}}}});
+w.supabase={createClient:(url,k,{auth})=>{
+ assert.equal(auth.flowType,'pkce');
+ assert.equal(auth.detectSessionInUrl,false);
+ return w.cliente;
+}};
+w.eval(fs.readFileSync('src/ui/idiomas.js','utf8'));
+w.eval(fs.readFileSync('src/core/conta.js','utf8'));
+await w.SuiriConta.google();
+assert.equal(calls[0].options.redirectTo,'https://example.org/Suirifamilia/index.html');
+assert.equal(calls[0].provider,'google');
+w.usuarioAtual={id:'1'};w.perfilAtual={id:'2',eh_kids:true};
+await w.SuiriConta.google(true);await w.SuiriConta.convidar();assert.equal(calls.length,1);
+w.perfilAtual={id:'1',eh_kids:false,papel:'adm'};
+await w.SuiriConta.google(true);assert.equal(calls.length,2);
+await w.SuiriConta.preparar({user_metadata:{locale:'es-AR'}});
+assert.equal(w.document.documentElement.lang,'es');
+assert.equal(w.suiriTexto('Não tomei'),'No la tomé');
+const s=w.document.querySelector('[data-idioma]');s.value='fr';s.onchange();
+assert.equal(w.document.getElementById('login-senha').placeholder,'Mot de passe');
+assert.equal(w.document.querySelector('[data-google]').hidden,false);
+w.close();console.log('Idiomas, redirecionamento Google simulado e bloqueio Kids OK');
+})().catch(e=>{console.error(e);process.exit(1)});
