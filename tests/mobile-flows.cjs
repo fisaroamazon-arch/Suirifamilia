@@ -476,6 +476,9 @@ async function main() {
     field('edit-missao-titulo').value = 'Tarefa corrigida';
     await window.salvarEdicaoMissao();
     assert.equal(alteracao.titulo, 'Tarefa corrigida');
+    assert.equal(alteracao.recorrencia_tipo, 'nenhuma');
+    assert.equal(alteracao.recorrente, false);
+    assert.equal(alteracao.proxima_execucao, null);
     assert.equal(alteracao.atribuido_a, 'kid-test');
     assert(field('modal-editar-missao').classList.contains('oculto'));
 
