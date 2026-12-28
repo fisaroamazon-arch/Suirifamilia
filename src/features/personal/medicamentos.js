@@ -54,7 +54,32 @@ function close(){
   if(previousFocus?.isConnected)previousFocus.focus();
   previousFocus=null;targetDose=null;targetTreatment='';
 }
+function dosesNoPainel(){
+ const box=document.getElementById('doses-painel');if(!box)return;
+ box.replaceChildren();box.hidden=true;
+ if(!priv())return;
+ const lista=allDoses(today(),today()),logs=A.ultimos(data.registros);
+ if(!lista.length)return;
+ box.hidden=false;
+ for(const d of lista){
+  const estado=A.estado(d,logs);
+  const linha=document.createElement('div');
+  linha.innerHTML=doseCard(d,logs);
+  const acoes=linha.querySelector('.med-dose-actions');
+  if(acoes&&['ingerida','nao_ingerida'].includes(estado)){
+   const corrigir=document.createElement('button');corrigir.type='button';corrigir.textContent=tr('Editar');
+   corrigir.onclick=()=>{corrigir.remove();acoes.hidden=false};acoes.hidden=true;acoes.after(corrigir);
+  }
+  for(const [acao,st] of [['dose-taken','ingerida'],['dose-not-taken','nao_ingerida']]){
+   const b=linha.querySelector('[data-act="'+acao+'"]');if(!b)continue;
+   b.dataset.painelDose=st;b.removeAttribute('data-act');
+   b.onclick=()=>{if(!priv()||!b.isConnected)return;registrarDose(d,st,true)};
+  }
+  box.append(linha);
+ }
+}
 function updateShortcut(){
+  dosesNoPainel();
   const c=priv(), activeCount=c?data.tratamentos.filter(active).length:0;
   for(const e of document.querySelectorAll('[data-med-open]')){
     e.hidden=!c||(e.dataset.medOpen==='hoje'&&!activeCount);
@@ -172,14 +197,14 @@ function wireDoses(list){
   card.querySelector('[data-act="dose-not-taken"]')?.addEventListener('click',()=>registrarDose(d,'nao_ingerida'));
  });
 }
-function registrarDose(d,st){
+function registrarDose(d,st,painel=false){
  if(!priv())return;
  if(d.ms>Date.now()&&st==='nao_ingerida'){show('Este horário ainda é futuro.','erro');return;}
  try{
   const n=now();
   queue('registros',{id:id(),usuario_id:owner,tratamento_id:d.tratamento,chave:d.chave,previsto_em:d.iso,ingerido_em:st==='ingerida'?n:null,estado:st,alterado_em:n});
   show(st==='ingerida'?'Dose registrada como tomada.':'Dose registrada como não tomada.');
-  render();refreshCalendar();
+  if(!painel)render();refreshCalendar();
  }catch(e){show(e.message,'erro');}
 }
 function render(){
@@ -417,6 +442,6 @@ window.addEventListener('online',()=>{sessao();if(priv())void sync();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sessao();updateShortcut();nativeSync();}});
 window.addEventListener('pagehide',()=>close());
 setInterval(()=>{sessao();if(priv())updateShortcut();},30000);
-window.SuiriMedicamentos={open,modoOffline,sessao,sync,atualizarAgenda,calendarRows,appendCalendar,reminders,clearLocal,cacheDisponivel:u=>!!cached(u),temFila:()=>data.fila.length>0||!!cached(window.usuarioAtual?.id)?.fila?.length};
+window.SuiriMedicamentos={dosesNoPainel,open,modoOffline,sessao,sync,atualizarAgenda,calendarRows,appendCalendar,reminders,clearLocal,cacheDisponivel:u=>!!cached(u),temFila:()=>data.fila.length>0||!!cached(window.usuarioAtual?.id)?.fila?.length};
 sessao();
 })();

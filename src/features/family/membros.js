@@ -165,7 +165,7 @@ window.aplicarAdaptacaoSoloOuFamilia = function() {
     const ehSolo = totalMembros <= 1;
 
     const navFam = document.getElementById('nav-item-lbl-familia');
-    if (navFam) navFam.textContent = ehSolo ? 'Meu Lar' : 'Família';
+    if (navFam) navFam.textContent = window.suiriTexto?.('Configurações') || 'Configurações';
 
     const navMissoes = document.querySelector('.acoes-missoes h3');
     if (navMissoes) navMissoes.textContent = ehSolo ? 'Minhas tarefas' : 'Missões';

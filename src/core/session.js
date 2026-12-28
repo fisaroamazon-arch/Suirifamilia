@@ -926,7 +926,7 @@ window.exibirSecaoFamilia = function(nomeTela, inicial = false) {
         if (typeof window.carregarDadosCalendarioMes === 'function') window.carregarDadosCalendarioMes();
     } else if (nomeTela === 'familia') {
         if (typeof window.carregarListaMembrosPainel === 'function') window.carregarListaMembrosPainel();
-    } else if (nomeTela === 'inicio') {
+    } else if (nomeTela === 'missoes' || nomeTela === 'inicio') {
         if (typeof window.carregarMissoesDoDia === 'function') window.carregarMissoesDoDia();
         if (typeof window.carregarRecadosLar === 'function') window.carregarRecadosLar();
         if (typeof window.carregarMetasAnuais === 'function') window.carregarMetasAnuais();

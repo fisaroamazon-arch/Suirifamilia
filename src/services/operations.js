@@ -79,6 +79,11 @@
                     window.mostrarToast(mensagem, 'erro');
                     return;
                 }
+                if (action!=='reopen' && window.prazoMissaoVencido(m)) {
+                    informar('Prazo encerrado. Escolha uma nova data.');
+                    window.renderizarMissoesTela();
+                    return;
+                }
                 if (action === 'fail') {
                     informar('Aguardando confirmação…');
                     if (!await window.confirmarAcaoSuiri('Marcar esta missão como não realizada? A regra de pontos será aplicada uma vez.')) {

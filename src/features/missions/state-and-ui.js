@@ -242,7 +242,7 @@ document.addEventListener('click', async event => {
     const botao = event.target.closest?.('button[data-missao-acao][data-missao-id]');
     if (!botao || botao.disabled || !Object.hasOwn(funcoesDeMissaoSuiri, botao.dataset.missaoAcao)) return;
     const perfil = obterUsuarioId();
-    const status = botao.closest('#tela-kids-exclusiva, #secao-inicio, #secao-meuespaco')
+    const status = botao.closest('#tela-kids-exclusiva, #secao-missoes, #secao-meuespaco')
         ?.querySelector('[data-missao-status]');
     const informar = mensagem => {
         if (!status || perfil !== obterUsuarioId()) return;
@@ -265,3 +265,6 @@ document.addEventListener('click', async event => {
         botao.removeAttribute('aria-busy');
     }
 }, true);
+
+window.hojeMissoes=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
+window.prazoMissaoVencido=m=>!!m.data_limite && m.data_limite<window.hojeMissoes();

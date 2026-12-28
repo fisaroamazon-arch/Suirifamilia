@@ -46,7 +46,7 @@
     <link rel="stylesheet" href="styles/visual-v77.css?v=8b8e37948a3b">
     <link rel="stylesheet" href="styles/temas-familia.css?v=011c41747bb0">
     <link rel="stylesheet" href="styles/rotina.css?v=dd14eb1998a4">
-<link rel="stylesheet" href="styles/painel-dia.css?v=8c860dca5dff">
+<link rel="stylesheet" href="styles/painel-dia.css?v=c55c27508a8a">
 </head>
 <body>
 
@@ -180,7 +180,9 @@
                 <section id="secao-inicio" class="secao-conteudo-app">
                     <section class="rotina-dia" aria-labelledby="rotina-data">
                         <button type="button" class="med-atalho" data-med-open="hoje" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos de hoje</strong><small></small></span></button>
+                        <div class="atalho-missoes"><h2>Meu dia</h2><button type="button" onclick="navegarParaTela('missoes')">Missões do dia →</button></div>
                         <div id="roteiro" hidden></div>
+                        <div id="doses-painel" hidden></div>
                         <div id="meu-painel" hidden>
                             <div id="dia-agenda"></div>
                             <div id="dia-financas"></div>
@@ -210,6 +212,29 @@
                             </div>
                         </div>
                     </div>
+                    <!-- Planos & Metas do Ano -->
+                    <div class="cartao-geral" style="border-left: 4px solid #10b981;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <div style="display: flex; align-items: center; gap: 7px;">
+                                <img src="assets/icons-modern/icones-missao.svg" alt="Metas" style="width: 18px;">
+                                <span class="sf-titulo-metas" style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: #10b981;">Planos & Metas do Ano</span>
+                            </div>
+                            <button type="button" class="btn-secundario" style="padding: 4px 9px; font-size: 10.5px; border-radius: 8px;" onclick="window.abrirModalMetasAnuais()">Ver Todos</button>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 12.5px; color: #0f172a;">
+                                <span id="lbl-metas-ano-resumo">Objetivos definidos para o ano</span>
+                                <strong id="lbl-metas-ano-porcentagem" style="color: #10b981;">0%</strong>
+                            </div>
+                            <div class="barra-progresso-fundo" style="background: #e2e8f0; border-radius: 8px; height: 8px; width: 100%; overflow: hidden;">
+                                <div id="barra-metas-ano-fill" style="background: linear-gradient(90deg, #10b981, #059669); height: 100%; width: 0%; transition: width 0.4s ease;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="j-atalho" data-j="coletiva" data-j-destaque hidden><span>Veja a semana do seu lar<small>Contribuições da última semana</small></span></button>
+                    </section>
+                <section id="secao-missoes" class="secao-conteudo-app oculto">
+                    <div id="agenda-missoes" hidden></div>
                     <div class="acoes-missoes">
                         <h3>Missões</h3>
                         <div class="sf-filtros-missoes" style="display:flex; background:#f1f5f9; padding:4px; border-radius:14px; flex:1;">
@@ -265,26 +290,6 @@
                         <span style="font-size:12.5px; color:#ea580c; font-weight:800;">Vitrine →</span>
                     </div>
 
-                    <!-- Planos & Metas do Ano -->
-                    <div class="cartao-geral" style="border-left: 4px solid #10b981;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                            <div style="display: flex; align-items: center; gap: 7px;">
-                                <img src="assets/icons-modern/icones-missao.svg" alt="Metas" style="width: 18px;">
-                                <span class="sf-titulo-metas" style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: #10b981;">Planos & Metas do Ano</span>
-                            </div>
-                            <button type="button" class="btn-secundario" style="padding: 4px 9px; font-size: 10.5px; border-radius: 8px;" onclick="window.abrirModalMetasAnuais()">Ver Todos</button>
-                        </div>
-                        <div style="display: flex; flex-direction: column; gap: 6px;">
-                            <div style="display: flex; justify-content: space-between; font-size: 12.5px; color: #0f172a;">
-                                <span id="lbl-metas-ano-resumo">Objetivos definidos para o ano</span>
-                                <strong id="lbl-metas-ano-porcentagem" style="color: #10b981;">0%</strong>
-                            </div>
-                            <div class="barra-progresso-fundo" style="background: #e2e8f0; border-radius: 8px; height: 8px; width: 100%; overflow: hidden;">
-                                <div id="barra-metas-ano-fill" style="background: linear-gradient(90deg, #10b981, #059669); height: 100%; width: 0%; transition: width 0.4s ease;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <button type="button" class="j-atalho" data-j="coletiva" data-j-destaque hidden><span>Veja a semana do seu lar<small>Contribuições da última semana</small></span></button>
                 </section>
 
                 <!-- MÓDULO 2: SUPERMERCADO EXPANDIDO POR PADRÃO -->
@@ -571,7 +576,7 @@
 
                 <!-- MÓDULO 5: FAMÍLIA E EDIÇÃO DE PERFIL -->
                 <section id="secao-familia" class="secao-conteudo-app oculto">
-                    <h2 class="rotina-titulo">Família</h2>
+                    <div class="atalho-missoes"><h2 class="rotina-titulo">Configurações</h2><button type="button" onclick="abrirConfiguracoesSuiri()">Preferências</button></div>
                     <button type="button" class="j-atalho" data-j="coletiva" ><span>Contribuições da semana<small>Cada pessoa ajuda de um jeito.</small></span></button><button type="button" class="j-atalho" data-j="preferencias" ><span>O que minha família pode ver<small>Escolha o que aparece no seu cartão.</small></span></button>
                     <div id="bloco-card-mural-recados" class="cartao-geral" style="border-left: 4px solid #f97316;">
                         <div onclick="window.alternarSecaoRetratil('mural-recados-conteudo', 'seta-mural-recados')" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
@@ -833,13 +838,17 @@
                 <img id="img-avatar-nav" src="assets/icons-modern/icone-escudo.svg" alt="">
                 <span>Perfil</span>
             </button>
-            <button type="button" class="bottom-nav-item ativo" aria-current="page" data-tela="inicio" onclick="window.navegarParaTela('inicio')">
+            <button type="button" class="bottom-nav-item" data-tela="missoes" onclick="window.navegarParaTela('missoes')">
                 <img src="assets/icons-modern/icones-missao.svg" alt="">
-                <span id="nav-item-lbl-missoes">Início</span>
+                <span id="nav-item-lbl-missoes">Missões</span>
             </button>
             <button type="button" class="bottom-nav-item" data-tela="mercado" onclick="window.navegarParaTela('mercado')">
                 <img src="assets/icons-modern/icone-mercado.svg" alt="">
                 <span>Mercado</span>
+            </button>
+            <button type="button" class="bottom-nav-item ativo" aria-current="page" data-tela="inicio" onclick="window.navegarParaTela('inicio')">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="10" rx="2"/><rect x="14" y="3" width="7" height="6" rx="2"/><rect x="3" y="17" width="7" height="4" rx="2"/><rect x="14" y="13" width="7" height="8" rx="2"/></svg>
+                <span>Painel</span>
             </button>
             <button type="button" class="bottom-nav-item" data-tela="financeiro" onclick="window.navegarParaTela('financeiro')">
                 <img src="assets/icons-modern/icone-financas.svg" alt="">
@@ -850,8 +859,8 @@
                 <span>Agenda</span>
             </button>
             <button type="button" class="bottom-nav-item" data-tela="familia" onclick="window.navegarParaTela('familia')">
-                <img src="assets/icons-modern/icone-familia.svg" alt="">
-                <span id="nav-item-lbl-familia">Família</span>
+                <img src="assets/icons-modern/icones-configuracao.svg" alt="">
+                <span id="nav-item-lbl-familia">Configurações</span>
             </button>
         </div>
     </nav>
@@ -1303,7 +1312,8 @@
                         <option value="todos_kids">Todos Kids (Quem fizer 1º)</option>
                         <option value="individual">Individual (Minha)</option>
                     </select>
-                    <input type="time" id="input-nova-missao-horario-limite" placeholder="Hora Limite">
+                    <label>Hora limite (opcional)<input type="time" id="input-nova-missao-horario-limite" placeholder="Hora Limite"></label>
+                    <label style="grid-column:1/-1">Data limite (opcional)<input type="date" id="input-nova-missao-data-limite"></label>
                 </div>
 
                 <div style="margin-top: 4px; padding: 12px 14px; background: #f8fafc; border-radius: 14px; border: 1px solid #e2e8f0;">
@@ -1523,8 +1533,8 @@
                 <input type="text" id="evento-descricao" placeholder="Descrição ou Local (opcional)">
                 <input type="date" id="evento-data">
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <input type="time" id="evento-hora-inicio">
-                    <input type="time" id="evento-hora-fim">
+                    <label>Início (opcional)<input type="time" id="evento-hora-inicio"></label>
+                    <label>Fim (opcional)<input type="time" id="evento-hora-fim"></label>
                 </div>
                 
                 <select id="evento-escopo">
@@ -1674,7 +1684,8 @@
                 </div>
                 <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px;">
                     <select id="edit-missao-responsavel"></select>
-                    <input type="time" id="edit-missao-horario-limite">
+                    <label>Hora limite (opcional)<input type="time" id="edit-missao-horario-limite"></label>
+                    <label style="grid-column:1/-1">Data limite (opcional)<input type="date" id="edit-missao-data-limite"></label>
                 </div>
                 <input type="hidden" id="edit-missao-horario-reinicio" value="04:00">
                 <button type="button" class="btn-sucesso" style="width:100%; padding:14px; font-size:15px; border-radius:14px; margin-top:10px;" onclick="window.salvarEdicaoMissao()">Confirmar</button>
@@ -1829,12 +1840,12 @@
     </dialog>
 
     <script src="src/ui/paisagens.js?v=3b2176ef7cf0"></script>
-    <script src="src/features/help/tour-roteiro.js?v=9fa7e9256cb5"></script>
+    <script src="src/features/help/tour-roteiro.js?v=1f25f6f247dc"></script>
     <script src="src/features/help/tour.js?v=8561ca38ca49"></script>
     <!-- Scripts Modulares -->
     <script src="src/ui/idiomas.js?v=9e5c31f42fe2"></script>
     <script src="src/core/conta.js?v=0ab69214dd7b"></script>
-    <script src="src/core/session.js?v=2fbecd0f88ee"></script>
+    <script src="src/core/session.js?v=987cbee119ed"></script>
 <script src="src/core/offline.js?v=63b990511789"></script>
     <script src="src/ui/icons.js?v=8be3e6f08036"></script>
     <script src="src/features/rewards/gamificacao.js?v=916057bb2471"></script>
@@ -1848,10 +1859,10 @@
 <script src="vendor/jsqr-1.4.0.js?v=41fdad3e08b3"></script>
 <script src="src/features/shopping/nota-fiscal.js?v=7afb14f98c4f"></script>
 <script src="src/features/agenda/recorrencia.js?v=13c1afca0fb3"></script>
-    <script src="src/features/missions/state-and-ui.js?v=a6e79b868fa4"></script>
-<script src="src/features/missions/kids.js?v=a3c144800456"></script>
+    <script src="src/features/missions/state-and-ui.js?v=ab2582d1c0e5"></script>
+<script src="src/features/missions/kids.js?v=8eeec091ebf9"></script>
 <script src="src/core/swipe.js?v=ed9ba86df283"></script>
-<script src="src/features/missions/missoes.js?v=c648e24a5163"></script>
+<script src="src/features/missions/missoes.js?v=332ac1248985"></script>
 <script src="src/ui/emoji-selector.js?v=51099e79ed38"></script>
 <script src="src/features/finances/voice-and-entry.js?v=09167114112c"></script>
 <script src="src/features/finances/graficos.js?v=8cb87b1b9873"></script>
@@ -1861,7 +1872,7 @@
 <script src="src/features/notices/recados.js?v=7da866d472eb"></script>
 <script src="src/features/goals/metas-anuais.js?v=f93c6ad566c2"></script>
 <script src="src/core/lifecycle.js?v=052c90096f0d"></script>
-    <script src="src/features/family/membros.js?v=397aa67a87a1"></script>
+    <script src="src/features/family/membros.js?v=e3487f04824a"></script>
 <script src="src/features/agenda/calendario.js?v=28f680ceea01"></script>
 <script src="src/features/notifications/android.js?v=60a833821ad1"></script>
 <script src="src/features/notifications/painel.js?v=425972fd4fa2"></script>
@@ -1870,9 +1881,9 @@
     <script src="src/features/kids/mascote.js?v=54e199567431"></script>
     <script src="src/features/personal/meu-espaco.js?v=21ff45010ac9"></script>
     <script src="src/features/missions/sugestoes.js?v=633f2cd129e1"></script>
-<script src="src/services/operations.js?v=9501c88593fa"></script>
+<script src="src/services/operations.js?v=dc6defa5c12b"></script>
 <script src="src/core/personal-state.js?v=b042ebb3c4b6"></script>
-<script src="src/core/navigation.js?v=ba320ee4a0bd"></script>
+<script src="src/core/navigation.js?v=c0cdd9ca67e3"></script>
 
     <script src="src/pages/profile-menu.js?v=149adf7a2036"></script>
 
@@ -1889,8 +1900,8 @@
     <script src="src/features/personal/jornada-familia.js?v=a71bd0a8ee00"></script>
     <script src="src/features/personal/jornada.js?v=513f9fffd613"></script>
     <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
-    <script src="src/features/personal/medicamentos.js?v=b516de76e6f5"></script>
-    <script src="src/ui/rotina.js?v=52bf2ca3fa98"></script>
+    <script src="src/features/personal/medicamentos.js?v=c359ada78a67"></script>
+    <script src="src/ui/rotina.js?v=d8efa7437c74"></script>
 <dialog id="bloco-pessoal" aria-labelledby="notas-titulo">
  <div class="dia-flex"><strong id="notas-titulo">Notas pessoais</strong><button id="fechar-notas">Fechar</button></div>
  <textarea id="texto-nota" rows="5" maxlength="8000" placeholder="Escreva uma ideia ou lembrete…" aria-label="Texto da nota"></textarea>
@@ -1900,6 +1911,6 @@
  <input type="search" id="busca-nota" aria-label="Buscar notas" placeholder="Buscar notas">
  <div id="lista-notas"></div>
 </dialog>
-<script src="src/ui/painel-dia.js?v=947a35126bd9"></script>
+<script src="src/ui/painel-dia.js?v=1b25843abb82"></script>
 </body>
 </html>

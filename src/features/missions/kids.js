@@ -209,7 +209,8 @@ window.carregarMissoesKidsExclusiva = function() {
         card.className = 'card-missao-kids';
         card.dataset.estado = falhada ? 'falhada' : concluida ? 'concluida' : 'pendente';
 
-        const xpRecompensa = missao.xp_recompensa ?? 20;
+        const vencida=!concluida && window.prazoMissaoVencido(missao);
+        const xpRecompensa = vencida ? 0 : (missao.xp_recompensa ?? 20);
 
         let grupoAvataresHtml = '';
         let mensagemIrmaoFezHtml = '';
@@ -339,6 +340,10 @@ window.carregarMissoesKidsExclusiva = function() {
             </div>
         `;
         
+        if(vencida){
+            card.querySelector('.acoes-missao-kids').textContent='Prazo encerrado. Peça a um adulto para remarcar.';
+            card.querySelectorAll('input').forEach(el=>el.disabled=true);
+        }
         if (concluida) {
             wrapperConcluidas.appendChild(card);
         } else {

@@ -41,7 +41,7 @@
             roteiro.hidden=!itens.length||!!window.modoKidsAtivo;
             if(roteiro.hidden)return;
             const header=document.createElement('div'),titulo=document.createElement('h2');
-            titulo.textContent='Meu dia';
+            titulo.textContent='Agenda e prazos';
             header.append(titulo);
             if(itens.length>3){
                 const expandir=document.createElement('button');
@@ -67,6 +67,7 @@
                     if(base!==pessoa()||window.modoKidsAtivo)return;
                     if(!item.alvo){hoje.click();return}
                     if(!item.alvo.isConnected)return;
+                    window.navegarParaTela('missoes');
                     item.alvo.tabIndex=-1;
                     item.alvo.focus({preventScroll:true});
                     item.alvo.scrollIntoView({block:'center'});
@@ -100,6 +101,7 @@
             valor.hidden=!S.podeAbrirTela?.('financeiro');
             if(base!==pessoa()){
                 base=pessoa();
+                byId('agenda-missoes')?.replaceChildren();
                 compromissos=[];expandido=false;
                 if(!extras.hidden)mais.click();
                 if(window.perfilAtual)window.carregarAlfinetesMeuEspaco?.();
@@ -109,16 +111,27 @@
                 progresso(0,0);
             }
         }
-        function agenda(ano,mes,eventos){
+        function agenda(ano,mes,eventos,resumo=false){
             atualizarData();
             mesCarregado=ano+'-'+String(mes+1).padStart(2,'0');
-            dono=pessoa();
+            dono=resumo?null:pessoa();
             if(!dia.startsWith(mesCarregado))return;
+            const destaques=byId('agenda-missoes');
+            if(destaques){destaques.replaceChildren();destaques.hidden=true;}
             compromissos=eventos.filter(e=>e.data_evento===dia).map(e=>({
                 hora:e.horario_inicio?.slice(0,5)||'99:99',
-                titulo:e.escopo==='pessoal'||e.eh_privado===true?'Compromisso particular':e.titulo
+                titulo:(e.escopo==='pessoal'||e.eh_privado===true)&&e.criado_por!==window.usuarioAtual?.id?'Compromisso particular':e.titulo
             }));
             desenhar();
+            if(destaques&&compromissos.length&&!window.modoKidsAtivo){
+                destaques.hidden=false;
+                const titulo=document.createElement('strong');titulo.textContent='Hoje na agenda';destaques.append(titulo);
+                for(const ev of [...compromissos].sort((a,b)=>a.hora.localeCompare(b.hora))){
+                    const linha=document.createElement('button');linha.type='button';
+                    linha.textContent=(ev.hora==='99:99'?'Dia todo':ev.hora)+' · '+ev.titulo;
+                    linha.onclick=()=>hoje.click();destaques.append(linha);
+                }
+            }
             const n=compromissos.length;
             hoje.querySelector('small').textContent=dia.startsWith(mesCarregado)&&n?n+(n===1?' evento':' eventos'):'';
         }
@@ -157,7 +170,7 @@
                 }catch{window.mostrarToast('Não foi possível abrir a agenda.','erro');return;}
                 finally{hoje.disabled=false;}
             }
-            if(conta!==pessoa()||dono!==conta||mesCarregado!==alvo.slice(0,7)||window.telaAtualVisivel!=='inicio'||window.modoKidsAtivo)return;
+            if(conta!==pessoa()||dono!==conta||mesCarregado!==alvo.slice(0,7)||!['inicio','missoes'].includes(window.telaAtualVisivel)||window.modoKidsAtivo)return;
             const anterior=window.filtroCalendarioAtivo;
             try{window.filtroCalendarioAtivo='todos';window.abrirDetalhesDiaCalendario(alvo);}
             finally{window.filtroCalendarioAtivo=anterior;}

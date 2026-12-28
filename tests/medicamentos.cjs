@@ -17,7 +17,7 @@ assert.equal(A.estado(d[0],A.ultimos([r]),Date.parse('2026-12-22T00:00:00Z')),'i
 assert.equal(A.estado(d[0],A.ultimos([r,{...r,id:'2',estado:'nao_ingerida',alterado_em:'2026-12-21T12:00:00Z'}]),Date.parse('2026-12-22T00:00:00Z')),'nao_ingerida');
 assert.equal(A.estado(d[0],new Map(),Date.parse('2026-12-22T00:00:00Z')),'sem_registro');
 
-const dom=new JSDOM('<button data-med-open="tratamentos" hidden>Tratamentos<small></small></button><button data-med-open="hoje" hidden>Hoje<small></small></button>',{url:'https://suiri.invalid',runScripts:'outside-only'});
+const dom=new JSDOM('<div id="doses-painel"></div><button data-med-open="tratamentos" hidden>Tratamentos<small></small></button><button data-med-open="hoje" hidden>Hoje<small></small></button>',{url:'https://suiri.invalid',runScripts:'outside-only'});
 const w=dom.window;const u='123',lar='456';
 Object.defineProperty(w.navigator,'onLine',{value:false});
 w.usuarioAtual={id:u};w.perfilAtual={id:u,familia_id:lar,papel:'adulto',nome:'Teste'};
@@ -40,7 +40,10 @@ sel('[data-view=hoje]').click();
 assert.equal(sel('#medicamentos-dialog').querySelectorAll('[data-act="dose-taken"]').length,1);
 assert.equal(sel('#medicamentos-dialog').querySelectorAll('[data-act="dose-not-taken"]').length,1);
 assert.equal(sel('#medicamentos-dialog').textContent.includes('Deixar sem confirmação'),false);
-sel('[data-act=dose-not-taken]').click();
+const botao=sel('[data-painel-dose=nao_ingerida]');
+botao.click();botao.click();
+assert.equal(cache().registros.length,1);
+assert.equal(sel('#doses-painel .med-dose-actions').hidden,true);
 assert.equal(cache().registros[0].estado,'nao_ingerida');
 sel('[data-view=tratamentos]').click();
 assert.match(sel('#medicamentos-dialog').textContent,/Estoque estimado: 8 unidade\(s\)/);
