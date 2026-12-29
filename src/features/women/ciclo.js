@@ -520,7 +520,7 @@ window.renderizarConteudoModalOrientacoes = function() {
     if (topico === 'geral') {
         html += `
             <div style="background:#faf5ff; border:1.5px solid #d8b4fe; border-left:4px solid #7c3aed; border-radius:14px; padding:12px; margin-bottom:12px;">
-                <span style="font-size:10px; font-weight:800; color:#7c3aed; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:3px;">Sua Vibe & Fisiologia Nesta Fase:</span>
+                <span style="font-size:10px; font-weight:800; color:#7c3aed; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:3px;">Sobre este registro:</span>
                 <p style="margin:0; font-size:12px; color:#3b0764; font-weight:600; line-height:1.45;">${dados.resumo_vibe}</p>
             </div>
         `;
@@ -543,11 +543,11 @@ window.renderizarConteudoModalOrientacoes = function() {
                 </div>
 
                 <div style="font-size:11.5px; color:#581c87; margin-bottom:8px; line-height:1.4; background:#fdf4ff; border-radius:8px; padding:7px 9px;">
-                    <strong>O que acontece no seu corpo:</strong> ${c.fisiologia}
+                    <strong>Bem-estar individual:</strong> ${c.fisiologia}
                 </div>
 
                 <div style="font-size:11.5px; color:#3b0764; line-height:1.45;">
-                    <strong style="font-size:10px; font-weight:800; color:#7c3aed; text-transform:uppercase; display:block; margin-bottom:4px;">Como lidar da melhor forma:</strong>
+                    <strong style="font-size:10px; font-weight:800; color:#7c3aed; text-transform:uppercase; display:block; margin-bottom:4px;">Sugestões de organização:</strong>
                     <ul style="margin:0; padding-left:16px; display:flex; flex-direction:column; gap:4px;">
                         ${c.como_lidar.map(item => `<li style="font-size:11px;">${item}</li>`).join('')}
                     </ul>

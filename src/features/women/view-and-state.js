@@ -159,19 +159,19 @@ window.CatalogoPlaylistsSpotifyMulher = window.CatalogoPlaylistsSpotifyMulher ||
 window.CatalogoCanaisYoutubeMulher = window.CatalogoCanaisYoutubeMulher || [
     {
         id: "yt_f1",
-        titulo: "Saúde da Mulher & Hormônios",
-        categoria: "Fisiologia & Ciclo Consciente",
-        desc: "Orientações sobre as 4 fases biológicas, equilíbrio hormonal e nutrição.",
+        titulo: "Organização e autocuidado",
+        categoria: "Rotina e bem-estar",
+        desc: "Ideias para organizar compromissos e reservar tempo para si.",
         icone: "🌸",
-        link: "https://www.youtube.com/results?search_query=saude+da+mulher+e+ciclo+menstrual"
+        link: "https://www.youtube.com/results?search_query=organizacao+pessoal+e+autocuidado"
     },
     {
         id: "yt_f2",
         titulo: "Pilates, Yoga & Mobilidade",
         categoria: "Corpo & Movimento Fluido",
-        desc: "Rotinas práticas para alívio de cólicas, postura, respiração e bem-estar em casa.",
+        desc: "Ideias de atividades e movimento para conhecer no seu ritmo.",
         icone: "🧘‍♀️",
-        link: "https://www.youtube.com/results?search_query=yoga+para+alivio+de+colica+e+estresse"
+        link: "https://www.youtube.com/results?search_query=movimento+e+bem+estar"
     },
     {
         id: "yt_f3",
@@ -274,12 +274,7 @@ window.ORIENTACOES_FASES_CICLO = {
     }
 };
 
-const DICAS_BIOLOGICAS_FALLBACK = {
-    menstrual: "O corpo pede descanso e aconchego. Hidrate-se e faça refeições quentinhas.",
-    folicular: "A sua energia está a despertar! Excelente momento para novos planos e ideias criativas.",
-    ovulatoria: "Pico de magnetismo e vitalidade. Expresse-se, converse e celebre o seu brilho.",
-    lutea: "Tempo de recolhimento e organização. Desacelere o ritmo e acolha os seus limites."
-};
+const DICAS_BIOLOGICAS_FALLBACK = Object.fromEntries(["menstrual","folicular","ovulatoria","lutea"].map(fase => [fase, "Reserve um momento para registrar como foi seu dia."]));
 
 const INSPIRACOES_FALLBACK = [
     "📖 Dica de Leitura: 'Quarto de Despejo' (Carolina Maria de Jesus). A força crua e real de uma mulher que não se curvou à vida.",
@@ -481,8 +476,8 @@ window.renderizarEsqueletoEspacoMulher = function() {
                 <div style="border-top:1.5px solid #d8b4fe; padding-top:14px; margin-top:14px; text-align:left; display:flex; align-items:flex-start; gap:12px;">
                     <img id="icone-dica-diaria-img" src="assets/icons-modern/icone-mulher.svg" alt="Fase" style="width:42px; height:42px; object-fit:contain; flex-shrink:0;">
                     <div style="flex:1;">
-                        <strong style="font-size:11.5px; color:#3b0764; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:3px;">Conselho Biológico da Fase</strong>
-                        <p id="txt-dica-diaria-ciclo" style="font-size:12px; color:#581c87; margin:0; line-height:1.45; font-weight:500;">A carregar orientação...</p>
+                        <strong style="font-size:11.5px; color:#3b0764; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:3px;">Sugestão de bem-estar</strong>
+                        <p id="txt-dica-diaria-ciclo" style="font-size:12px; color:#581c87; margin:0; line-height:1.45; font-weight:500;">Carregando sugestão...</p>
                     </div>
                 </div>
 

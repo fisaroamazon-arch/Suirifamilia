@@ -1,5 +1,5 @@
 /* Suíri Organizador Pessoal 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v20';
+const CACHE='suiri-family-pessoal-v21';
 const SHELL=[
   "./styles/conformidade-play.css?v=dcf8ddd5f3e0",
   "./src/ui/rotina-nativa.js?v=9b99e85d7751",
@@ -180,16 +180,16 @@ const SHELL=[
   "./src/ui/ajustes-v76.js?v=2ef30fba93dc",
   "./mulher.html",
   "./styles/pages/mulher.css?v=b4f83b48cddf",
-  "./src/data/dicas-mulher.js?v=07f755a1831d",
-  "./src/data/dicas-e-curadoria.js?v=ae2cddd3611c",
-  "./src/features/women/view-and-state.js?v=bb950564130c",
+  "./src/data/dicas-mulher.js?v=643fbaf21133",
+  "./src/data/dicas-e-curadoria.js?v=f5a4c604eda0",
+  "./src/features/women/view-and-state.js?v=6cf373d27679",
   "./src/features/women/radar.js?v=35075d87a9ff",
   "./src/features/women/rituais.js?v=fac9027ec08a",
   "./src/features/women/media.js?v=2f0aeee00223",
   "./src/features/women/sintomas.js?v=866127af83db",
   "./src/features/women/diario.js?v=9440e01d92cb",
   "./src/features/women/relaxamento.js?v=f00be19319a3",
-  "./src/features/women/ciclo.js?v=04439f7cefd9",
+  "./src/features/women/ciclo.js?v=0b2437282381",
   "./src/pages/women-player.js?v=dfcd5ec6512e",
   "./src/ui/audio-visualizer-v75.js?v=e6e2c5a731d0",
   "./homem.html",
