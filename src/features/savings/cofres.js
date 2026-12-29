@@ -96,7 +96,7 @@ window.renderizarCofresNaTela = function() {
     if (!container) return;
 
     if (window.cofresCompartilhadosLista.length === 0) {
-        container.innerHTML = '<span style="font-size:11.5px; color:var(--texto-suave); text-align:center; display:block; padding:10px 0;">Nenhum cofre criado. Toque em "+ Novo Cofre" para começar.</span>';
+        container.innerHTML = '<span style="font-size:11.5px; color:var(--texto-suave); text-align:center; display:block; padding:10px 0;">Nenhuma meta criada. Toque em "+ Nova meta" para começar.</span>';
         return;
     }
 
@@ -111,7 +111,7 @@ window.renderizarCofresNaTela = function() {
                     <div>
                         <strong style="font-size:14px; font-weight:800; color:var(--texto-principal, #0f172a);">${esc(cofre.titulo)}</strong>
                         <div style="font-size:11.5px; color:var(--texto-suave, #64748b); margin-top:2px;">
-                            Guardado: <strong style="color:var(--cor-sucesso, #10b981); font-variant-numeric:tabular-nums;">R$ ${guardado.toFixed(2)}</strong> de R$ ${alvo.toFixed(2)}
+                            Valor registrado: <strong style="color:var(--cor-sucesso, #10b981); font-variant-numeric:tabular-nums;">R$ ${guardado.toFixed(2)}</strong> de R$ ${alvo.toFixed(2)}
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:6px;">
@@ -132,7 +132,7 @@ window.renderizarCofresNaTela = function() {
 };
 
 window.abrirModalDefinirMeta = function() {
-    document.getElementById('titulo-modal-cofre').textContent = 'Novo Cofre Compartilhado';
+    document.getElementById('titulo-modal-cofre').textContent = 'Nova meta de economia';
     document.getElementById('input-meta-id').value = '';
     document.getElementById('input-meta-titulo').value = '';
     document.getElementById('input-meta-alvo').value = '';
@@ -143,7 +143,7 @@ window.abrirModalEditarCofre = function(id) {
     const cofre = window.cofresCompartilhadosLista.find(c => c.id === id);
     if (!cofre) return;
 
-    document.getElementById('titulo-modal-cofre').textContent = 'Editar Cofre Compartilhado';
+    document.getElementById('titulo-modal-cofre').textContent = 'Editar meta de economia';
     document.getElementById('input-meta-id').value = cofre.id;
     document.getElementById('input-meta-titulo').value = cofre.titulo || '';
     document.getElementById('input-meta-alvo').value = cofre.valor_alvo || '';
@@ -182,7 +182,7 @@ window.salvarMetaEstavel = async function() {
         try{Suiri.check(result,1);}catch(error){return Suiri.notifyError(error);}
     }
 
-    window.mostrarToast("Cofre confirmado com sucesso!");
+    window.mostrarToast("Meta de economia salva!");
     window.fecharModalDefinirMeta();
     await window.carregarCofresCompartilhados();
 };

@@ -304,7 +304,7 @@ window.salvarEdicaoTransacao = async function() {
     }
 
     if (Suiri.ehTransferenciaInterna({ categoria }) || (transacaoOriginal && Suiri.ehTransferenciaInterna(transacaoOriginal))) {
-        return window.mostrarToast('Use a opção Transferir para movimentar valores entre carteiras.', 'erro');
+        return window.mostrarToast('Use Registrar transferência para lançar uma movimentação já realizada entre familiares.', 'erro');
     }
     const payload = {
         descricao: descricao,

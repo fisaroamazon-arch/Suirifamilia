@@ -13,6 +13,7 @@ const assert=require('node:assert/strict'), fs=require('fs');
  insert into auth.users values('${a}'),('${b}'),('${c}');
  insert into membros values('${a}','${f}'),('${b}','${f}'),('${c}','${g}');`);
  await db.exec(fs.readFileSync('supabase/migrations/20261229110000_mural_seguranca_play.sql','utf8'));
+ await db.exec(fs.readFileSync('supabase/migrations/20261229110100_mural_protecao_servidor_play.sql','utf8'));
  const as=async uid=>db.exec(`reset role;set request.jwt.claim.sub='${uid}';set role authenticated`);
  await as(a);
  const post=msg=>db.query('insert into recados_lar(autor_id,familia_id,mensagem) values($1,$2,$3) returning id',[a,f,msg]);

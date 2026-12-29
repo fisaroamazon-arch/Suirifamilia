@@ -55,9 +55,9 @@ function financeiro(r,oculto){
  const cab=item('div','');cab.className='dia-flex';
  const ver=item('button',oculto?'Mostrar valores':'Ocultar valores');
  ver.onclick=()=>{S.storage.setItem('dia-ocultar',oculto?'0':'1');financeiro(r,!oculto)};
- cab.append(item('strong','Minha carteira'),ver);
+ cab.append(item('strong','Controle financeiro pessoal'),ver);
  const valores=item('div','');valores.className='dia-flex dia-valores';
- for(const [titulo,v] of [['Saldo pessoal',r.saldo],['Gastos desde '+data(r.inicio),r.gastos]]){
+ for(const [titulo,v] of [['Saldo registrado',r.saldo],['Gastos desde '+data(r.inicio),r.gastos]]){
   const col=item('div','');col.append(item('small',titulo),item('b',oculto?'••••':dinheiro(v)));valores.append(col);
  }
  const periodo=item('details','');periodo.append(item('summary','Dia do pagamento'));

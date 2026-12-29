@@ -2,7 +2,7 @@
 (function(){
     const S=window.Suiri;
     const defaults=['Hidratação Consciente (2L)','Pausa / Leitura Inspiradora','Movimento Suave / Treino','Alimentação Nutritiva','Momento de Silêncio / Respiração','Desconexão Noturna (Zero Telas)'];
-    S.legacyPersonalKeys=['suiri_radar_fem','suiri_rituais_fem','suiri_metas_fem_config','suiri_midia_mulher_assistida','suiri_midia_mulher_quero_ver','suiri_ciclo_duracao_media_manual','suiri_ciclo_notificar_membro_id','suiri_midia_assistida','suiri_manutencao_masc','suiri_lazer_masc'];
+    S.legacyPersonalKeys=['suiri_rituais_fem','suiri_metas_fem_config','suiri_midia_mulher_assistida','suiri_midia_mulher_quero_ver','suiri_ciclo_duracao_media_manual','suiri_midia_assistida','suiri_manutencao_masc','suiri_lazer_masc'];
     S.reloadPersonal=function(){
         if(!window.perfilAtual?.id)return;
         const get=(key,fallback)=>S.parseJSON(S.storage.getItem(key),fallback);
@@ -34,7 +34,7 @@
         if(window.perfilAtual?.id!==window.usuarioAtual?.id)return window.mostrarToast('Entre no seu próprio perfil adulto para importar.','erro');
         const keys=S.legacyPersonalKeys.filter(k=>localStorage.getItem(k)!==null&&S.storage.getItem(k)===null);
         if(!keys.length)return window.mostrarToast('Não há dados antigos disponíveis para importar sem substituir registros atuais.','info');
-        if(!await window.confirmarAcaoSuiri(`Associar ${keys.length} conjunto(s) de dados locais antigos ao perfil ${window.perfilAtual.nome}? Eles podem incluir informações íntimas. Confirme somente se forem seus. Os originais serão preservados.`,'Importar meus dados antigos'))return;
+        if(!await window.confirmarAcaoSuiri(`Associar ${keys.length} conjunto(s) de dados locais antigos ao perfil ${window.perfilAtual.nome}? Eles podem incluir informações pessoais. Confirme somente se forem seus. Os originais serão preservados.`,'Importar meus dados antigos'))return;
         for(const key of keys)S.storage.setItem(key,localStorage.getItem(key));
         S.reloadPersonal();window.mostrarToast('Dados associados ao seu perfil neste aparelho.');
     };

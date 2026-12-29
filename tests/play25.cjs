@@ -12,7 +12,7 @@ assert(mulher.includes('modal-registro-ciclo-mulher'));
 assert(ciclo.includes('Fase Menstrual'));
 const manifest=read('android/app/src/main/AndroidManifest.xml');
 assert(!/SCHEDULE_EXACT_ALARM|RECEIVE_BOOT_COMPLETED|<receiver android:name="\.MedicamentosAlarm"/.test(manifest));
-assert(read('android/app/build.gradle').includes('versionCode 25'));
+assert(read('android/app/build.gradle').includes('versionCode 26'));
 assert(!/sync-medicamentos|medicamentos-permissoes|SuiriFamiliaMedicamentos/.test(read('android/app/src/main/java/br/com/suirifamilia/app/MainActivity.java')));
 assert(!/setExact|notify\(|scheduleNext|static void replace/.test(read('android/app/src/main/java/br/com/suirifamilia/app/MedicamentosAlarm.java')));
 console.log('Conformidade Play 25: recursos médicos e radares removidos; ciclo preservado.');
