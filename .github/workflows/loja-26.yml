@@ -1,0 +1,23 @@
+name: Capturas reais do Suíri 26
+on:
+  push:
+    branches: ['codex/loja-26']
+permissions:
+  contents: read
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: node tests/store-preview26.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Suiri-26-capturas-da-loja
+          path: store-captures/*.png
+          if-no-files-found: error
