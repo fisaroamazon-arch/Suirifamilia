@@ -210,14 +210,14 @@ async function iniciar() {
         ),
       );
       for (const tema of pagina === 'homem'
-        ? ['xbox', 'playstation']
+        ? ['atleta', 'estoico']
         : pagina === 'mulher'
           ? ['normal', 'foco']
           : ['light', 'dark']) {
         await page.evaluate(
           ([p, t]) => {
             document.documentElement.dataset[
-              p === 'homem' ? 'console' : p === 'mulher' ? 'womenMode' : 'theme'
+              p === 'homem' ? 'menStyle' : p === 'mulher' ? 'womenMode' : 'theme'
             ] = t;
           },
           [pagina, tema],

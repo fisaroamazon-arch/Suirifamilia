@@ -357,7 +357,7 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
     assert.equal(chart.querySelectorAll('polyline').length,3);
    }
  });
- await test('atalhos masculinos apontam para os cartões corretos e mantêm a seleção do console',()=>{
+ await test('atalhos masculinos apontam para os cartões corretos e mantêm a seleção do estilo',()=>{
   const nav=md.querySelector('.navegacao-espacos');
   const itens=[...nav.querySelectorAll('a')];
   assert.equal(itens.length,8);
@@ -367,11 +367,11 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   assert.match(md.querySelector(itens[7].getAttribute('href')).textContent,/Garagem/);
   itens[2].click();
   assert.equal(itens[2].getAttribute('aria-current'),'location');
-  m.escolherEstiloMasculino('playstation');
-  assert.equal(md.documentElement.dataset.console,'playstation');
+  m.escolherEstiloMasculino('estoico');
+  assert.equal(md.documentElement.dataset.menStyle,'estoico');
   assert.equal(md.querySelector('meta[name="theme-color"]').content,'#000000');
-  m.escolherEstiloMasculino('xbox');
-  assert.equal(md.documentElement.dataset.console,'xbox');
+  m.escolherEstiloMasculino('atleta');
+  assert.equal(md.documentElement.dataset.menStyle,'atleta');
   assert.equal(md.querySelector('meta[name="theme-color"]').content,'#000000');
  });
  assert.deepEqual(men.errors,[]);men.dom.window.close();

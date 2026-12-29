@@ -1,7 +1,6 @@
-/* Geral claro; PlayStation e Foco são estilos próprios dos espaços pessoais. */
+/* Geral claro; Estoico e Foco são estilos próprios dos espaços pessoais. */
 html[data-theme="light"]{color-scheme:light}
-html[data-console="playstation"]{--v73-bg:#173763;--v73-surface:#234a78;--v73-surface2:#2d5886;--v73-ink:#f4f8ff;--v73-muted:#c0d8f2;--v73-line:#567fac;--v73-accent:#aad7ff;--v73-accent2:#d7edff;--v73-contrast:#163d67}
-html[data-console="playstation"] img[src*="assets/icons-modern/"]{filter:brightness(0) invert(1)!important}
+html[data-men-style="estoico"] img[src*="assets/icons-modern/"]{filter:brightness(0) invert(1)!important}
 html[data-theme] body #cabecalho-topo-usuario{background:radial-gradient(ellipse at 8% 5%,#5ea6a766,transparent 65%),linear-gradient(125deg,#296268,#3d617c 58%,#5d6591)!important;border:1px solid #ffffff35!important;box-shadow:0 14px 32px #28535b24!important}
 html[data-theme] body #cabecalho-topo-usuario :is(h3,span){color:#fff!important}
 html[data-theme] body #cabecalho-topo-usuario #nome-familia-topo{color:#e0edf5!important}

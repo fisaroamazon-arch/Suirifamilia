@@ -135,14 +135,22 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
  });
  main.dom.window.close();
  const male=await load('homem.html'),m=male.w;
- await test('estilos Xbox e PlayStation têm seleção persistida por membro',async()=>{
+ await test('estilos Atleta e Estoico têm seleção persistida por membro',async()=>{
   m.perfilAtual.genero='masculino';m.renderizarEsqueletoEspacoMasculino();await new Promise(r=>setTimeout(r,10));
-  const root=m.document.documentElement;m.Suiri.theme.apply();await new Promise(r=>setTimeout(r,10));assert.equal(root.dataset.console,'xbox');
-  assert.equal(m.document.querySelectorAll('#seletor-console button').length,2);
-  m.escolherEstiloMasculino('xbox');assert.equal(root.dataset.console,'xbox');assert.equal(m.document.querySelector('[data-console-choice="xbox"]').getAttribute('aria-pressed'),'true');
-  root.dataset.theme='light';await new Promise(r=>setTimeout(r,10));assert.equal(root.dataset.console,'xbox');
-  m.escolherEstiloMasculino('playstation');m.Suiri.theme.apply();await new Promise(r=>setTimeout(r,10));assert.equal(root.dataset.console,'playstation');
-  assert.equal(m.localStorage.getItem('suiri:v73:console:'+m.perfilAtual.id),'playstation');
+  const root=m.document.documentElement;m.Suiri.theme.apply();await new Promise(r=>setTimeout(r,10));assert.equal(root.dataset.menStyle,'atleta');
+  assert.equal(m.document.querySelectorAll('#seletor-estilo-homem button').length,2);
+  m.escolherEstiloMasculino('atleta');assert.equal(root.dataset.menStyle,'atleta');assert.equal(m.document.querySelector('[data-men-style-choice="atleta"]').getAttribute('aria-pressed'),'true');
+  root.dataset.theme='light';await new Promise(r=>setTimeout(r,10));assert.equal(root.dataset.menStyle,'atleta');
+  m.escolherEstiloMasculino('estoico');m.Suiri.theme.apply();await new Promise(r=>setTimeout(r,10));assert.equal(root.dataset.menStyle,'estoico');
+  assert.equal(m.localStorage.getItem('suiri:men:style:'+m.perfilAtual.id),'estoico');
+  const id=m.perfilAtual.id;
+  m.localStorage.removeItem('suiri:men:style:'+id);
+  m.localStorage.setItem('suiri:v73:console:'+id,'xbox');
+  root.dataset.theme='dark';await new Promise(r=>setTimeout(r,10));
+  assert.equal(root.dataset.menStyle,'atleta');
+  assert.equal(m.localStorage.getItem('suiri:men:style:'+id),'atleta');
+  assert.equal(m.localStorage.getItem('suiri:v73:console:'+id),null);
+  assert.deepEqual(Array.from(m.document.querySelectorAll('#seletor-estilo-homem button'),b=>b.textContent.trim()),['Atleta','Estoico']);
  });
  await test('barras masculinas mantêm posições fracionárias e preenchimento',()=>{
   const input=m.document.getElementById('range-humor-diario');assert.equal(input.step,'0.01');input.value='5.37';input.dispatchEvent(new m.Event('input',{bubbles:true}));assert.equal(input.value,'5.37');assert(input.style.getPropertyValue('--range-pct').startsWith('48.55'));assert.equal(m.obterDescricaoNotaEstadoDiario('humor',5.37),'Neutro / Equilibrado');

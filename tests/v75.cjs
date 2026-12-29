@@ -73,7 +73,7 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   const loaded=await load(page),a=loaded.w,doc=a.document,engine=page==='homem.html'?a.PlayerHomem:a.PlayerMulher;
   await test(page+': foto do usuário no cabeçalho e controles compactos preservados',()=>{
    a.perfilAtual.avatar_url='data:image/jpeg;base64,YXZhdGFy';(page==='homem.html'?a.renderizarEsqueletoEspacoMasculino:a.renderizarEsqueletoEspacoMulher)();assert.equal(doc.querySelector('.avatar-espaco-pessoal').getAttribute('src'),a.perfilAtual.avatar_url);assert(!doc.querySelector('.player-capa'));assert(doc.getElementById('suiri-audio-visualizer'));assert(doc.getElementById('suiri-player-extras').classList.contains('oculto'));
-   if(page==='homem.html'){a.escolherEstiloMasculino('playstation');assert.equal(doc.documentElement.dataset.console,'playstation');assert.equal(doc.documentElement.dataset.theme,'light');a.escolherEstiloMasculino('xbox');assert.equal(doc.documentElement.dataset.console,'xbox');}
+   if(page==='homem.html'){a.escolherEstiloMasculino('estoico');assert.equal(doc.documentElement.dataset.menStyle,'estoico');assert.equal(doc.documentElement.dataset.theme,'light');a.escolherEstiloMasculino('atleta');assert.equal(doc.documentElement.dataset.menStyle,'atleta');}
    else {assert(doc.querySelector('[data-women-choice="normal"]').textContent.includes('Tradicional'));a.escolherModoMulherSuiri('foco');assert.equal(doc.documentElement.dataset.womenMode,'foco');assert.equal(doc.documentElement.dataset.theme,'light');assert(doc.querySelector('#video-cenario-fundo source').src.includes('flores-ida-volta-original.mp4'));}
   });
   await test(page+': visualizador usa análise de áudio e pausa sem simulação de batidas',async()=>{

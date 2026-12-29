@@ -11,7 +11,7 @@ Para aplicar a proteção de missões pessoais no banco, execute novamente o arq
 
 ## Atualização 7.9
 
-O modo Foco ganhou uma paleta roxa com detalhes em dourado. O PlayStation usa azul e violeta com uma fileira de atalhos. O Xbox tem uma grade com tons verdes. Os atalhos masculinos apontam para os oito setores do espaço, incluindo Corpo & Mente. Em Finanças, Cupom IA tem um ícone que combina câmera e cupom fiscal.
+O modo Foco ganhou uma paleta roxa com detalhes em dourado. O Estoico usa violeta e dourado com uma fileira de atalhos. O Atleta tem uma grade com turquesa e azul-claro. Os atalhos masculinos apontam para os oito setores do espaço, incluindo Corpo & Mente. Em Finanças, Cupom IA tem um ícone que combina câmera e cupom fiscal.
 
 ## Atualização 7.8
 
