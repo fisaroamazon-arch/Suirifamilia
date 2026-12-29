@@ -1,6 +1,8 @@
 /* Suíri Organizador Pessoal 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v16';
+const CACHE='suiri-family-pessoal-v17';
 const SHELL=[
+  "./styles/conformidade-play.css?v=dcf8ddd5f3e0",
+  "./src/ui/rotina-nativa.js?v=9b99e85d7751",
   "./src/ui/painel-dia.js?v=0f0b3543879a",
   "./styles/painel-dia.css?v=44cc563add8b",
   "./src/ui/idiomas.js?v=63145280ef91",
@@ -22,7 +24,7 @@ const SHELL=[
   "./index.html",
   "./styles/temas-familia.css?v=b0a7ad30d6e3",
   "./src/ui/paisagens.js?v=243b200af697",
-  "./src/ui/download-android.js?v=63f253b29ffd",
+  "./src/ui/download-android.js?v=a6005ae086e5",
   "./styles/tema-principal.css?v=821dc84ce744",
   "./src/ui/tema-principal.js?v=fdb362415380",
   "./styles/espaco-kids.css?v=86694b279ac4",
@@ -151,7 +153,7 @@ const SHELL=[
   "./src/features/finances/voice-and-entry.js?v=09167114112c",
   "./src/features/finances/wallet.js?v=99cb8ceab1bb",
   "./src/features/savings/cofres.js?v=58eba1d200e0",
-  "./src/features/notices/recados.js?v=8fe676045f3b",
+  "./src/features/notices/recados.js?v=20d7863bb04b",
   "./src/features/goals/metas-anuais.js?v=f93c6ad566c2",
   "./src/core/lifecycle.js?v=052c90096f0d",
   "./src/features/family/membros.js?v=e3487f04824a",

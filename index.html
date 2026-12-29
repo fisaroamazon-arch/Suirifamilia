@@ -6,7 +6,7 @@
 <script src="src/core/foundation.js?v=134013abdc96"></script>
 <script src="src/ui/tema-principal.js?v=fdb362415380"></script>
     <meta charset="UTF-8">
-    <script src="src/ui/download-android.js?v=63f253b29ffd" defer></script>
+    <script src="src/ui/download-android.js?v=a6005ae086e5" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Suíri Organizador Pessoal</title>
     
@@ -48,6 +48,7 @@
     <link rel="stylesheet" href="styles/temas-familia.css?v=b0a7ad30d6e3">
     <link rel="stylesheet" href="styles/rotina.css?v=3c1e4caa395c">
 <link rel="stylesheet" href="styles/painel-dia.css?v=44cc563add8b">
+<link rel="stylesheet" href="styles/conformidade-play.css?v=dcf8ddd5f3e0">
 </head>
 <body>
 
@@ -204,6 +205,7 @@
                             <div><button type="button" id="abrir-notas">Minhas notas</button><div id="dia-fixadas"></div></div>
                         </div>
                         <progress id="rotina-progresso" aria-label="Metas diárias cumpridas" hidden></progress>
+                        <button type="button" id="rotina-nativa" class="btn-secundario" hidden>Rotina rápida · Android</button>
                         <nav aria-label="Ações do dia" class="rotina-acoes">
                             <button type="button" id="rotina-agenda" aria-label="Agenda de hoje"><img alt="" src="assets/icons-modern/icone-calendario.svg">Agenda<small></small></button>
                             <button type="button" id="rotina-mural"><img alt="" src="assets/icons-modern/icone-familia.svg">Mural<small></small></button>
@@ -1886,7 +1888,7 @@
 <script src="src/features/finances/planejamento.js?v=a3c6addcc380"></script>
 <script src="src/features/finances/wallet.js?v=99cb8ceab1bb"></script>
 <script src="src/features/savings/cofres.js?v=58eba1d200e0"></script>
-<script src="src/features/notices/recados.js?v=8fe676045f3b"></script>
+<script src="src/features/notices/recados.js?v=20d7863bb04b"></script>
 <script src="src/features/goals/metas-anuais.js?v=f93c6ad566c2"></script>
 <script src="src/core/lifecycle.js?v=052c90096f0d"></script>
     <script src="src/features/family/membros.js?v=e3487f04824a"></script>
@@ -1929,5 +1931,6 @@
  <div id="lista-notas"></div>
 </dialog>
 <script src="src/ui/painel-dia.js?v=0f0b3543879a"></script>
+<script src="src/ui/rotina-nativa.js?v=9b99e85d7751"></script>
 </body>
 </html>

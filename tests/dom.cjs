@@ -54,6 +54,7 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
  await test('bootstrap mostra o lar somente após sessão e perfil',()=>{assert(!w.document.getElementById('tela-app').classList.contains('oculto'));assert.equal(w.perfilAtual.id,uid);assert.equal(w.document.getElementById('nome-familia-topo').textContent,'Lar de Teste');});
  await test('aviso do ciclo sai após a leitura e recados comuns permanecem',async()=>{
   const aviso={id:'teste-ciclo',autor_id:'outro',mensagem:'🌸 Aviso com carinho: A Eva iniciou a fase menstrual hoje.',familia_id:fam,lido_por:[]};
+  w.__tables.suiri_mural_termos=[{usuario_id:uid,versao:1}];
   w.__tables.recados_lar=[aviso,{...aviso,id:'normal',mensagem:'Visita',lido_por:[uid]}];
   await w.carregarRecadosLar();
   assert.equal(w.recadosLarLista.length,2);
