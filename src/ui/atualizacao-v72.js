@@ -57,30 +57,7 @@
     // A área feminina usa este nome no módulo legado.
     const women=document.getElementById('secao-espaco-mulher');
     if(women)new MutationObserver(()=>{if(women.querySelector('.cartao-geral')&&!women.querySelector('.navegacao-espacos'))decorar(women,'mulher');}).observe(women,{childList:true});
-    const intervaloApoio = 2 * 24 * 60 * 60 * 1000;
-    let reminderTimer;
-    function agendarApoio(atraso) {
-        clearTimeout(reminderTimer);
-        reminderTimer = setTimeout(mostrarConviteApoio, atraso);
-    }
-    function mostrarConviteApoio() {
-        clearTimeout(reminderTimer);
-        const perfil = window.perfilAtual;
-        if (!S.isHome || !perfil?.id || window.modoKidsAtivo || perfil.eh_kids || perfil.papel === 'dependente' || !window.SuiriConfig?.pix) return;
-        if (document.hidden) return;
-        const key = 'suiri:v72:apoio:' + perfil.id;
-        const restante = intervaloApoio - (Date.now() - Number(localStorage.getItem(key) || 0));
-        if (restante > 0) {
-            agendarApoio(Math.min(restante, intervaloApoio));
-        } else if (document.querySelector('.modal-overlay:not(.oculto),dialog[open],[data-suiri-menu-aberto],input:focus,textarea:focus,select:focus')) {
-            agendarApoio(30000);
-        } else if (window.abrirModalApoioPix()) {
-            localStorage.setItem(key, String(Date.now()));
-            agendarApoio(intervaloApoio);
-        }
-    }
-    document.addEventListener('suiri:session-ready', () => { acesso(); agendarApoio(1600); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) mostrarConviteApoio(); });
+    document.addEventListener('suiri:session-ready', acesso);
     // O arsenal mantém a mesma mensagem ao reabrir no mesmo dia e muda na virada.
     let lastDay=S.today();setInterval(()=>{const day=S.today();if(day===lastDay)return;lastDay=day;
         window.renderizarReflexaoEstoica?.(false);

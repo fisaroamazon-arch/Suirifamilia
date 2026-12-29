@@ -10,7 +10,6 @@
 // 2. DINÂMICA A DOIS & CONVIVÊNCIA (EXPANDIDO: 105 PÍLULAS PRÁTICAS)
 window.AcervoDinamicaADois = window.AcervoDinamicaADois || [
     "❤️ Comunicação: Falar com clareza sobre o que sente ou precisa não é fraqueza. A sua parceira é aliada, não plateia.",
-    "🔋 Testosterona & Libido: O estresse crônico destrói o vigor masculino. Aprenda a fechar o ciclo de trabalho e desligar a mente.",
     "❤️ Convivência: Surpreenda na rotina doméstica. O suporte proativo na casa comunica respeito e parceria muito além das palavras.",
     "🔋 Vitalidade: O sono profundo e contínuo é o maior regulador hormonal do homem. Proteja o seu horário de deitar.",
     "❤️ Presença: Esteja por inteiro quando estiver em família. Largue o telemóvel nos momentos de conversa e descanso a dois.",

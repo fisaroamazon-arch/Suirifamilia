@@ -189,7 +189,7 @@ window.aplicarAdaptacaoSoloOuFamilia = function() {
 
     const lblCofres = document.getElementById('lbl-titulo-cofres');
     const lblSubCofres = document.getElementById('lbl-subtitulo-cofres');
-    if (lblCofres) lblCofres.textContent = ehSolo ? 'Meus Cofres' : 'Cofres do Lar';
+    if (lblCofres) lblCofres.textContent = ehSolo ? 'Minhas metas de economia' : 'Metas de economia';
     if (lblSubCofres) lblSubCofres.textContent = ehSolo ? 'Reserva Pessoal' : 'Reserva da Família';
 
     const lblListaMembros = document.getElementById('lbl-titulo-lista-membros');

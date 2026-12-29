@@ -3,11 +3,6 @@
     'use strict';
     const S=window.Suiri;
     S.fecharJanelaAtual=()=>{
-        const med=document.getElementById('medicamentos-dialog');
-        if(med?.open){
-            med.dispatchEvent(new Event('cancel',{cancelable:true}));
-            return true;
-        }
         if(document.getElementById('jornada')?.open){window.SuiriJornada?.limpar();return true;}
         if(document.querySelector('[data-suiri-menu-aberto]')){window.suiriFecharMenuFlutuante?.();return true;}
         if(document.querySelector('dialog[open]'))return false;
@@ -128,7 +123,6 @@
         function atualizarData(){
             if(dia!==S.today()){
                 compromissos=[];prazos=[];desenhar();
-                window.SuiriMedicamentos?.dosesNoPainel?.();
             }
             const h=new Date().getHours(),nome=window.perfilAtual?.nome?.trim().split(/\s+/)[0];
             byId('boas-vindas').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(nome?', '+nome:'')+'!';

@@ -192,7 +192,7 @@
             {tela: 'calendario', alvo: '#input-agenda-descricao', titulo: 'Preencha a conta', texto: 'No exemplo, agendamos a internet de R$ 90,00 para dia 12. Revise o tipo antes de confirmar.', antes: abrirModal('modal-agendar-conta-salario'), digitar: 'Internet',
                 depois: c => { c.valor('#input-agenda-valor', '90'); c.valor('#input-agenda-vencimento', '2026-06-12'); }, resultado: acao('adicionarItemAgendaFinanceira')},
             {tela: 'calendario', alvo: '#tour-baixa', titulo: 'Dê baixa após pagar', texto: 'Quando o dinheiro sair, toque em Já pago. Na conta real, confirme a baixa para atualizar o extrato.', antes: c => agenda(c), depois: c => agenda(c, undefined, true), resultado: '#grid-calendario-container article'},
-            {tela: 'financeiro', alvo: '#bloco-card-cofres-compartilhados summary', titulo: 'Crie um cofre para um objetivo', texto: 'Abra Cofres do lar. Use Novo Cofre para cadastrar o objetivo e Guardar para fazer um aporte.',
+            {tela: 'financeiro', alvo: '#bloco-card-cofres-compartilhados summary', titulo: 'Crie uma meta de economia', texto: 'Abra Metas de economia. Use Nova meta para cadastrar o objetivo e Guardar para fazer um aporte.',
                 depois: c => { c.q('#bloco-card-cofres-compartilhados').open = true; }, resultado: acao('abrirModalDefinirMeta')}
         ]},
         {titulo: 'Arcade, piano e Espaço Arte', kids: true, passos: [

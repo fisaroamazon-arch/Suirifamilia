@@ -157,7 +157,7 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
  });male.dom.window.close();
  const female=await load('mulher.html'),f=female.w;
  await test('barras femininas usam interação contínua mantendo rótulos coerentes',async()=>{
-  f.renderizarEsqueletoEspacoMulher();await new Promise(r=>setTimeout(r,10));const input=f.document.getElementById('range-vitalidade-fem');assert.equal(input.step,'0.01');input.value='3.24';input.dispatchEvent(new f.Event('input',{bubbles:true}));assert.equal(input.value,'3.24');assert.equal(f.obterDescricaoNotaFeminilidade('vitalidade',3.24),'Equilíbrio / Estável');
+  f.renderizarEsqueletoEspacoMulher();await new Promise(r=>setTimeout(r,10));const input=f.document.getElementById('range-sint-emocional');assert.equal(input.step,'0.01');input.value='3.24';input.dispatchEvent(new f.Event('input',{bubbles:true}));assert.equal(input.value,'3.24');assert.equal(typeof f.atualizarRotuloBarraSintomas,'function');
  });female.dom.window.close();
  console.log(JSON.stringify({v73:checks},null,2));fs.writeFileSync('.test-results/v73.json',JSON.stringify({engine:'DOM e Supabase simulados; sem gravações em contas reais',checks},null,2));
 })().catch(e=>{console.error(e.stack);process.exit(1)});

@@ -135,7 +135,7 @@ window.injetarPinosNosModais = function() {
         btnPin.type = 'button';
         btnPin.setAttribute('aria-label', 'Fixar saldo no Início');
         btnPin.innerHTML = imgPinHtml;
-        btnPin.onclick = () => window.alfinetarWidgetArea?.('box-carteira-topo', 'Minha Carteira (Saldo)');
+        btnPin.onclick = () => window.alfinetarWidgetArea?.('box-carteira-topo', 'Controle financeiro pessoal');
         tituloCarteira.appendChild(btnPin);
     }
 

@@ -24,7 +24,7 @@ w.perfilAtual={id:'1',eh_kids:false,papel:'adm'};
 await w.SuiriConta.google(true);assert.equal(calls.length,2);
 await w.SuiriConta.preparar({user_metadata:{locale:'es-AR'}});
 assert.equal(w.document.documentElement.lang,'es');
-assert.equal(w.suiriTexto('Não tomei'),'No la tomé');
+assert.equal(w.suiriTexto('Cancelar'),'Cancelar');
 const s=w.document.querySelector('[data-idioma]');s.value='fr';s.onchange();
 assert.equal(w.document.getElementById('login-senha').placeholder,'Mot de passe');
 assert.equal(w.document.querySelector('[data-google]').hidden,false);

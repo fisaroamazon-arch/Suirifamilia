@@ -55,9 +55,9 @@ function financeiro(r,oculto){
  const cab=item('div','');cab.className='dia-flex';
  const ver=item('button',oculto?'Mostrar valores':'Ocultar valores');
  ver.onclick=()=>{S.storage.setItem('dia-ocultar',oculto?'0':'1');financeiro(r,!oculto)};
- cab.append(item('strong','Minha carteira'),ver);
+ cab.append(item('strong','Controle financeiro pessoal'),ver);
  const valores=item('div','');valores.className='dia-flex dia-valores';
- for(const [titulo,v] of [['Saldo pessoal',r.saldo],['Gastos desde '+data(r.inicio),r.gastos]]){
+ for(const [titulo,v] of [['Saldo registrado',r.saldo],['Gastos desde '+data(r.inicio),r.gastos]]){
   const col=item('div','');col.append(item('small',titulo),item('b',oculto?'••••':dinheiro(v)));valores.append(col);
  }
  const periodo=item('details','');periodo.append(item('summary','Dia do pagamento'));
@@ -145,7 +145,6 @@ async function atualizar(){
  if(user!==uid)limpar();
  if(!user||!window.cliente)return;
  uid=user;root.hidden=false;
- window.SuiriMedicamentos?.dosesNoPainel?.();
  const v=++versao,dia=ultimoDia=S.today(),familia=window.familiaAtualId;
  const ok=()=>v===versao&&user===dono()&&familia===window.familiaAtualId;
  async function carregar(id,fn){
@@ -183,5 +182,5 @@ async function atualizar(){
 window.SuiriPainel={atualizar,limpar,perfil(){if(uid!==dono())limpar();if(dono()&&window.usuarioAtual?.id)atualizar()}};
 document.addEventListener('suiri:session-ready',()=>{if(!uid)atualizar()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dono())atualizar()});
-setInterval(()=>{if(document.hidden||!dono())return;if(ultimoDia!==S.today())atualizar();else window.SuiriMedicamentos?.dosesNoPainel?.()},60000);
+setInterval(()=>{if(document.hidden||!dono())return;if(ultimoDia!==S.today())atualizar()},60000);
 })();

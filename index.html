@@ -2,11 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta name="referrer" content="no-referrer">
-<script src="src/core/config.js?v=50eb0e2f989b"></script>
-<script src="src/core/foundation.js?v=134013abdc96"></script>
+<script src="src/core/config.js?v=b2104d3f6453"></script>
+<script src="src/core/foundation.js?v=817fd3076b15"></script>
 <script src="src/ui/tema-principal.js?v=fdb362415380"></script>
     <meta charset="UTF-8">
-    <script src="src/ui/download-android.js?v=63f253b29ffd" defer></script>
+    <script src="src/ui/download-android.js?v=a6005ae086e5" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Suíri Organizador Pessoal</title>
     
@@ -43,11 +43,11 @@
     <link rel="stylesheet" href="styles/tema-principal.css?v=821dc84ce744">
     <link rel="stylesheet" href="styles/tour.css?v=245b93b4ad66">
     <link rel="stylesheet" href="styles/jornada.css?v=5f2b2a6de7cb">
-    <link rel="stylesheet" href="styles/medicamentos.css?v=c3b7f43b666e">
     <link rel="stylesheet" href="styles/visual-v77.css?v=8b8e37948a3b">
     <link rel="stylesheet" href="styles/temas-familia.css?v=b0a7ad30d6e3">
     <link rel="stylesheet" href="styles/rotina.css?v=3c1e4caa395c">
 <link rel="stylesheet" href="styles/painel-dia.css?v=44cc563add8b">
+<link rel="stylesheet" href="styles/conformidade-play.css?v=dcf8ddd5f3e0">
 </head>
 <body>
 
@@ -138,7 +138,7 @@
 
                 <!-- MÓDULO 0: MEU ESPAÇO COM IMAGENS INTEGRAIS E TEXTO SOLTO -->
                 <section id="secao-meuespaco" class="secao-conteudo-app oculto">
-                    <h2 class="rotina-titulo">Meu perfil</h2><button type="button" class="med-atalho" data-med-open="tratamentos" hidden><span aria-hidden="true">💊</span><span><strong>Medicamentos e tratamentos</strong><small>Programação, registros e histórico pessoal</small></span></button><button type="button" class="j-atalho" data-j="minha" ><span>Jornada e histórico familiar<small>Tarefas e horas de trabalho</small></span></button>
+                    <h2 class="rotina-titulo">Meu perfil</h2><button type="button" class="j-atalho" onclick="window.navegarParaTela('calendario')"><span>Minha agenda<small>Compromissos e lembretes pessoais</small></span></button><button type="button" class="j-atalho" data-j="minha" ><span>Jornada e histórico familiar<small>Tarefas e horas de trabalho</small></span></button>
                     <p class="suiri-hint" data-missao-status role="status" hidden></p>
                     
                     <div id="card-acesso-espaco-mulher" role="link" tabindex="0" aria-label="Entrar no Espaço Mulher" onkeydown="if(event.key==='Enter'){window.acessarModuloMulherHTML()}" class="banner-acesso-puro-solto oculto" onclick="window.acessarModuloMulherHTML()" style="background-image: url('assets/images/espacomulher.png');">
@@ -204,6 +204,7 @@
                             <div><button type="button" id="abrir-notas">Minhas notas</button><div id="dia-fixadas"></div></div>
                         </div>
                         <progress id="rotina-progresso" aria-label="Metas diárias cumpridas" hidden></progress>
+                        <button type="button" id="rotina-nativa" class="btn-secundario" hidden>Rotina rápida · Android</button>
                         <nav aria-label="Ações do dia" class="rotina-acoes">
                             <button type="button" id="rotina-agenda" aria-label="Agenda de hoje"><img alt="" src="assets/icons-modern/icone-calendario.svg">Agenda<small></small></button>
                             <button type="button" id="rotina-mural"><img alt="" src="assets/icons-modern/icone-familia.svg">Mural<small></small></button>
@@ -390,12 +391,12 @@
                     <div class="card-fintech-hero box-carteira-topo">
                         <div class="carteira-cabecalho">
                             <div class="carteira-saldo">
-                                <div class="carteira-titulo"><span>Saldo atual</span></div>
+                                <div class="carteira-titulo"><span>Saldo registrado</span></div>
                                 <h2 id="lbl-saldo-carteira-membro">R$ 0,00</h2>
                             </div>
-                            <button type="button" class="btn-secundario carteira-correcao" onclick="window.abrirModalCorrecaoCarteira()" aria-label="Corrigir saldo da minha carteira">
+                            <button type="button" class="btn-secundario carteira-correcao" onclick="window.abrirModalCorrecaoCarteira()" aria-label="Ajustar saldo registrado">
                                 <img src="assets/icons-modern/icone-carteira.svg" alt="">
-                                <span>Correção</span>
+                                <span>Ajuste de saldo</span>
                             </button>
                         </div>
                         <div id="bloco-card-montante-familia" class="carteira-montante">
@@ -419,7 +420,7 @@
                                     <path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"></path>
                                 </svg>
                             </span>
-                            <span>Transferir</span>
+                            <span>Registrar transferência</span>
                         </button>
                         <button type="button" class="financeiro-acao financeiro-acao-cupom" onclick="window.abrirModalOpcoesCupomIA()">
                             <span class="financeiro-acao-icone" aria-hidden="true">
@@ -540,15 +541,15 @@
                         </details>
 
                         <details id="bloco-card-cofres-compartilhados" class="cartao-geral fin-painel">
-                            <summary class="fin-resumo"><span>Cofres do lar</span></summary>
+                            <summary class="fin-resumo"><span>Metas de economia</span></summary>
                             <div class="fin-painel-corpo">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                                     <div>
                                         <span id="lbl-subtitulo-cofres" style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #10b981;">Reserva da Família</span>
-                                        <h4 id="lbl-titulo-cofres" style="margin: 2px 0 0 0; font-size: 15px; color: #0f172a;">Cofres do Lar</h4>
+                                        <h4 id="lbl-titulo-cofres" style="margin: 2px 0 0 0; font-size: 15px; color: #0f172a;">Metas de economia</h4>
                                     </div>
                                     <div style="display: flex; gap: 6px;">
-                                        <button type="button" class="btn-secundario" style="padding: 5px 9px; font-size: 11px;" onclick="window.abrirModalDefinirMeta()">+ Novo Cofre</button>
+                                        <button type="button" class="btn-secundario" style="padding: 5px 9px; font-size: 11px;" onclick="window.abrirModalDefinirMeta()">+ Nova meta</button>
                                         <button type="button" class="btn-principal" style="padding: 5px 10px; font-size: 11px;" onclick="window.abrirModalAporteMeta()">+ Guardar</button>
                                     </div>
                                 </div>
@@ -621,14 +622,6 @@
                         </div>
                         <div id="lista-membros-cadastrados"></div>
                     </div></details>
-
-
-                    <div id="apoio-topo-familia" class="cartao-geral">
-                        <button type="button" id="btn-doacao-familia" class="btn-principal" onclick="window.abrirModalApoioPix()">
-                            <img src="assets/icons-modern/icone-financas.svg" alt="">
-                            Fazer doação espontânea
-                        </button>
-                    </div>
                     <div class="cartao-geral" style="text-align: center; border: 1.5px dashed #f43f5e; background: #fff1f2;">
                         <span style="font-size: 11.5px; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 4px;">Zona de Segurança da Conta</span>
                         <p style="font-size: 12px; color: #64748b; margin: 0 0 10px 0;">Ao remover a sua conta, todos os seus dados e registos serão eliminados de forma definitiva e irreversível.</p>
@@ -756,22 +749,6 @@
         <div id="grade-cardapio-geladeira"></div>
     </section>
 </dialog>
-
-<div id="modal-apoio-semanal" class="modal-overlay modal-overlay-bottom oculto">
-    <div class="modal-conteudo modal-bottom-sheet apoio-semanal">
-        <div class="modal-header">
-            <h2>Apoie o Suíri Organizador Pessoal</h2>
-            <button type="button" aria-label="Fechar doação" onclick="Suiri.closeModal('modal-apoio-semanal')">×</button>
-        </div>
-        <p>Sua contribuição espontânea ajuda a manter o projeto ativo.</p>
-        <label for="apoio-chave-pix">Chave Pix</label>
-        <input id="apoio-chave-pix" type="text" readonly spellcheck="false" autocomplete="off">
-        <button type="button" id="apoio-copiar-pix" class="btn-principal" onclick="window.copiarChaveApoioPix()">Copiar chave Pix</button>
-        <p id="apoio-status-pix" class="suiri-hint" role="status"></p>
-        <p class="suiri-hint">A conexão com o Supabase é criptografada. O acesso aos dados no aplicativo segue as permissões da conta e da família.</p>
-        <button type="button" class="btn-secundario" onclick="Suiri.closeModal('modal-apoio-semanal'); window.abrirAvisoPrivacidade()">Como protegemos seus dados</button>
-    </div>
-</div>
 
 <div id="modal-aviso-privacidade" class="modal-overlay modal-overlay-bottom oculto">
     <div class="modal-conteudo modal-bottom-sheet aviso-privacidade">
@@ -1131,26 +1108,26 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                     </div>
                     <div>
-                        <h3 style="margin: 0; font-size: 18px; color: #0f172a; font-weight: 800;">Transferir Saldo</h3>
+                        <h3 style="margin: 0; font-size: 18px; color: #0f172a; font-weight: 800;">Registrar transferência</h3>
                     </div>
                 </div>
                 <button type="button" class="btn-secundario" style="padding: 6px 12px; border-radius: 12px;" onclick="window.fecharModalTransferirSaldo()">✕</button>
             </div>
 
             <p style="font-size: 13px; color: #64748b; line-height: 1.45; margin: 12px 0 16px 0;">
-                O valor sai da sua carteira e entra na carteira do destinatário. O total da família permanece igual.
+                Registre uma transferência já realizada entre familiares. O Suíri apenas atualiza os registros financeiros: não envia dinheiro, não acessa contas bancárias e não realiza pagamentos. O total registrado da família permanece igual.
             </p>
 
             <div style="display: flex; flex-direction: column; gap: 12px;">
                 <div>
-                    <label style="font-size: 12px; font-weight: 700; color: #64748b; display: block; margin-bottom: 6px;">Enviar para quem?</label>
+                    <label style="font-size: 12px; font-weight: 700; color: #64748b; display: block; margin-bottom: 6px;">Para qual familiar?</label>
                     <select id="transferencia-destinatario-id" style="width: 100%; box-sizing: border-box;">
                         <option value="">Carregando membros...</option>
                     </select>
                 </div>
 
                 <div>
-                    <label style="font-size: 12px; font-weight: 700; color: #64748b; display: block; margin-bottom: 6px;">Valor a Transferir (R$)</label>
+                    <label style="font-size: 12px; font-weight: 700; color: #64748b; display: block; margin-bottom: 6px;">Valor registrado (R$)</label>
                     <input type="text" inputmode="decimal" autocomplete="off" maxlength="22" id="transferencia-valor" placeholder="Ex: 50.00" style="width: 100%; box-sizing: border-box;">
                 </div>
 
@@ -1419,15 +1396,15 @@
     <div id="modal-definir-meta" class="modal-overlay modal-overlay-bottom oculto">
         <div class="modal-conteudo modal-bottom-sheet">
             <div class="modal-header" style="border-bottom:none; margin-bottom:0;">
-                <h3 id="titulo-modal-cofre" style="margin:0; font-size:18px;">Cofre Compartilhado</h3>
+                <h3 id="titulo-modal-cofre" style="margin:0; font-size:18px;">Meta de economia</h3>
                 <button type="button" class="btn-secundario" style="padding:6px 12px; border-radius:12px;" onclick="window.fecharModalDefinirMeta()">✕</button>
             </div>
             <input type="hidden" id="input-meta-id">
-            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">Objetivo / Nome do Cofre</label>
+            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">Objetivo da meta</label>
             <input type="text" id="input-meta-titulo" placeholder="Ex: Viagem de Férias..." style="width:100%; margin-bottom:12px;">
             <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">Valor Alvo Total (R$)</label>
             <input type="number" step="0.01" id="input-meta-alvo" placeholder="Ex: 2500.00" style="width:100%; margin-bottom:18px;">
-            <button type="button" class="btn-principal" style="width:100%; padding:14px; font-size:15px; border-radius:14px;" onclick="window.salvarMetaEstavel()">Confirmar Cofre</button>
+            <button type="button" class="btn-principal" style="width:100%; padding:14px; font-size:15px; border-radius:14px;" onclick="window.salvarMetaEstavel()">Salvar meta</button>
         </div>
     </div>
 
@@ -1591,9 +1568,9 @@
                 <h3 style="font-size:18px;">Alinhamento com o Banco</h3>
                 <button type="button" class="btn-secundario" style="padding: 6px 12px; border-radius:12px;" onclick="window.fecharModalCorrecaoCarteira()">✕</button>
             </div>
-            <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">Digite o saldo real da sua conta bancária/dinheiro:</p>
-            <input type="number" step="0.01" id="input-saldo-real-banco" placeholder="R$ Saldo Real" style="margin-bottom: 16px;">
-            <button type="button" class="btn-sucesso" style="width:100%; padding:14px; font-size:15px; border-radius:14px;" onclick="window.salvarAjusteCarteira()">Confirmar Alinhamento</button>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">Informe manualmente o saldo que deseja registrar. Não há conexão com sua conta bancária.</p>
+            <input type="number" step="0.01" id="input-saldo-real-banco" placeholder="R$ Saldo registrado" style="margin-bottom: 16px;">
+            <button type="button" class="btn-sucesso" style="width:100%; padding:14px; font-size:15px; border-radius:14px;" onclick="window.salvarAjusteCarteira()">Salvar ajuste</button>
         </div>
     </div>
 
@@ -1857,26 +1834,26 @@
     </dialog>
 
     <script src="src/ui/paisagens.js?v=243b200af697"></script>
-    <script src="src/features/help/tour-roteiro.js?v=1f25f6f247dc"></script>
+    <script src="src/features/help/tour-roteiro.js?v=0ff20c6451da"></script>
     <script src="src/features/help/tour.js?v=8561ca38ca49"></script>
     <!-- Scripts Modulares -->
-    <script src="src/ui/idiomas.js?v=63145280ef91"></script>
+    <script src="src/ui/idiomas.js?v=c50b18637430"></script>
     <script src="src/core/conta.js?v=0ab69214dd7b"></script>
-    <script src="src/core/session.js?v=b066302df90f"></script>
+    <script src="src/core/session.js?v=dd908d87a3de"></script>
 <script src="src/core/offline.js?v=63b990511789"></script>
     <script src="src/ui/icons.js?v=8be3e6f08036"></script>
     <script src="src/features/rewards/gamificacao.js?v=916057bb2471"></script>
     <script src="src/services/transactions.js?v=2f4ba097446c"></script>
     <script src="src/core/feature-state.js?v=26c990da5517"></script>
     <script src="src/services/transfers.js?v=9c22817f6ea7"></script>
-<script src="src/features/finances/extrato.js?v=6da95dada2ef"></script>
+<script src="src/features/finances/extrato.js?v=12a4e2341817"></script>
 <script src="src/features/shopping/categorias.js?v=dca19b90e847"></script>
 <script src="src/features/shopping/mercado-offline.js?v=69779579e42f"></script>
 <script src="src/features/shopping/mercado.js?v=4aa86e8a1802"></script>
 <script src="vendor/jsqr-1.4.0.js?v=41fdad3e08b3"></script>
 <script src="src/features/shopping/nota-fiscal.js?v=7afb14f98c4f"></script>
 <script src="src/features/agenda/recorrencia.js?v=13c1afca0fb3"></script>
-    <script src="src/features/missions/state-and-ui.js?v=a67a4043e13c"></script>
+    <script src="src/features/missions/state-and-ui.js?v=2125b85287fc"></script>
 <script src="src/features/missions/kids.js?v=8eeec091ebf9"></script>
 <script src="src/core/swipe.js?v=ed9ba86df283"></script>
 <script src="src/features/missions/missoes.js?v=4b2c9cc655ad"></script>
@@ -1885,27 +1862,27 @@
 <script src="src/features/finances/graficos.js?v=8cb87b1b9873"></script>
 <script src="src/features/finances/planejamento.js?v=a3c6addcc380"></script>
 <script src="src/features/finances/wallet.js?v=99cb8ceab1bb"></script>
-<script src="src/features/savings/cofres.js?v=58eba1d200e0"></script>
-<script src="src/features/notices/recados.js?v=8fe676045f3b"></script>
+<script src="src/features/savings/cofres.js?v=e4718e741127"></script>
+<script src="src/features/notices/recados.js?v=20d7863bb04b"></script>
 <script src="src/features/goals/metas-anuais.js?v=f93c6ad566c2"></script>
 <script src="src/core/lifecycle.js?v=052c90096f0d"></script>
-    <script src="src/features/family/membros.js?v=e3487f04824a"></script>
-<script src="src/features/agenda/calendario.js?v=28f680ceea01"></script>
+    <script src="src/features/family/membros.js?v=4c1f1b8b5821"></script>
+<script src="src/features/agenda/calendario.js?v=ee515cb23ee2"></script>
 <script src="src/features/notifications/android.js?v=28b70528f0ec"></script>
 <script src="src/features/notifications/painel.js?v=6a7ec1c16fea"></script>
 <script src="src/core/realtime.js?v=f81ce057c2e0"></script>
     <script src="src/features/reports/relatorios.js?v=959c9f3cc7ca"></script>
     <script src="src/features/kids/mascote.js?v=54e199567431"></script>
     <script src="src/features/personal/meu-espaco.js?v=21ff45010ac9"></script>
-    <script src="src/features/missions/sugestoes.js?v=633f2cd129e1"></script>
+    <script src="src/features/missions/sugestoes.js?v=14b985474eb3"></script>
 <script src="src/services/operations.js?v=dc6defa5c12b"></script>
-<script src="src/core/personal-state.js?v=b042ebb3c4b6"></script>
+<script src="src/core/personal-state.js?v=3edc0f39c3df"></script>
 <script src="src/core/navigation.js?v=c0cdd9ca67e3"></script>
 
     <script src="src/pages/profile-menu.js?v=149adf7a2036"></script>
 
 <script src="src/data/reflexoes-365.js?v=ed637e39d800"></script>
-<script src="src/ui/atualizacao-v72.js?v=a3f7bef24790"></script>
+<script src="src/ui/atualizacao-v72.js?v=fc37725ac2e7"></script>
 <script src="src/ui/visual-v73.js?v=81e678020d37"></script>
 <script src="src/ui/modern-icons.js?v=468066753641"></script>
 <script src="src/ui/visual-v74.js?v=72b00d70092d"></script>
@@ -1916,9 +1893,7 @@
     <script src="src/features/personal/jornada-metricas.js?v=89181f578425"></script>
     <script src="src/features/personal/jornada-familia.js?v=a71bd0a8ee00"></script>
     <script src="src/features/personal/jornada.js?v=513f9fffd613"></script>
-    <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
-    <script src="src/features/personal/medicamentos.js?v=bdf9c866684c"></script>
-    <script src="src/ui/rotina.js?v=9c18a117dde6"></script>
+    <script src="src/ui/rotina.js?v=208bfdc3cfb8"></script>
 <dialog id="bloco-pessoal" aria-labelledby="notas-titulo">
  <div class="dia-flex"><strong id="notas-titulo">Notas pessoais</strong><button id="fechar-notas">Fechar</button></div>
  <textarea id="texto-nota" rows="5" maxlength="8000" placeholder="Escreva uma ideia ou lembrete…" aria-label="Texto da nota"></textarea>
@@ -1928,6 +1903,7 @@
  <input type="search" id="busca-nota" aria-label="Buscar notas" placeholder="Buscar notas">
  <div id="lista-notas"></div>
 </dialog>
-<script src="src/ui/painel-dia.js?v=0f0b3543879a"></script>
+<script src="src/ui/painel-dia.js?v=1adde185c338"></script>
+<script src="src/ui/rotina-nativa.js?v=9b99e85d7751"></script>
 </body>
 </html>

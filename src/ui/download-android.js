@@ -8,6 +8,8 @@
     const versaoValida = /^\d{1,8}\.\d{1,8}\.\d{1,8}$/;
     const instalado = navigator.userAgent.match(/\bSuiriFamiliaVersao\/(\d+\.\d+\.\d+)\b/)?.[1];
     const android = Boolean(window.SuiriAndroid);
+    const googlePlay = navigator.userAgent.includes('SuiriPlay/1');
+    if(googlePlay) for(const bloco of blocos){bloco.hidden=true;bloco.querySelector('[data-apk-link]')?.removeAttribute('href');}
     const suportaDownloadNativo = android && navigator.userAgent.includes('SuiriFamiliaAtualizacoes/1');
     const suportaLancamentos = android && navigator.userAgent.includes('SuiriFamiliaLancamentos/1');
     const serviceWorker = navigator.serviceWorker;
@@ -84,6 +86,7 @@
     }
 
     function consultarApk() {
+        if(googlePlay)return Promise.resolve();
         if (!pedidoApk) {
             pedidoApk = (async () => {
                 try {

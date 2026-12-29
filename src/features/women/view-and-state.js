@@ -27,13 +27,6 @@ window.configMetasFemininas = Suiri.parseJSON(Suiri.storage.getItem('suiri_metas
     "Desconexão Noturna (Zero Telas)"
 ];
 
-window.dadosRadarFeminilidade = Suiri.parseJSON(Suiri.storage.getItem('suiri_radar_fem')) || {
-    vitalidade: 3,
-    paz_mental: 3,
-    afeto_libido: 3,
-    ultima_relacao: null,
-    historico: []
-};
 
 window.dadosMidiaMulherAssistida = Suiri.parseJSON(Suiri.storage.getItem('suiri_midia_mulher_assistida')) || [];
 window.dadosMidiaMulherQueroVer = Suiri.parseJSON(Suiri.storage.getItem('suiri_midia_mulher_quero_ver')) || [];
@@ -196,45 +189,19 @@ window.ORIENTACOES_FASES_CICLO = {
         emoji: "🩸",
         estacao: "Inverno Interior",
         dias_ref: "Dias 1 a 5 do ciclo",
-        resumo_vibe: "O corpo está a renovar o endométrio. Os níveis de estrogénio e progesterona estão no ponto mais baixo. É tempo de recolhimento, desaceleração e escuta profunda do próprio corpo.",
+        resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
-            fertilidade: {
-                titulo: "Fertilidade & Gravidez",
-                badge: "Muito Baixa",
-                sub: "Improvável engravidar",
-                cor: "#9d174d",
-                icone: "🍼",
-                fisiologia: "O óvulo anterior não foi fecundado e o corpo descarta a camada interna do útero. A probabilidade de conceção durante o fluxo é muito baixa.",
-                como_lidar: [
-                    "<strong>Para quem deseja engravidar:</strong> Fase de repouso uterino. Foque em nutrir o sangue e descansar para o novo ciclo de folículos que começará em seguida.",
-                    "<strong>Para quem evita gravidez:</strong> Embora a probabilidade seja mínima, em ciclos muito curtos ou irregulares os espermatozoides podem sobreviver até 5 dias. Mantenha os cuidados habituais.",
-                    "<strong>Cuidados íntimos:</strong> Troque os absorventes ou esvazie o coletor com frequência para evitar proliferação bacteriana e higienize com água morna e sabonete neutro."
-                ]
-            },
-            libido: {
-                titulo: "Libido & Intimidade",
-                badge: "Introspectiva",
-                sub: "Conforto & Aconchego",
-                cor: "#6b21a8",
-                icone: "🔥",
-                fisiologia: "Os níveis hormonais basais reduzem o ímpeto sexual ativo, mas a sensibilidade física na região pélvica pode variar.",
-                como_lidar: [
-                    "<strong>Sintonia emocional:</strong> O corpo pede carinho, abraços, cafuné e segurança afetiva mais do que sexo intenso.",
-                    "<strong>Relação durante o período:</strong> Se houver vontade mútua, é perfeitamente seguro e saudável — o orgasmo liberta endorfinas e ocitocina que funcionam como analgésicos naturais contra cólicas.",
-                    "<strong>Conforto a dois:</strong> Comunique com naturalidade como se sente ao parceiro. Uma massagem nos pés ou na região lombar faz maravilhas."
-                ]
-            },
             energia: {
-                titulo: "Energia & Produtividade",
-                badge: "Bateria Baixa",
-                sub: "Repouso & Descanso",
+                titulo: "Energia e rotina",
+                badge: "Individual",
+                sub: "Seu ritmo, suas metas",
                 cor: "#e11d48",
                 icone: "⚡",
-                fisiologia: "A perda sanguínea e a baixa hormonal exigem trabalho extra do organismo. A fadiga é uma resposta biológica natural, não preguiça.",
+                fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "<strong>No trabalho e rotina:</strong> Evite sobrecarga de tarefas complexas. Delegue o que puder e faça pausas respiratórias conscientes ao longo do dia.",
-                    "<strong>Exercícios físicos:</strong> Substitua treinos pesados por caminhadas leves, alongamentos e posturas suaves de yoga (postura da criança e pernas na parede).",
-                    "<strong>Nutrição e chás:</strong> Alimentos ricos em ferro (espinafre, feijão, lentilha, carnes) e chás mornos de camomila, gengibre ou canela para desinflamar e acalmar as cólicas."
+                    "Organize sua rotina de acordo com seu bem-estar.",
+                    "Registre a energia e as atividades realizadas.",
+                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
                 ]
             }
         }
@@ -244,45 +211,19 @@ window.ORIENTACOES_FASES_CICLO = {
         emoji: "🌿",
         estacao: "Primavera Interior",
         dias_ref: "Dias 6 a 11 do ciclo",
-        resumo_vibe: "O hormônio FSH estimula o crescimento dos folículos e o estrogénio sobe dia a dia. Você ganha clareza mental, otimismo, leveza e vontade de iniciar novos projetos.",
+        resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
-            fertilidade: {
-                titulo: "Fertilidade & Gravidez",
-                badge: "Média-Baixa",
-                sub: "Fertilidade subindo",
-                cor: "#b45309",
-                icone: "🍼",
-                fisiologia: "Os folículos ovarianos estão amadurecendo. Conforme se aproxima do 10º dia, o muco cervical começa a ficar mais hidratado e alcalino.",
-                como_lidar: [
-                    "<strong>Para quem deseja engravidar:</strong> Inicie a preparação! Espermatozoides vivem até 5 dias nas trompas. Relações a cada 2 dias a partir do dia 8-9 aumentam muito as chances de conceber.",
-                    "<strong>Para quem evita gravidez:</strong> Atenção redobrada. A janela fértil começa a abrir-se antes da ovulação real. Métodos de barreira são indispensáveis.",
-                    "<strong>Sinal do corpo:</strong> Observe a mudança do muco vaginal, que sai de um aspecto seco/pastoso para mais leitoso e húmido."
-                ]
-            },
-            libido: {
-                titulo: "Libido & Intimidade",
-                badge: "Despertando",
-                sub: "Energia em ascensão",
-                cor: "#7c3aed",
-                icone: "🔥",
-                fisiologia: "O estrogénio em alta estimula a vascularização pélvica, melhora a lubrificação e aumenta a receptividade sensorial.",
-                como_lidar: [
-                    "<strong>Vontade de explorar:</strong> Sua autoconfiança física está aumentando. Excelente momento para novidades a dois, jogos de sedução e encontros a sós.",
-                    "<strong>Comunicação fluida:</strong> É mais fácil expressar fantasias e desejos com leveza e sem constrangimento.",
-                    "<strong>Sensação de frescura:</strong> Aproveite para se vestir de maneira que te faça sentir bonita e poderosa para si mesma."
-                ]
-            },
             energia: {
-                titulo: "Energia & Produtividade",
-                badge: "Em Alta ⚡",
-                sub: "Criatividade & Pique",
+                titulo: "Energia e rotina",
+                badge: "Individual",
+                sub: "Seu ritmo, suas metas",
                 cor: "#16a34a",
                 icone: "⚡",
-                fisiologia: "A dopamina e o estrogénio ativam áreas cerebrais ligadas ao foco, planeamento estratégico e resistência física.",
+                fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "<strong>No trabalho e estudos:</strong> Tire projetos do papel, organize a casa, estude coisas novas e marque reuniões importantes. A mente está afiada.",
-                    "<strong>Exercícios físicos:</strong> Aproveite para musculação intensa, corridas e desportos que exigem agilidade. A recuperação muscular é rápida.",
-                    "<strong>Nutrição:</strong> Alimentos frescos, saladas verdes, sementes de abóbora e linhaça para dar suporte ao estrogénio saudável."
+                    "Organize sua rotina de acordo com seu bem-estar.",
+                    "Registre a energia e as atividades realizadas.",
+                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
                 ]
             }
         }
@@ -292,45 +233,19 @@ window.ORIENTACOES_FASES_CICLO = {
         emoji: "✨",
         estacao: "Verão Interior",
         dias_ref: "Dias 12 a 16 do ciclo",
-        resumo_vibe: "Pico de estrogénio, pico de LH e surto de testosterona. Você está no auge do seu magnetismo, capacidade de comunicação e poder de atração.",
+        resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
-            fertilidade: {
-                titulo: "Fertilidade & Gravidez",
-                badge: "PICO MÁXIMO",
-                sub: "Altamente propensa",
-                cor: "#e11d48",
-                icone: "🍼",
-                fisiologia: "O folículo rompe-se e liberta o óvulo maduro, que sobrevive de 12 a 24 horas. O muco cervical fica transparente, escorregadio e elástico (estilo clara de ovo).",
-                como_lidar: [
-                    "<strong>Para quem deseja engravidar:</strong> ESTE É O MOMENTO! Mantenha relações no dia da ovulação e nas 24h seguintes para aproveitar o óvulo fresco.",
-                    "<strong>Para quem evita gravidez:</strong> ALERTA MÁXIMO. É o período de maior risco fértil do mês. Use proteção rigorosa ou evite relações com penetração desprotegida.",
-                    "<strong>Identificação no corpo:</strong> Sensação de humidade evidente e, por vezes, uma pontadinha leve em um dos lados do baixo ventre (dor da ovulação)."
-                ]
-            },
-            libido: {
-                titulo: "Libido & Intimidade",
-                badge: "Ápice & Fogo 🔥",
-                sub: "Magnetismo no auge",
-                cor: "#c026d3",
-                icone: "🔥",
-                fisiologia: "A testosterona feminina atinge o ponto mais alto do mês. O olfato apura-se, a pele fica radiante e o desejo sexual alcança o topo biológico.",
-                como_lidar: [
-                    "<strong>Celebração a dois:</strong> A intimidade flui com intensidade e entusiasmo. A lubrificação natural e a sensibilidade do clitóris estão perfeitas.",
-                    "<strong>Magnetismo social:</strong> Você atrai a atenção naturalmente, tem facilidade para encantar e negociar tanto na vida íntima quanto no trabalho.",
-                    "<strong>Autonomia feminina:</strong> Canalize essa energia para celebrar o seu corpo, dançar ou desfrutar de momentos de autocuidado luxuoso."
-                ]
-            },
             energia: {
-                titulo: "Energia & Produtividade",
-                badge: "Radiante / 100%",
-                sub: "Força & Vigor Total",
+                titulo: "Energia e rotina",
+                badge: "Individual",
+                sub: "Seu ritmo, suas metas",
                 cor: "#d97706",
                 icone: "⚡",
-                fisiologia: "Vigor neuromuscular no topo. A força contrátil dos músculos é máxima e a capacidade cardiovascular responde com facilidade.",
+                fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "<strong>No dia a dia:</strong> Excelente para apresentações, eventos sociais, festas e tarefas desafiadoras do lar.",
-                    "<strong>Exercícios físicos:</strong> Quebre recordes pessoais em treinos de força (perna, agachamento) ou treinos intervalados (HIIT).",
-                    "<strong>Atenção:</strong> Como o corpo gasta bastante energia, beba pelo menos 2 a 2.5L de água e consuma carboidratos complexos e magnésio."
+                    "Organize sua rotina de acordo com seu bem-estar.",
+                    "Registre a energia e as atividades realizadas.",
+                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
                 ]
             }
         }
@@ -340,45 +255,19 @@ window.ORIENTACOES_FASES_CICLO = {
         emoji: "🍂",
         estacao: "Outono Interior",
         dias_ref: "Dias 17 a 28 do ciclo",
-        resumo_vibe: "A progesterona assume o comando. O seu foco volta-se para a organização de detalhes, limites saudáveis e necessidade de silêncio e acolhimento.",
+        resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
-            fertilidade: {
-                titulo: "Fertilidade & Gravidez",
-                badge: "Infértil / Baixa",
-                sub: "Pouco propensa",
-                cor: "#64748b",
-                icone: "🍼",
-                fisiologia: "O corpo lúteo produz progesterona. O colo do útero fecha-se com muco espesso e a ovulação já se encerrou. Fecundação inviável após o 3º dia pós-ovulação.",
-                como_lidar: [
-                    "<strong>Para quem deseja engravidar:</strong> Fase das duas semanas de espera (2WW). Evite stress excessivo, mantenha o corpo aquecido e apoie a implantação do embrião com descanso.",
-                    "<strong>Para quem evita gravidez:</strong> Período biologicamente seguro após a confirmação da ovulação, trazendo alívio reprodutivo.",
-                    "<strong>Sinais corporais:</strong> Os seios podem ficar mais sensíveis ou inchados devido à ação da progesterona."
-                ]
-            },
-            libido: {
-                titulo: "Libido & Intimidade",
-                badge: "Calma & Suave",
-                sub: "Afeto e conexão serena",
-                cor: "#581c87",
-                icone: "🔥",
-                fisiologia: "A progesterona tem efeito calmante sobre o sistema nervoso central. A libido intensa diminui e dá lugar ao desejo de segurança e abraço.",
-                como_lidar: [
-                    "<strong>Sem cobranças:</strong> Não se sinta culpada se a vontade de sexo intenso diminuir. O corpo pede carinho, massagens nos ombros e cafuné.",
-                    "<strong>Comunicação aberta:</strong> Avise o seu parceiro de que está na fase pré-menstrual para evitar mal-entendidos emocionais.",
-                    "<strong>Conforto térmico:</strong> Banhos quentes a dois e momentos de aconchego sem pressa fortalecem o vínculo emocional."
-                ]
-            },
             energia: {
-                titulo: "Energia & Produtividade",
-                badge: "Desacelerando",
-                sub: "Pede pausas & calma",
+                titulo: "Energia e rotina",
+                badge: "Individual",
+                sub: "Seu ritmo, suas metas",
                 cor: "#64748b",
                 icone: "⚡",
-                fisiologia: "Aumento do metabolismo basal (mais fome calórica) e tendência à retenção de líquidos. Nos últimos dias antes de descer, a queda hormonal pode trazer a TPM.",
+                fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "<strong>No dia a dia:</strong> Excelente para organizar armários, limpar gavetas, pagar contas e concluir pendências que exigem foco detalhista.",
-                    "<strong>Exercícios físicos:</strong> Diminua a carga. Troque treinos pesados por pilates, yoga ou caminhadas ao ar livre.",
-                    "<strong>Alívio da TPM:</strong> Chocolate preto (70%), sementes de girassol e sésamo, banana com aveia e canela. Evite excesso de sal e cafeína para diminuir o inchaço e a irritabilidade."
+                    "Organize sua rotina de acordo com seu bem-estar.",
+                    "Registre a energia e as atividades realizadas.",
+                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
                 ]
             }
         }
@@ -463,8 +352,6 @@ window.abrirEspacoMulher = async function() {
     window.atualizarInspiracaoDiaria(false);
     window.sincronizarCheckboxesRituaisHoje();
     window.renderizarPainelEvolucaoSantuario();
-    window.renderizarHistoricoRadarFeminilidade();
-    window.renderizarGraficoETendenciasFeminilidade();
     window.atualizarVisualizacaoMidiaMulher();
     window.renderizarHistoricoQueroVerMulher();
     window.renderizarHistoricoAssistidosMulher();
@@ -474,7 +361,6 @@ window.abrirEspacoMulher = async function() {
         await window.carregarDadosCicloMulher();
         await window.carregarHistoricoSintomas();
         await window.carregarDiarioMulher();
-        await window.carregarRadarFeminilidadeNuvem();
     }
 };
 
@@ -569,38 +455,15 @@ window.renderizarEsqueletoEspacoMulher = function() {
                     </button>
                 </div>
 
-                <!-- PAINEL BIOLÓGICO: FERTILIDADE, LIBIDO & ENERGIA (INTERATIVO COM MODAL) -->
-                <div id="painel-biologico-estagio" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
-                    <!-- Card 1: Fertilidade / Gravidez -->
-                    <div onclick="window.abrirModalOrientacoesFase('fertilidade')" 
-                         style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:14px; padding:10px 8px; text-align:center; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;"
-                         title="Estimativa do ciclo; não usar como método contraceptivo">
-                        <span style="font-size:16px; display:block; margin-bottom:2px;">🍼</span>
-                        <span style="font-size:9.5px; font-weight:800; color:#9d174d; text-transform:uppercase; letter-spacing:0.3px; display:block;">Fertilidade</span>
-                        <strong id="badge-bio-fertilidade" style="font-size:11px; font-weight:800; color:#be185d; display:block; margin-top:3px; line-height:1.2;">Mínima</strong>
-                        <span id="sub-bio-fertilidade" style="font-size:9px; color:#9d174d; display:block; margin-top:2px;">Pouco propenso</span>
-                        <span style="font-size:8.5px; color:#be185d; font-weight:700; display:block; margin-top:5px; text-decoration:underline;">Ver dicas ↗</span>
-                    </div>
-
-                    <!-- Card 2: Libido / Magnetismo -->
-                    <div onclick="window.abrirModalOrientacoesFase('libido')" 
-                         style="background:#faf5ff; border:1px solid #e9d5ff; border-radius:14px; padding:10px 8px; text-align:center; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;"
-                         title="Toque para ver orientações de libido e intimidade">
-                        <span style="font-size:16px; display:block; margin-bottom:2px;">🔥</span>
-                        <span style="font-size:9.5px; font-weight:800; color:#6b21a8; text-transform:uppercase; letter-spacing:0.3px; display:block;">Libido</span>
-                        <strong id="badge-bio-libido" style="font-size:11px; font-weight:800; color:#7c3aed; display:block; margin-top:3px; line-height:1.2;">Em recolhimento</strong>
-                        <span id="sub-bio-libido" style="font-size:9px; color:#6b21a8; display:block; margin-top:2px;">Foco em carinho</span>
-                        <span style="font-size:8.5px; color:#7c3aed; font-weight:700; display:block; margin-top:5px; text-decoration:underline;">Ver dicas ↗</span>
-                    </div>
-
-                    <!-- Card 3: Energia & Vitalidade -->
+                <div id="painel-biologico-estagio" style="display:grid;grid-template-columns:1fr;gap:8px;">
+                    <!-- Energia e rotina -->
                     <div onclick="window.abrirModalOrientacoesFase('energia')" 
                          style="background:#fefce8; border:1px solid #fef08a; border-radius:14px; padding:10px 8px; text-align:center; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;"
                          title="Toque para ver orientações de energia e disposição">
                         <span style="font-size:16px; display:block; margin-bottom:2px;">⚡</span>
                         <span style="font-size:9.5px; font-weight:800; color:#854d0e; text-transform:uppercase; letter-spacing:0.3px; display:block;">Energia</span>
-                        <strong id="badge-bio-energia" style="font-size:11px; font-weight:800; color:#a16207; display:block; margin-top:3px; line-height:1.2;">Bateria Baixa</strong>
-                        <span id="sub-bio-energia" style="font-size:9px; color:#854d0e; display:block; margin-top:2px;">Repouso & Ninho</span>
+                        <strong id="badge-bio-energia" style="font-size:11px; font-weight:800; color:#a16207; display:block; margin-top:3px; line-height:1.2;">Observe seu ritmo</strong>
+                        <span id="sub-bio-energia" style="font-size:9px; color:#854d0e; display:block; margin-top:2px;">Disposição individual</span>
                         <span style="font-size:8.5px; color:#a16207; font-weight:700; display:block; margin-top:5px; text-decoration:underline;">Ver dicas ↗</span>
                     </div>
                 </div>
@@ -827,103 +690,6 @@ window.renderizarEsqueletoEspacoMulher = function() {
                     </div>
                     <div id="bloco-historico-rituais" class="oculto" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
-                </div>
-            </div>
-
-            <!-- 5. RADAR DE FEMINILIDADE -->
-            <div class="cartao-geral" style="background:#ffffff; border:1.5px solid #d8b4fe; border-left:4px solid #7c3aed; margin-top:14px; padding:16px 18px; border-radius:20px; box-shadow:0 6px 16px rgba(88,28,135,0.04);">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/love.svg';" alt="Radar de Feminilidade" style="width:32px; height:32px; object-fit:contain;">
-                        <div>
-                            <strong style="font-size:13.5px; color:#3b0764; font-weight:800; display:block;">Radar de Feminilidade</strong>
-                            <span style="font-size:11px; color:#6b21a8; font-weight:600;">Um espaço para demonstrar suas sensações e emoções.</span>
-                        </div>
-                    </div>
-                </div>
-                <button type="button" id="btn-toggle-radar-bloco" class="botao-painel-pessoal" aria-expanded="false" aria-controls="bloco-corpo-radar-retratil" onclick="window.alternarSecaoRadarFeminilidade()">Como foi sua última experiência amorosa?</button>
-
-                <!-- CORPO RETRÁTIL DO RADAR DE FEMINILIDADE -->
-                <div id="bloco-corpo-radar-retratil" class="oculto corpo-painel-pessoal" style="margin-top:12px; border-top:1.5px solid #d8b4fe; padding-top:10px;">
-                    <div style="margin-bottom:12px;">
-                        <label style="font-size:11px; font-weight:800; color:#581c87; display:block; margin-bottom:4px;">Última Conexão Íntima a Dois:</label>
-                        <input type="date" id="slider-data-relacao-fem" style="width:100%; box-sizing:border-box; padding:8px 12px; border-radius:12px; border:1px solid #d8b4fe; font-size:12px; background:#faf5ff; color:#3b0764; outline:none; font-weight:600;">
-                    </div>
-
-                    <!-- Slider 1: Vitalidade & Brilho -->
-                    <div style="padding:8px 0; border-bottom:1px solid #d8b4fe;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                            <span style="font-size:11.5px; font-weight:800; color:#3b0764; display:flex; align-items:center; gap:6px;">
-                                <img src="assets/icons-modern/icone-energia.svg" alt="Vitalidade" style="width:16px; height:16px; object-fit:contain;">
-                                Vitalidade & Brilho:
-                            </span>
-                            <strong id="badge-vitalidade-valor" style="font-size:10.5px; color:#581c87; background:#ede9fe; padding:2px 8px; border-radius:6px;">Equilíbrio / Estável</strong>
-                        </div>
-                        <input type="range" id="range-vitalidade-fem" min="1" max="5" value="3" step="0.01" style="width:100%; accent-color:#7c3aed; cursor:pointer;" oninput="window.atualizarRotuloSliderFeminilidade('vitalidade')">
-                    </div>
-
-                    <!-- Slider 2: Paz Mental & Carga Emocional -->
-                    <div style="padding:8px 0; border-bottom:1px solid #d8b4fe;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                            <span style="font-size:11.5px; font-weight:800; color:#3b0764; display:flex; align-items:center; gap:6px;">
-                                <img src="assets/icons-modern/icone-estresse.svg" alt="Paz Mental" style="width:16px; height:16px; object-fit:contain;">
-                                Paz Mental & Leveza:
-                            </span>
-                            <strong id="badge-pazmental-valor" style="font-size:10.5px; color:#7e22ce; background:#ede9fe; padding:2px 8px; border-radius:6px;">Serena / Em Paz</strong>
-                        </div>
-                        <input type="range" id="range-pazmental-fem" min="1" max="5" value="3" step="0.01" style="width:100%; accent-color:#a855f7; cursor:pointer;" oninput="window.atualizarRotuloSliderFeminilidade('paz_mental')">
-                    </div>
-
-                    <!-- Slider 3: Afeto & Libido / Conexão -->
-                    <div style="padding:8px 0; margin-bottom:10px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                            <span style="font-size:11.5px; font-weight:800; color:#3b0764; display:flex; align-items:center; gap:6px;">
-                                <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/icone-fogo.svg';" alt="Afeto" style="width:16px; height:16px; object-fit:contain;">
-                                Afeto & Magnetismo:
-                            </span>
-                            <strong id="badge-afeto-valor" style="font-size:10.5px; color:#9333ea; background:#ede9fe; padding:2px 8px; border-radius:6px;">Conexão Serena</strong>
-                        </div>
-                        <input type="range" id="range-afeto-fem" min="1" max="5" value="3" step="0.01" style="width:100%; accent-color:#9333ea; cursor:pointer;" oninput="window.atualizarRotuloSliderFeminilidade('afeto_libido')">
-                    </div>
-
-                    <div style="text-align:right; margin-bottom:12px;">
-                        <button type="button" class="btn-principal" style="padding:8px 20px; font-size:12px; border-radius:12px; background:linear-gradient(135deg, #7c3aed 0%, #581c87 100%); color:#fff; border:none; font-weight:800; cursor:pointer;" onclick="window.salvarRadarFeminilidadeCompleto()">Registar</button>
-                    </div>
-
-                    <!-- DIAGNÓSTICO E CURVAS TEMPORAIS (SVG) -->
-                    <div style="border-top:1.5px solid #d8b4fe; padding-top:10px; margin-bottom:10px;">
-                        <div class="titulo-grafico-diario">
-                            <span style="font-size:11px; font-weight:800; color:#581c87;">Últimos 30 dias · escala de 1 a 5</span>
-                            <div class="legenda-grafico-diario">
-                                <span style="--cor-curva:#7c3aed">Vitalidade</span>
-                                <span style="--cor-curva:#e11d48">Tensão emocional</span>
-                                <span style="--cor-curva:#0f766e">Afeto e magnetismo</span>
-                            </div>
-                        </div>
-                        <div id="container-grafico-svg-mulher"></div>
-                    </div>
-
-                    <!-- Comparativo de Semanas Integrado -->
-                    <div id="bloco-comparativo-semanas-mulher" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;"></div>
-
-                    <!-- Insight de Tendências -->
-                    <div id="texto-insight-tendencia-mulher" style="font-size:11.5px; color:#3b0764; line-height:1.45; font-weight:600; padding:8px 10px; border-left:3px solid #7c3aed; margin-bottom:12px;">
-                        Registe as suas avaliações diárias para identificar tendências biológicas e padrões emocionais.
-                    </div>
-
-                    <!-- Histórico Confidencial Retrátil do Radar -->
-                    <div style="border-top:1.5px solid #d8b4fe; padding-top:8px;">
-                        <div onclick="window.alternarRetratilGenerico('bloco-historico-radar-fem', 'seta-hist-radar-fem')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; padding:6px 2px;">
-                            <span style="font-size:11.5px; font-weight:800; color:#581c87; display:inline-flex; align-items:center; gap:6px;">
-                                <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/love.svg';" alt="Love" style="width:14px; height:14px; object-fit:contain;">
-                                Histórico do Radar (<span id="contador-historico-radar-fem">0</span>)
-                            </span>
-                            <span id="seta-hist-radar-fem" style="font-size:11px; color:#7c3aed; transition:transform 0.2s ease;">▼</span>
-                        </div>
-                        <div id="bloco-historico-radar-fem" class="oculto" style="margin-top:6px; display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
-                            <div id="lista-historico-radar-fem" style="display:flex; flex-direction:column; gap:6px;"></div>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -1218,13 +984,7 @@ window.renderizarEsqueletoEspacoMulher = function() {
                         </div>
                     </div>
 
-                    <div>
-                        <label style="font-size:11px; font-weight:800; color:#7c3aed; margin-bottom:4px; display:block;">📢 Notificar membro no Mural da Casa:</label>
-                        <select id="select-membro-notificar-ciclo" style="border-radius:12px; width:100%; box-sizing:border-box; padding:10px; border:1.5px solid #d8b4fe; background:#faf5ff; font-weight:700; color:#3b0764; outline:none; font-size:12px;">
-                            <option value="">🔒 Apenas para mim (Privado)</option>
-                        </select>
-                        <span style="font-size:10px; color:#6b21a8; display:block; margin-top:2px; line-height:1.3;">O familiar escolhido receberá um aviso gentil no mural quando a fase do seu ciclo mudar.</span>
-                    </div>
+                    <p class="suiri-hint">Seu registro de ciclo é pessoal e não é enviado automaticamente ao mural.</p>
                 </div>
                 <div id="historico-ciclos-edicao" style="margin-top:12px; max-height:170px; overflow-y:auto;"></div>
                 <div style="display:flex; gap:8px; margin-top:16px;">
@@ -1262,8 +1022,6 @@ window.renderizarEsqueletoEspacoMulher = function() {
                 <!-- Filtro de Tópicos (Pílulas Rápidas) -->
                 <div style="display:flex; gap:5px; margin-bottom:12px; overflow-x:auto; padding-bottom:2px;">
                     <button type="button" id="btn-modal-topico-geral" onclick="window.trocarTopicoModalOrientacoes('geral')" style="padding:5px 10px; border-radius:20px; font-size:11px; font-weight:800; border:none; cursor:pointer; background:#7c3aed; color:#fff; white-space:nowrap;">✨ Visão Geral</button>
-                    <button type="button" id="btn-modal-topico-fertilidade" onclick="window.trocarTopicoModalOrientacoes('fertilidade')" style="padding:5px 10px; border-radius:20px; font-size:11px; font-weight:800; border:1px solid #d8b4fe; cursor:pointer; background:#ffffff; color:#581c87; white-space:nowrap;">🍼 Fertilidade</button>
-                    <button type="button" id="btn-modal-topico-libido" onclick="window.trocarTopicoModalOrientacoes('libido')" style="padding:5px 10px; border-radius:20px; font-size:11px; font-weight:800; border:1px solid #d8b4fe; cursor:pointer; background:#ffffff; color:#581c87; white-space:nowrap;">🔥 Libido</button>
                     <button type="button" id="btn-modal-topico-energia" onclick="window.trocarTopicoModalOrientacoes('energia')" style="padding:5px 10px; border-radius:20px; font-size:11px; font-weight:800; border:1px solid #d8b4fe; cursor:pointer; background:#ffffff; color:#581c87; white-space:nowrap;">⚡ Energia</button>
                 </div>
 

@@ -1,0 +1,10 @@
+/* Alvos de toque: não alterar controles de jogos ou o calendário compacto. */
+#rotina-nativa { width:100%; min-height:48px; margin:8px 0; }
+#lista-recados-lar button, #barra-navegacao-principal button,
+.rotina-acoes button, .modal-overlay button.btn-principal,
+.modal-overlay button.btn-secundario, dialog button,
+#lista-missoes-dia button, #suiri-verificar-atualizacoes, #suiri-aplicar-atualizacao {
+ min-height:48px;
+}
+#lista-recados-lar button, #lista-missoes-dia button[aria-label] {min-width:48px;}
+#lista-recados-lar button:focus-visible, #rotina-nativa:focus-visible {outline:3px solid var(--cor-primaria,#6552e8);outline-offset:2px;}

@@ -2,7 +2,6 @@ package br.com.suirifamilia.app;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.DownloadManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -11,12 +10,10 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
@@ -85,8 +82,6 @@ public final class MainActivity extends Activity {
     private StringBuilder pdfInProgress;
     private byte[] pdfToSave;
     private int consultaAlertas;
-    private int consultaMedicamentos;
-    private long downloadAtualizacao = -1;
     private boolean exportandoImagem;
     private TextToSpeech vozTour;
     private boolean vozTourPronta;
@@ -95,24 +90,30 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        MedicamentosAlarm.cancel(this);
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
-        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1 SuiriFamiliaMedicamentos/1";
+        String recursosAndroid = " SuiriFamiliaAndroid/1 SuiriFamiliaPDF/1 SuiriFamiliaAlertas/1 SuiriFamiliaImagem/1 SuiriFamiliaVoz/1 SuiriFamiliaPiano/1";
         if (Build.VERSION.SDK_INT >= 30) recursosAndroid += " SuiriBio/1";
         recursosAndroid += " SuiriConta/1 SuiriGoogle/1 SuiriPush/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) recursosAndroid += " SuiriFamiliaAtualizacoes/1";
+        recursosAndroid += " SuiriPlay/1 SuiriRotinaNativa/1";
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + recursosAndroid);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 pageGeneration++;
+                fecharRotinaNativa();
+                ocultarOffline();
                 definirTelaInteiraPiano(false);
                 pianoAberto = false;
             }
 
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                if (request.isForMainFrame() && isSite(request.getUrl())) mostrarOffline(request.getUrl().toString());
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (!request.isForMainFrame()) return false;
                 Uri url = request.getUrl();
@@ -126,8 +127,11 @@ public final class MainActivity extends Activity {
                         case "biometria":
                             if (request.hasGesture() && request.isForMainFrame() && !locked && Build.VERSION.SDK_INT >= 30) authenticateDevice(true);
                             break;
+                        case "rotina":
+                            if (request.hasGesture() && !locked) abrirRotinaNativa();
+                            break;
                         case "download-update":
-                            if (request.hasGesture()) baixarAtualizacao(url.getQueryParameter("version"));
+                            message("Atualize o aplicativo pela Google Play.");
                             break;
                         case "voice":
                             if (has(Manifest.permission.RECORD_AUDIO)) startVoice();
@@ -136,21 +140,9 @@ public final class MainActivity extends Activity {
                         case "notifications": enableNotifications(); break;
                         case "reminder": remind(); break;
                         case "sync-alerts": sincronizarAlertas(); break;
-                        case "sync-medicamentos": sincronizarMedicamentos(); break;
-                        case "medicamentos-permissoes":
-                            if (request.hasGesture()) {
-                                enableNotifications();
-                                if (getSystemService(NotificationManager.class).areNotificationsEnabled() && Build.VERSION.SDK_INT >= 31 && getSystemService(android.app.AlarmManager.class) != null
-                                    && !getSystemService(android.app.AlarmManager.class).canScheduleExactAlarms()) {
-                                    try { startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:"+getPackageName()))); }
-                                    catch (ActivityNotFoundException ignored) { message("Horários podem sofrer atrasos conforme o Android."); }
-                                }
-                            }
-                            break;
                         case "clear-alerts":
                             SuiriPush.clear(MainActivity.this);
                             consultaAlertas++;
-                            consultaMedicamentos++;
                             MedicamentosAlarm.cancel(MainActivity.this);
                             limparAlertas(getSystemService(NotificationManager.class));
                             getPreferences(MODE_PRIVATE).edit().remove("perfil_alertas").apply();
@@ -267,8 +259,7 @@ public final class MainActivity extends Activity {
             message("Login cancelado ou inválido.");
         }
         String tela = intent == null ? null : intent.getStringExtra("suiri_tela");
-        if ("medicamentos".equals(tela)) web.loadUrl(SITE + "index.html?medicamentos=1");
-        else if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(SITE + "index.html#" + tela);
+        if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(SITE + "index.html#" + tela);
         else if (web.getUrl() == null) web.loadUrl(SITE);
     }
 
@@ -310,52 +301,6 @@ public final class MainActivity extends Activity {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (PackageManager.NameNotFoundException ignored) {
             return null;
-        }
-    }
-
-    private static boolean versaoMaisNova(String publicada, String instalada) {
-        if (publicada == null || !publicada.matches(FORMATO_VERSAO) || instalada == null || !instalada.matches(FORMATO_VERSAO)) return false;
-        String[] nova = publicada.split("\\.");
-        String[] atual = instalada.split("\\.");
-        for (int i = 0; i < nova.length; i++) {
-            int comparacao = Integer.compare(Integer.parseInt(nova[i]), Integer.parseInt(atual[i]));
-            if (comparacao != 0) return comparacao > 0;
-        }
-        return false;
-    }
-
-    private void baixarAtualizacao(String versao) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !versaoMaisNova(versao, versaoInstalada())) return;
-
-        try {
-            DownloadManager downloads = getSystemService(DownloadManager.class);
-            if (downloads == null) {
-                message("Downloads do Android indisponíveis.");
-                return;
-            }
-            if (downloadAtualizacao != -1) {
-                try (Cursor cursor = downloads.query(new DownloadManager.Query().setFilterById(downloadAtualizacao))) {
-                    if (cursor != null && cursor.moveToFirst()) {
-                        int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
-                        if (status == DownloadManager.STATUS_PENDING || status == DownloadManager.STATUS_RUNNING || status == DownloadManager.STATUS_PAUSED) {
-                            message("Uma atualização já está sendo baixada.");
-                            return;
-                        }
-                    }
-                }
-            }
-            Uri arquivo = Uri.parse(SITE + "downloads/suiri-familia.apk").buildUpon().appendQueryParameter("v", versao).build();
-            String nome = "suiri-familia-" + versao + "-" + System.currentTimeMillis() + ".apk";
-            DownloadManager.Request pedido = new DownloadManager.Request(arquivo)
-                    .setTitle("Suíri Organizador Pessoal " + versao)
-                    .setDescription("Atualização do aplicativo")
-                    .setMimeType("application/vnd.android.package-archive")
-                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, nome);
-            downloadAtualizacao = downloads.enqueue(pedido);
-            message("Download iniciado. Abra o APK em Downloads quando terminar.");
-        } catch (IllegalArgumentException | IllegalStateException | SecurityException ignored) {
-            message("Não foi possível iniciar o download da atualização.");
         }
     }
 
@@ -424,19 +369,6 @@ public final class MainActivity extends Activity {
         for (StatusBarNotification n : manager.getActiveNotifications()) {
             if (n.getId() == ALERTA_DETALHADO) manager.cancel(n.getTag(), n.getId());
         }
-    }
-
-    private void sincronizarMedicamentos() {
-        final int pedido=++consultaMedicamentos;
-        final String origem=web.getUrl();
-        if (origem==null||!isSite(Uri.parse(origem))) return;
-        web.evaluateJavascript("window.SuiriMedicamentos?.reminders()", resposta -> {
-            if (pedido!=consultaMedicamentos||!origem.equals(web.getUrl())||resposta==null)return;
-            try {
-                Object valor=new JSONTokener(resposta).nextValue();
-                if(valor instanceof String) MedicamentosAlarm.replace(this,(String)valor);
-            } catch (org.json.JSONException ignored) {}
-        });
     }
 
     private void sincronizarAlertas() {
@@ -589,6 +521,8 @@ public final class MainActivity extends Activity {
     }
     private void setLocked(boolean value) {
         locked = value;
+        if(value) fecharRotinaNativa();
+        if(offlinePanel!=null) offlinePanel.setVisibility(value?View.INVISIBLE:View.VISIBLE);
         web.setVisibility(value ? View.INVISIBLE : View.VISIBLE);
         unlock.setVisibility(value ? View.VISIBLE : View.GONE);
     }
@@ -733,13 +667,98 @@ public final class MainActivity extends Activity {
         super.onSaveInstanceState(state);
     }
 
+    private android.widget.LinearLayout offlinePanel;
+    private android.app.Dialog rotinaDialog;
+    private android.widget.LinearLayout rotinaRows;
+    private String rotinaTipo = "missoes";
+    private int rotinaRequest;
+    private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
+    private android.widget.LinearLayout vertical() {
+        android.widget.LinearLayout l=new android.widget.LinearLayout(this);
+        l.setOrientation(android.widget.LinearLayout.VERTICAL); l.setPadding(dp(16),dp(16),dp(16),dp(16)); return l;
+    }
+    private android.widget.TextView label(String text,int size) {
+        android.widget.TextView v=new android.widget.TextView(this); v.setText(text); v.setTextSize(size); v.setPadding(0,dp(8),0,dp(8)); return v;
+    }
+    private android.widget.Button action(String text, Runnable work) {
+        android.widget.Button b=new android.widget.Button(this); b.setText(text); b.setAllCaps(false); b.setMinHeight(dp(48)); b.setOnClickListener(v->work.run()); return b;
+    }
+    private void ocultarOffline() {
+        if(offlinePanel!=null && content!=null){content.removeView(offlinePanel); offlinePanel=null;}
+    }
+    private void mostrarOffline(String url) {
+        if(content==null||locked)return;
+        ocultarOffline(); offlinePanel=vertical();
+        offlinePanel.setBackgroundColor(0xfff7f3ff);
+        offlinePanel.setGravity(android.view.Gravity.CENTER);
+        android.widget.TextView h=label("Sem conexão com o Suíri",24);h.setTextColor(0xff241743);offlinePanel.addView(h);
+        android.widget.TextView d=label("Confira a internet e tente novamente. Seus dados não foram apagados.",16);d.setTextColor(0xff241743);offlinePanel.addView(d);
+        offlinePanel.addView(action("Tentar novamente",()->{ocultarOffline();web.loadUrl(url);}));
+        content.addView(offlinePanel,new FrameLayout.LayoutParams(-1,-1));
+    }
+    private void fecharRotinaNativa() {
+        rotinaRequest++;
+        if(rotinaDialog!=null){rotinaDialog.dismiss();rotinaDialog=null;}
+    }
+    private void abrirRotinaNativa() {
+        if(locked||web.getUrl()==null||!isSite(Uri.parse(web.getUrl())))return;
+        fecharRotinaNativa();
+        rotinaDialog=new android.app.Dialog(this);
+        android.widget.LinearLayout root=vertical();
+        root.addView(label("Suíri · Rotina rápida",24));
+        for(String[] tab:new String[][]{{"missoes","Missões"},{"mercado","Mercado"},{"agenda","Agenda"}}){
+            root.addView(action(tab[1],()->{rotinaTipo=tab[0]; carregarRotinaNativa(null);}));
+        }
+        android.widget.ScrollView scroll=new android.widget.ScrollView(this);
+        rotinaRows=vertical();scroll.addView(rotinaRows);
+        root.addView(scroll,new android.widget.LinearLayout.LayoutParams(-1,0,1));
+        root.addView(action("Voltar ao Suíri",this::fecharRotinaNativa));
+        rotinaDialog.setContentView(root);rotinaDialog.show();
+        if(rotinaDialog.getWindow()!=null)rotinaDialog.getWindow().setLayout(-1,-1);
+        carregarRotinaNativa(null);
+    }
+    private void carregarRotinaNativa(String id) {
+        final int request=++rotinaRequest;
+        rotinaRows.removeAllViews();rotinaRows.addView(label("Carregando…",16));
+        String js="window.SuiriRotinaNativa?.solicitar("+request+","+JSONObject.quote(rotinaTipo)+","+(id==null?"null":JSONObject.quote(id))+")";
+        web.evaluateJavascript(js, ignored->consultarRotinaNativa(request,0));
+    }
+    private void consultarRotinaNativa(int request,int tentativa) {
+        if(request!=rotinaRequest||locked||rotinaDialog==null||!rotinaDialog.isShowing())return;
+        web.evaluateJavascript("JSON.stringify(window.SuiriRotinaNativa?.resultado("+request+")||null)",value->{
+            if(request!=rotinaRequest||locked||rotinaDialog==null||!rotinaDialog.isShowing())return;
+            try {
+                Object outer=new JSONTokener(value).nextValue();
+                Object data=outer instanceof String?new JSONTokener((String)outer).nextValue():outer;
+                if(data instanceof JSONObject){
+                    JSONObject result=(JSONObject)data;rotinaRows.removeAllViews();
+                    if(result.has("erro")){rotinaRows.addView(label(result.optString("erro"),16));return;}
+                    JSONArray rows=result.optJSONArray("itens");
+                    if(rows==null||rows.length()==0){rotinaRows.addView(label("Nenhum item para exibir.",16));return;}
+                    for(int i=0;i<Math.min(rows.length(),50);i++){
+                        JSONObject row=rows.getJSONObject(i);String item=row.optString("id");
+                        rotinaRows.addView(label(row.optString("titulo"),18));
+                        if(row.optBoolean("acao"))rotinaRows.addView(action(row.optString("botao","Confirmar"),()->carregarRotinaNativa(item)));
+                    }
+                    return;
+                }
+            }catch(Exception ignored){}
+            if(tentativa<40)web.postDelayed(()->consultarRotinaNativa(request,tentativa+1),300);
+            else {rotinaRows.removeAllViews();rotinaRows.addView(label("Não foi possível carregar. Tente novamente.",16));}
+        });
+    }
+
     @Override public void onBackPressed() {
         if (pianoAberto) {
             web.evaluateJavascript("(() => { const menu = document.getElementById('piano-configuracoes'); "
                     + "if (menu?.open) menu.close(); else GerenciadorArcade.voltarAcao(); })()", null);
             return;
         }
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        if (locked) { super.onBackPressed(); return; }
+        if (offlinePanel != null) { ocultarOffline(); if(web.canGoBack())web.goBack(); else web.loadUrl(SITE); return; }
+        web.evaluateJavascript("window.SuiriRotinaNativa?.voltar?.()===true", result -> {
+            if ("true".equals(result)) return;
+            if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        });
     }
 }
