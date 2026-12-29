@@ -23,8 +23,9 @@ await page.getByText('Estou Pronto',{exact:false}).first().click({timeout:500}).
 await page.evaluate(async()=>{const q=new Proxy({},{get(t,k){if(k==='then')return f=>Promise.resolve({data:window.__demoTransactions,error:null}).then(f);return()=>q}});Suiri.transactionQuery=()=>q;Suiri.theme.set('claro');document.querySelector('[data-escolher-paisagem=jardim]')?.click();await carregarMissoesDoDia();await SuiriPainel.atualizar();});
 await take('01-dia');
 for(let [n,t] of [['02-missoes','missoes'],['03-agenda','calendario'],['04-financas','financeiro'],['05-mercado','mercado']]){await page.evaluate(t=>window.navegarParaTela(t),t);await wait();if(t==='financeiro')await page.evaluate(()=>document.querySelector('#bloco-card-balanco-familiar').open=true);await take(n)}
+await page.evaluate(()=>window.navegarParaTela('meuespaco'));await take('06-espaco-pessoal');
 await page.goto('https://suiri.test/mulher.html',{waitUntil:'domcontentloaded'});await page.evaluate(()=>window.suiriSessaoPronta);await wait();
-await page.evaluate(async()=>{Suiri.theme.set('escuro');await window.abrirEspacoMulher?.();await window.carregarDadosCicloMulher?.()});await take('06-mulher');
-const cycle=page.locator('#display-fase-ciclo-atual');if(await cycle.count()){await cycle.evaluate(e=>{e.parentElement.scrollIntoView({block:'start'});window.scrollBy(0,-12)});await take('07-ciclo');}
-await page.goto('https://suiri.test/homem.html',{waitUntil:'domcontentloaded'});await page.evaluate(()=>window.suiriSessaoPronta);await wait();await take('08-espaco-pessoal');
+await page.evaluate(async()=>{Suiri.theme.set('escuro');await window.abrirEspacoMulher?.();await window.carregarDadosCicloMulher?.()});await take('07-mulher');
+const cycle=page.locator('#display-fase-ciclo-atual');if(await cycle.count()){await cycle.evaluate(e=>{e.parentElement.scrollIntoView({block:'start'});window.scrollBy(0,-12)});await take('08-ciclo');}
+
 await browser.close()})().catch(e=>{console.log(e);process.exit(1)})
