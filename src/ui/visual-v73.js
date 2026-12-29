@@ -2,32 +2,42 @@
 (function(){
     const S=window.Suiri,root=document.documentElement;
     const men=!!document.querySelector('.container-homem');
-    const profileKey=()=>S.memberId()?`suiri:v73:console:${S.memberId()}`:null;
-    function consoleStyle(){
+    const profileKey=()=>S.memberId()?`suiri:men:style:${S.memberId()}`:null;
+    function menStyle(){
         const key=profileKey(),saved=key&&localStorage.getItem(key);
-        return ['xbox','playstation'].includes(saved)?saved:(root.dataset.theme==='dark'?'playstation':'xbox');
+        if(['atleta','estoico'].includes(saved))return saved;
+        // Migra a preferência de versões anteriores, sem exibir os nomes antigos.
+        const legacyKey=key&&`suiri:v73:console:${S.memberId()}`;
+        const legacy=legacyKey&&localStorage.getItem(legacyKey);
+        const migrated=legacy==='xbox'?'atleta':legacy==='playstation'?'estoico':null;
+        if(migrated){localStorage.setItem(key,migrated);localStorage.removeItem(legacyKey);return migrated;}
+        return root.dataset.theme==='dark'?'estoico':'atleta';
     }
     window.escolherEstiloMasculino=function(style){
-        if(!['xbox','playstation'].includes(style)||!profileKey())return;
-        localStorage.setItem(profileKey(),style);applyConsole();
+        if(!['atleta','estoico'].includes(style)||!profileKey())return;
+        localStorage.setItem(profileKey(),style);applyMenStyle();
     };
-    function applyConsole(){
+    function applyMenStyle(){
         if(!men)return;
-        const style=consoleStyle();root.dataset.console=style;
-        document.querySelectorAll('[data-console-choice]').forEach(b=>{const active=b.dataset.consoleChoice===style;b.setAttribute('aria-pressed',String(active));b.classList.toggle('selecionado',active);});
+        const style=menStyle();root.dataset.menStyle=style;
+        document.querySelectorAll('[data-men-style-choice]').forEach(b=>{const active=b.dataset.menStyleChoice===style;b.setAttribute('aria-pressed',String(active));b.classList.toggle('selecionado',active);});
     }
     function injectSwitch(){
-        if(!men||document.getElementById('seletor-console'))return;
+        if(!men||document.getElementById('seletor-estilo-homem'))return;
         const back=document.querySelector('button[onclick*="fecharEspacoMasculino"]');if(!back)return;
-        const row=document.createElement('div');row.className='linha-voltar-console';back.before(row);row.append(back);
-        const group=document.createElement('div');group.id='seletor-console';group.setAttribute('role','group');group.setAttribute('aria-label','Estilo do espaço masculino');
-        for(const [style,name,icon] of [['xbox','Xbox','✕'],['playstation','PlayStation','△○']]){
-            const b=document.createElement('button');b.type='button';b.dataset.consoleChoice=style;b.innerHTML='<span aria-hidden="true">'+icon+'</span> '+name;b.onclick=()=>window.escolherEstiloMasculino(style);group.append(b);
+        const row=document.createElement('div');row.className='linha-voltar-estilo';back.before(row);row.append(back);
+        const group=document.createElement('div');group.id='seletor-estilo-homem';group.setAttribute('role','group');group.setAttribute('aria-label','Estilo do espaço masculino');
+        const icons={
+            atleta:'<path d="M6 7v10M18 7v10M3 10v4m18-4v4M6 12h12"/>',
+            estoico:'<path d="M3 8l9-5 9 5H3zm2 12h14M7 10v8m5-8v8m5-8v8"/>'
+        };
+        for(const [style,name] of [['atleta','Atleta'],['estoico','Estoico']]){
+            const b=document.createElement('button');b.type='button';b.dataset.menStyleChoice=style;b.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[style]+'</svg> '+name;b.onclick=()=>window.escolherEstiloMasculino(style);group.append(b);
         }
         row.append(group);
         const player=document.getElementById('player-suiri');
         if(player)player.before(row);
-        applyConsole();
+        applyMenStyle();
     }
     function updateRange(input){
         if(input.closest('.suiri-player'))return;
@@ -58,10 +68,10 @@
         injectSwitch();
     });
     observer.observe(document.body,{childList:true,subtree:true});
-    new MutationObserver(()=>{applyConsole();decorate(document.body);}).observe(root,{attributes:true,attributeFilter:['data-theme']});
-    decorate(document.body);injectSwitch();applyConsole();
+    new MutationObserver(()=>{applyMenStyle();decorate(document.body);}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+    decorate(document.body);injectSwitch();applyMenStyle();
     document.addEventListener('suiri:session-ready',()=>{
-        applyConsole();
+        applyMenStyle();
         if(S.isHome){window.filtrarMissoesPorAba?.('todas');}
     });
     // Modal Pense: fonte verificável já incluída no projeto, disponível sem rede.

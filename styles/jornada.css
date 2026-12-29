@@ -17,16 +17,16 @@ html.j-feminino :is(#jornada, .j-atalho) {
   --j-fundo: #fff8fc;
   --j-texto: #64465e;
 }
-html[data-console='playstation'] :is(#jornada, .j-atalho) {
-  --j-forte: #25488a;
-  --j-clara: #e2efff;
-  --j-tinta: #173763;
-  --j-fundo: #f5f9ff;
-  --j-texto: #425777;
+html[data-men-style='estoico'] :is(#jornada, .j-atalho) {
+  --j-forte: #614678;
+  --j-clara: #f1e8f8;
+  --j-tinta: #34253f;
+  --j-fundo: #fcf8ff;
+  --j-texto: #65536e;
 }
-html[data-console='xbox'] :is(#jornada, .j-atalho) {
-  --j-forte: #215e3e;
-  --j-clara: #dcf6db;
+html[data-men-style='atleta'] :is(#jornada, .j-atalho) {
+  --j-forte: #12625c;
+  --j-clara: #ddf7f1;
 }
 html[data-women-mode='foco'] :is(#jornada, .j-atalho) {
   --j-forte: #563a79;

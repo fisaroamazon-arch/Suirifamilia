@@ -11,8 +11,7 @@
 // =========================================================================
 
 // CONFIGURAÇÃO DA API TMDB
-window.TMDB_API_KEY = '340bf11ebbaf9247c353e8eb6dc824b4';
-
+// O catálogo local continua disponível. A consulta externa requer uma integração segura no servidor.
 // 1. PERSISTÊNCIA E CHAVES DINÂMICAS POR UTILIZADOR
 window.obterIdUsuarioMasc = function() {
     return window.obterUsuarioId ? window.obterUsuarioId() : (window.perfilAtual?.id || 'padrao');
@@ -306,8 +305,8 @@ window.renderizarEsqueletoEspacoMasculino = function() {
     const totalSeriesDisponiveis = (window.CatalogoSeriesMasculinas || []).length || 250;
 
     container.innerHTML = `
-        <style id="estilos-xbox-espaco-masculino">
-        @keyframes pulsoGlowThumbXbox {
+        <style id="estilos-suiri-espaco-masculino">
+        @keyframes pulsoGlowThumbSuiri {
             0% {
                 box-shadow: 0 1px 4px rgba(16, 124, 16, 0.35), 0 0 0 0 rgba(34, 197, 94, 0.4);
             }
@@ -319,7 +318,7 @@ window.renderizarEsqueletoEspacoMasculino = function() {
             }
         }
 
-        .slider-xbox-animado {
+        .slider-suiri-animado {
             -webkit-appearance: none;
             appearance: none;
             width: 100%;
@@ -334,18 +333,18 @@ window.renderizarEsqueletoEspacoMasculino = function() {
             transition: background 0.25s ease;
         }
 
-        .slider-xbox-animado:focus {
+        .slider-suiri-animado:focus {
             outline: none;
         }
 
-        .slider-xbox-animado::-webkit-slider-runnable-track {
+        .slider-suiri-animado::-webkit-slider-runnable-track {
             height: 5px;
             background: #e2e8f0;
             border-radius: 999px;
             border: none;
         }
 
-        .slider-xbox-animado::-webkit-slider-thumb {
+        .slider-suiri-animado::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
             width: 15px;
@@ -355,11 +354,11 @@ window.renderizarEsqueletoEspacoMasculino = function() {
             border: 2px solid #ffffff;
             cursor: grab;
             margin-top: -5px;
-            animation: pulsoGlowThumbXbox 2.6s infinite ease-in-out;
+            animation: pulsoGlowThumbSuiri 2.6s infinite ease-in-out;
             transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, background 0.18s ease;
         }
 
-        .slider-xbox-animado::-webkit-slider-thumb:active {
+        .slider-suiri-animado::-webkit-slider-thumb:active {
             cursor: grabbing;
             transform: scale(1.28);
             background: #22c55e;
@@ -367,35 +366,35 @@ window.renderizarEsqueletoEspacoMasculino = function() {
             animation: none;
         }
 
-        .slider-xbox-humor::-webkit-slider-thumb { background: #0284c7 !important; animation: none !important; }
-        .slider-xbox-humor:active::-webkit-slider-thumb { background: #38bdf8 !important; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.6), 0 0 0 6px rgba(2, 132, 199, 0.2) !important; }
+        .slider-suiri-humor::-webkit-slider-thumb { background: #0284c7 !important; animation: none !important; }
+        .slider-suiri-humor:active::-webkit-slider-thumb { background: #38bdf8 !important; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.6), 0 0 0 6px rgba(2, 132, 199, 0.2) !important; }
 
-        .slider-xbox-estresse::-webkit-slider-thumb { background: #d97706 !important; animation: none !important; }
-        .slider-xbox-estresse:active::-webkit-slider-thumb { background: #f59e0b !important; box-shadow: 0 2px 10px rgba(217, 119, 6, 0.6), 0 0 0 6px rgba(217, 119, 6, 0.2) !important; }
+        .slider-suiri-estresse::-webkit-slider-thumb { background: #d97706 !important; animation: none !important; }
+        .slider-suiri-estresse:active::-webkit-slider-thumb { background: #f59e0b !important; box-shadow: 0 2px 10px rgba(217, 119, 6, 0.6), 0 0 0 6px rgba(217, 119, 6, 0.2) !important; }
 
-        .slider-xbox-fisico::-webkit-slider-thumb { background: #16a34a !important; animation: pulsoGlowThumbXbox 2.6s infinite ease-in-out !important; }
-        .slider-xbox-fisico:active::-webkit-slider-thumb { background: #22c55e !important; box-shadow: 0 2px 10px rgba(34, 197, 94, 0.65), 0 0 0 6px rgba(34, 197, 94, 0.2) !important; }
+        .slider-suiri-fisico::-webkit-slider-thumb { background: #16a34a !important; animation: pulsoGlowThumbSuiri 2.6s infinite ease-in-out !important; }
+        .slider-suiri-fisico:active::-webkit-slider-thumb { background: #22c55e !important; box-shadow: 0 2px 10px rgba(34, 197, 94, 0.65), 0 0 0 6px rgba(34, 197, 94, 0.2) !important; }
 
-        .slider-xbox-mental::-webkit-slider-thumb { background: #7c3aed !important; animation: none !important; }
-        .slider-xbox-mental:active::-webkit-slider-thumb { background: #a855f7 !important; box-shadow: 0 2px 10px rgba(124, 58, 237, 0.6), 0 0 0 6px rgba(124, 58, 237, 0.2) !important; }
+        .slider-suiri-mental::-webkit-slider-thumb { background: #7c3aed !important; animation: none !important; }
+        .slider-suiri-mental:active::-webkit-slider-thumb { background: #a855f7 !important; box-shadow: 0 2px 10px rgba(124, 58, 237, 0.6), 0 0 0 6px rgba(124, 58, 237, 0.2) !important; }
 
-        .slider-xbox-libido::-webkit-slider-thumb { background: #e11d48 !important; animation: none !important; }
-        .slider-xbox-libido:active::-webkit-slider-thumb { background: #fb7185 !important; box-shadow: 0 2px 10px rgba(225, 29, 72, 0.6), 0 0 0 6px rgba(225, 29, 72, 0.2) !important; }
+        .slider-suiri-libido::-webkit-slider-thumb { background: #e11d48 !important; animation: none !important; }
+        .slider-suiri-libido:active::-webkit-slider-thumb { background: #fb7185 !important; box-shadow: 0 2px 10px rgba(225, 29, 72, 0.6), 0 0 0 6px rgba(225, 29, 72, 0.2) !important; }
 
-        .slider-xbox-realizacao::-webkit-slider-thumb { background: #0284c7 !important; animation: none !important; }
-        .slider-xbox-realizacao:active::-webkit-slider-thumb { background: #38bdf8 !important; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.6), 0 0 0 6px rgba(2, 132, 199, 0.2) !important; }
+        .slider-suiri-realizacao::-webkit-slider-thumb { background: #0284c7 !important; animation: none !important; }
+        .slider-suiri-realizacao:active::-webkit-slider-thumb { background: #38bdf8 !important; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.6), 0 0 0 6px rgba(2, 132, 199, 0.2) !important; }
 
-        .slider-xbox-parceira::-webkit-slider-thumb { background: #d97706 !important; animation: none !important; }
-        .slider-xbox-parceira:active::-webkit-slider-thumb { background: #f59e0b !important; box-shadow: 0 2px 10px rgba(217, 119, 6, 0.6), 0 0 0 6px rgba(217, 119, 6, 0.2) !important; }
+        .slider-suiri-parceira::-webkit-slider-thumb { background: #d97706 !important; animation: none !important; }
+        .slider-suiri-parceira:active::-webkit-slider-thumb { background: #f59e0b !important; box-shadow: 0 2px 10px rgba(217, 119, 6, 0.6), 0 0 0 6px rgba(217, 119, 6, 0.2) !important; }
 
-        .slider-xbox-animado::-moz-range-track {
+        .slider-suiri-animado::-moz-range-track {
             background: #e2e8f0;
             border-radius: 999px;
             height: 5px;
             border: none;
         }
 
-        .slider-xbox-animado::-moz-range-thumb {
+        .slider-suiri-animado::-moz-range-thumb {
             width: 15px;
             height: 15px;
             border-radius: 50%;
@@ -405,7 +404,7 @@ window.renderizarEsqueletoEspacoMasculino = function() {
             transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
         }
 
-        .slider-xbox-animado::-moz-range-thumb:active {
+        .slider-suiri-animado::-moz-range-thumb:active {
             cursor: grabbing;
             transform: scale(1.28);
             box-shadow: 0 2px 10px rgba(34, 197, 94, 0.65), 0 0 0 6px rgba(34, 197, 94, 0.2);
@@ -598,7 +597,7 @@ window.renderizarEsqueletoEspacoMasculino = function() {
                         </button>
                         <span id="badge-humor-diario-val" style="font-size:11.5px; font-weight:800; color:#0369a1; text-align:right;">Neutro / Equilibrado</span>
                     </div>
-                    <input type="range" id="range-humor-diario" aria-label="Humor geral" class="slider-xbox-animado slider-xbox-humor" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloEstadoDiario('humor')">
+                    <input type="range" id="range-humor-diario" aria-label="Humor geral" class="slider-suiri-animado slider-suiri-humor" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloEstadoDiario('humor')">
                     <div id="legenda-humor-diario" class="oculto" style="margin-top:8px; background:#f0f9ff; border-left:3px solid #0284c7; padding:8px 10px; border-radius:8px; font-size:11px; color:#0369a1; line-height:1.45;">
                         Deslize a barra para expressar como sentiu seu humor e ânimo hoje: marque mais para a esquerda se esteve triste, desanimado ou irritado, ou mais para a direita se esteve animado, radiante e confiante.
                     </div>
@@ -615,7 +614,7 @@ window.renderizarEsqueletoEspacoMasculino = function() {
                         </button>
                         <span id="badge-estresse-diario-val" style="font-size:11.5px; font-weight:800; color:#b45309; text-align:right;">Moderado</span>
                     </div>
-                    <input type="range" id="range-estresse-diario" aria-label="Serenidade" class="slider-xbox-animado slider-xbox-estresse" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloEstadoDiario('estresse')">
+                    <input type="range" id="range-estresse-diario" aria-label="Serenidade" class="slider-suiri-animado slider-suiri-estresse" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloEstadoDiario('estresse')">
                     <div id="legenda-estresse-diario" class="oculto" style="margin-top:8px; background:#fffbeb; border-left:3px solid #d97706; padding:8px 10px; border-radius:8px; font-size:11px; color:#92400e; line-height:1.45;">
                         Deslize a barra para expressar o nível de pressão que sentiu hoje: marque mais para a esquerda se esteve tenso, sobrecarregado ou ansioso, ou mais para a direita se esteve com a mente serena, calma e em paz.
                     </div>
@@ -632,7 +631,7 @@ window.renderizarEsqueletoEspacoMasculino = function() {
                         </button>
                         <span id="badge-fisico-diario-val" style="font-size:11.5px; font-weight:800; color:#15803d; text-align:right;">Normal</span>
                     </div>
-                    <input type="range" id="range-fisico-diario" aria-label="Disposição física" class="slider-xbox-animado slider-xbox-fisico" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloEstadoDiario('fisico')">
+                    <input type="range" id="range-fisico-diario" aria-label="Disposição física" class="slider-suiri-animado slider-suiri-fisico" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloEstadoDiario('fisico')">
                     <div id="legenda-fisico-diario" class="oculto" style="margin-top:8px; background:#f0fdf4; border-left:3px solid #16a34a; padding:8px 10px; border-radius:8px; font-size:11px; color:#166534; line-height:1.45;">
                         Deslize a barra para expressar a energia física do seu corpo hoje: marque mais para a esquerda se sentiu o corpo pesado, esgotado ou sem forças, ou mais para a direita se esteve com disposição total e vigor máximo.
                     </div>
@@ -649,7 +648,7 @@ window.renderizarEsqueletoEspacoMasculino = function() {
                         </button>
                         <span id="badge-mental-diario-val" style="font-size:11.5px; font-weight:800; color:#6d28d9; text-align:right;">Concentrado</span>
                     </div>
-                    <input type="range" id="range-mental-diario" aria-label="Foco mental" class="slider-xbox-animado slider-xbox-mental" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloEstadoDiario('mental')">
+                    <input type="range" id="range-mental-diario" aria-label="Foco mental" class="slider-suiri-animado slider-suiri-mental" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloEstadoDiario('mental')">
                     <div id="legenda-mental-diario" class="oculto" style="margin-top:8px; background:#f5f3ff; border-left:3px solid #7c3aed; padding:8px 10px; border-radius:8px; font-size:11px; color:#5b21b6; line-height:1.45;">
                         Deslize a barra para expressar sua clareza de raciocínio hoje: marque mais para a esquerda se sentiu a mente dispersa, distraída ou com névoa, ou mais para a direita se esteve com foco blindado e mente afiada.
                     </div>
@@ -742,7 +741,7 @@ window.renderizarEsqueletoEspacoMasculino = function() {
                     </button>
                     <span id="badge-libido-valor" style="font-size:11.5px; font-weight:800; color:#be123c; text-align:right;">Normal</span>
                 </div>
-                <input type="range" id="range-libido" class="slider-xbox-animado slider-xbox-libido" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloSlider('libido')">
+                <input type="range" id="range-libido" class="slider-suiri-animado slider-suiri-libido" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloSlider('libido')">
                 <div id="legenda-libido-radar" class="oculto" style="margin-top:8px; background:#fff1f2; border-left:3px solid #e11d48; padding:8px 10px; border-radius:8px; font-size:11px; color:#9f1239; line-height:1.45;">
                     Deslize a barra para expressar como esteve seu ânimo sexual e desejo prévio: marque mais para a esquerda se a disposição esteve em baixa, ou mais para a direita se sentiu pleno apetite, magnetismo e vitalidade íntima.
                 </div>
@@ -759,7 +758,7 @@ window.renderizarEsqueletoEspacoMasculino = function() {
                     </button>
                     <span id="badge-realizacao-valor" style="font-size:11.5px; font-weight:800; color:#0369a1; text-align:right;">Satisfeito</span>
                 </div>
-                <input type="range" id="range-realizacao" class="slider-xbox-animado slider-xbox-realizacao" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloSlider('realizacao')">
+                <input type="range" id="range-realizacao" class="slider-suiri-animado slider-suiri-realizacao" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloSlider('realizacao')">
                 <div id="legenda-realizacao-radar" class="oculto" style="margin-top:8px; background:#f0f9ff; border-left:3px solid #0284c7; padding:8px 10px; border-radius:8px; font-size:11px; color:#0369a1; line-height:1.45;">
                     Deslize a barra para expressar como você se sentiu com o seu corpo e o momento a dois: marque mais para a esquerda se sentiu cansaço ou frustração, ou mais para a direita se sentiu potência física, satisfação e plenitude pessoal.
                 </div>
@@ -776,7 +775,7 @@ window.renderizarEsqueletoEspacoMasculino = function() {
                     </button>
                     <span id="badge-parceira-valor" style="font-size:11.5px; font-weight:800; color:#b45309; text-align:right;">Satisfeita</span>
                 </div>
-                <input type="range" id="range-parceira" class="slider-xbox-animado slider-xbox-parceira" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloSlider('parceira')">
+                <input type="range" id="range-parceira" class="slider-suiri-animado slider-suiri-parceira" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloSlider('parceira')">
                 <div id="legenda-parceira-radar" class="oculto" style="margin-top:8px; background:#fffbeb; border-left:3px solid #d97706; padding:8px 10px; border-radius:8px; font-size:11px; color:#92400e; line-height:1.45;">
                     Deslize a barra para expressar a sua percepção sobre a entrega e o prazer dela: marque mais para a esquerda se sentiu desconexão ou insatisfação, ou mais para a direita se percebeu prazer intenso, cumplicidade e total realização mútua.
                 </div>

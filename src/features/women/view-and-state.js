@@ -41,7 +41,7 @@ window.indiceMidiaMulher = { filmes: 0, series: 0 };
 window.abaMidiaMulherAtiva = 'filmes';
 
 // Configuração TMDb (Sinopse em Português pt-BR, Logos Oficiais e Cache V3)
-window.TMDB_API_KEY = window.TMDB_API_KEY || '340bf11ebbaf9247c353e8eb6dc824b4';
+// O catálogo local continua disponível. A consulta externa requer uma integração segura no servidor.
 window.cacheTmdbMulher = Suiri.parseJSON(localStorage.getItem('suiri_tmdb_cache_mulher_v3')) || {};
 
 // Estado da Paginação do Diário
