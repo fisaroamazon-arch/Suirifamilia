@@ -177,7 +177,7 @@ function shell(title,body,back=false){
   modal.addEventListener('cancel',e=>{e.preventDefault();close();});
   modal.addEventListener('click',e=>{if(e.target===modal)close();});
  }
- modal.innerHTML='<header class="med-head">'+(back?'<button type="button" data-act="back" aria-label="Voltar">‹</button>':'<span aria-hidden="true">💊</span>')+'<h2>'+esc(tr(title))+'</h2><button type="button" data-act="close" aria-label="Fechar">×</button></header><p class="med-sync" role="status" data-med-status></p><div class="med-body">'+body+'</div>';
+ modal.innerHTML='<header class="med-head">'+(back?'<button type="button" data-act="back" aria-label="Voltar">‹</button>':'<span aria-hidden="true">💊</span>')+'<h2>'+esc(tr(title))+'</h2><button type="button" data-act="close" aria-label="Fechar">×</button></header><p class="med-sync" role="status" data-med-status></p><div class="med-body"><p class="suiri-hint">Organizador de horários e registros. Não substitui orientação médica. Não altere doses ou tratamentos com base no aplicativo; consulte um profissional de saúde.</p>'+body+'</div>';
  if(!modal.open){previousFocus=document.activeElement;modal.showModal();}
  modal.querySelector('[data-act="close"]').onclick=close;
  modal.querySelector('[data-act="back"]')?.addEventListener('click',()=>go('tratamentos'));

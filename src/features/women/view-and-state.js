@@ -196,45 +196,45 @@ window.ORIENTACOES_FASES_CICLO = {
         emoji: "🩸",
         estacao: "Inverno Interior",
         dias_ref: "Dias 1 a 5 do ciclo",
-        resumo_vibe: "O corpo está a renovar o endométrio. Os níveis de estrogénio e progesterona estão no ponto mais baixo. É tempo de recolhimento, desaceleração e escuta profunda do próprio corpo.",
+        resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
             fertilidade: {
-                titulo: "Fertilidade & Gravidez",
-                badge: "Muito Baixa",
-                sub: "Improvável engravidar",
+                titulo: "Ciclo e fertilidade",
+                badge: "Estimativa",
+                sub: "Não é confirmação de ovulação",
                 cor: "#9d174d",
                 icone: "🍼",
-                fisiologia: "O óvulo anterior não foi fecundado e o corpo descarta a camada interna do útero. A probabilidade de conceção durante o fluxo é muito baixa.",
+                fisiologia: "As datas são estimadas pelos registros. Não identificam dias seguros, não confirmam fertilidade e não devem orientar decisões contraceptivas.",
                 como_lidar: [
-                    "<strong>Para quem deseja engravidar:</strong> Fase de repouso uterino. Foque em nutrir o sangue e descansar para o novo ciclo de folículos que começará em seguida.",
-                    "<strong>Para quem evita gravidez:</strong> Embora a probabilidade seja mínima, em ciclos muito curtos ou irregulares os espermatozoides podem sobreviver até 5 dias. Mantenha os cuidados habituais.",
-                    "<strong>Cuidados íntimos:</strong> Troque os absorventes ou esvazie o coletor com frequência para evitar proliferação bacteriana e higienize com água morna e sabonete neutro."
+                    "Registre as datas do ciclo para acompanhar seu histórico.",
+                    "Converse com um profissional de saúde para orientações sobre contracepção ou planejamento familiar.",
+                    "O Suíri não é um método contraceptivo."
                 ]
             },
             libido: {
-                titulo: "Libido & Intimidade",
-                badge: "Introspectiva",
-                sub: "Conforto & Aconchego",
+                titulo: "Libido e intimidade",
+                badge: "Individual",
+                sub: "Como você se sente?",
                 cor: "#6b21a8",
                 icone: "🔥",
-                fisiologia: "Os níveis hormonais basais reduzem o ímpeto sexual ativo, mas a sensibilidade física na região pélvica pode variar.",
+                fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
                 como_lidar: [
-                    "<strong>Sintonia emocional:</strong> O corpo pede carinho, abraços, cafuné e segurança afetiva mais do que sexo intenso.",
-                    "<strong>Relação durante o período:</strong> Se houver vontade mútua, é perfeitamente seguro e saudável — o orgasmo liberta endorfinas e ocitocina que funcionam como analgésicos naturais contra cólicas.",
-                    "<strong>Conforto a dois:</strong> Comunique com naturalidade como se sente ao parceiro. Uma massagem nos pés ou na região lombar faz maravilhas."
+                    "Faça registros de como se sente, se desejar.",
+                    "Respeite suas preferências e limites.",
+                    "Compartilhe informações somente quando quiser."
                 ]
             },
             energia: {
-                titulo: "Energia & Produtividade",
-                badge: "Bateria Baixa",
-                sub: "Repouso & Descanso",
+                titulo: "Energia e rotina",
+                badge: "Individual",
+                sub: "Seu ritmo, suas metas",
                 cor: "#e11d48",
                 icone: "⚡",
-                fisiologia: "A perda sanguínea e a baixa hormonal exigem trabalho extra do organismo. A fadiga é uma resposta biológica natural, não preguiça.",
+                fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "<strong>No trabalho e rotina:</strong> Evite sobrecarga de tarefas complexas. Delegue o que puder e faça pausas respiratórias conscientes ao longo do dia.",
-                    "<strong>Exercícios físicos:</strong> Substitua treinos pesados por caminhadas leves, alongamentos e posturas suaves de yoga (postura da criança e pernas na parede).",
-                    "<strong>Nutrição e chás:</strong> Alimentos ricos em ferro (espinafre, feijão, lentilha, carnes) e chás mornos de camomila, gengibre ou canela para desinflamar e acalmar as cólicas."
+                    "Organize sua rotina de acordo com seu bem-estar.",
+                    "Registre a energia e as atividades realizadas.",
+                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
                 ]
             }
         }
@@ -244,45 +244,45 @@ window.ORIENTACOES_FASES_CICLO = {
         emoji: "🌿",
         estacao: "Primavera Interior",
         dias_ref: "Dias 6 a 11 do ciclo",
-        resumo_vibe: "O hormônio FSH estimula o crescimento dos folículos e o estrogénio sobe dia a dia. Você ganha clareza mental, otimismo, leveza e vontade de iniciar novos projetos.",
+        resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
             fertilidade: {
-                titulo: "Fertilidade & Gravidez",
-                badge: "Média-Baixa",
-                sub: "Fertilidade subindo",
+                titulo: "Ciclo e fertilidade",
+                badge: "Estimativa",
+                sub: "Não é confirmação de ovulação",
                 cor: "#b45309",
                 icone: "🍼",
-                fisiologia: "Os folículos ovarianos estão amadurecendo. Conforme se aproxima do 10º dia, o muco cervical começa a ficar mais hidratado e alcalino.",
+                fisiologia: "As datas são estimadas pelos registros. Não identificam dias seguros, não confirmam fertilidade e não devem orientar decisões contraceptivas.",
                 como_lidar: [
-                    "<strong>Para quem deseja engravidar:</strong> Inicie a preparação! Espermatozoides vivem até 5 dias nas trompas. Relações a cada 2 dias a partir do dia 8-9 aumentam muito as chances de conceber.",
-                    "<strong>Para quem evita gravidez:</strong> Atenção redobrada. A janela fértil começa a abrir-se antes da ovulação real. Métodos de barreira são indispensáveis.",
-                    "<strong>Sinal do corpo:</strong> Observe a mudança do muco vaginal, que sai de um aspecto seco/pastoso para mais leitoso e húmido."
+                    "Registre as datas do ciclo para acompanhar seu histórico.",
+                    "Converse com um profissional de saúde para orientações sobre contracepção ou planejamento familiar.",
+                    "O Suíri não é um método contraceptivo."
                 ]
             },
             libido: {
-                titulo: "Libido & Intimidade",
-                badge: "Despertando",
-                sub: "Energia em ascensão",
+                titulo: "Libido e intimidade",
+                badge: "Individual",
+                sub: "Como você se sente?",
                 cor: "#7c3aed",
                 icone: "🔥",
-                fisiologia: "O estrogénio em alta estimula a vascularização pélvica, melhora a lubrificação e aumenta a receptividade sensorial.",
+                fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
                 como_lidar: [
-                    "<strong>Vontade de explorar:</strong> Sua autoconfiança física está aumentando. Excelente momento para novidades a dois, jogos de sedução e encontros a sós.",
-                    "<strong>Comunicação fluida:</strong> É mais fácil expressar fantasias e desejos com leveza e sem constrangimento.",
-                    "<strong>Sensação de frescura:</strong> Aproveite para se vestir de maneira que te faça sentir bonita e poderosa para si mesma."
+                    "Faça registros de como se sente, se desejar.",
+                    "Respeite suas preferências e limites.",
+                    "Compartilhe informações somente quando quiser."
                 ]
             },
             energia: {
-                titulo: "Energia & Produtividade",
-                badge: "Em Alta ⚡",
-                sub: "Criatividade & Pique",
+                titulo: "Energia e rotina",
+                badge: "Individual",
+                sub: "Seu ritmo, suas metas",
                 cor: "#16a34a",
                 icone: "⚡",
-                fisiologia: "A dopamina e o estrogénio ativam áreas cerebrais ligadas ao foco, planeamento estratégico e resistência física.",
+                fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "<strong>No trabalho e estudos:</strong> Tire projetos do papel, organize a casa, estude coisas novas e marque reuniões importantes. A mente está afiada.",
-                    "<strong>Exercícios físicos:</strong> Aproveite para musculação intensa, corridas e desportos que exigem agilidade. A recuperação muscular é rápida.",
-                    "<strong>Nutrição:</strong> Alimentos frescos, saladas verdes, sementes de abóbora e linhaça para dar suporte ao estrogénio saudável."
+                    "Organize sua rotina de acordo com seu bem-estar.",
+                    "Registre a energia e as atividades realizadas.",
+                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
                 ]
             }
         }
@@ -292,45 +292,45 @@ window.ORIENTACOES_FASES_CICLO = {
         emoji: "✨",
         estacao: "Verão Interior",
         dias_ref: "Dias 12 a 16 do ciclo",
-        resumo_vibe: "Pico de estrogénio, pico de LH e surto de testosterona. Você está no auge do seu magnetismo, capacidade de comunicação e poder de atração.",
+        resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
             fertilidade: {
-                titulo: "Fertilidade & Gravidez",
-                badge: "PICO MÁXIMO",
-                sub: "Altamente propensa",
+                titulo: "Ciclo e fertilidade",
+                badge: "Estimativa",
+                sub: "Não é confirmação de ovulação",
                 cor: "#e11d48",
                 icone: "🍼",
-                fisiologia: "O folículo rompe-se e liberta o óvulo maduro, que sobrevive de 12 a 24 horas. O muco cervical fica transparente, escorregadio e elástico (estilo clara de ovo).",
+                fisiologia: "As datas são estimadas pelos registros. Não identificam dias seguros, não confirmam fertilidade e não devem orientar decisões contraceptivas.",
                 como_lidar: [
-                    "<strong>Para quem deseja engravidar:</strong> ESTE É O MOMENTO! Mantenha relações no dia da ovulação e nas 24h seguintes para aproveitar o óvulo fresco.",
-                    "<strong>Para quem evita gravidez:</strong> ALERTA MÁXIMO. É o período de maior risco fértil do mês. Use proteção rigorosa ou evite relações com penetração desprotegida.",
-                    "<strong>Identificação no corpo:</strong> Sensação de humidade evidente e, por vezes, uma pontadinha leve em um dos lados do baixo ventre (dor da ovulação)."
+                    "Registre as datas do ciclo para acompanhar seu histórico.",
+                    "Converse com um profissional de saúde para orientações sobre contracepção ou planejamento familiar.",
+                    "O Suíri não é um método contraceptivo."
                 ]
             },
             libido: {
-                titulo: "Libido & Intimidade",
-                badge: "Ápice & Fogo 🔥",
-                sub: "Magnetismo no auge",
+                titulo: "Libido e intimidade",
+                badge: "Individual",
+                sub: "Como você se sente?",
                 cor: "#c026d3",
                 icone: "🔥",
-                fisiologia: "A testosterona feminina atinge o ponto mais alto do mês. O olfato apura-se, a pele fica radiante e o desejo sexual alcança o topo biológico.",
+                fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
                 como_lidar: [
-                    "<strong>Celebração a dois:</strong> A intimidade flui com intensidade e entusiasmo. A lubrificação natural e a sensibilidade do clitóris estão perfeitas.",
-                    "<strong>Magnetismo social:</strong> Você atrai a atenção naturalmente, tem facilidade para encantar e negociar tanto na vida íntima quanto no trabalho.",
-                    "<strong>Autonomia feminina:</strong> Canalize essa energia para celebrar o seu corpo, dançar ou desfrutar de momentos de autocuidado luxuoso."
+                    "Faça registros de como se sente, se desejar.",
+                    "Respeite suas preferências e limites.",
+                    "Compartilhe informações somente quando quiser."
                 ]
             },
             energia: {
-                titulo: "Energia & Produtividade",
-                badge: "Radiante / 100%",
-                sub: "Força & Vigor Total",
+                titulo: "Energia e rotina",
+                badge: "Individual",
+                sub: "Seu ritmo, suas metas",
                 cor: "#d97706",
                 icone: "⚡",
-                fisiologia: "Vigor neuromuscular no topo. A força contrátil dos músculos é máxima e a capacidade cardiovascular responde com facilidade.",
+                fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "<strong>No dia a dia:</strong> Excelente para apresentações, eventos sociais, festas e tarefas desafiadoras do lar.",
-                    "<strong>Exercícios físicos:</strong> Quebre recordes pessoais em treinos de força (perna, agachamento) ou treinos intervalados (HIIT).",
-                    "<strong>Atenção:</strong> Como o corpo gasta bastante energia, beba pelo menos 2 a 2.5L de água e consuma carboidratos complexos e magnésio."
+                    "Organize sua rotina de acordo com seu bem-estar.",
+                    "Registre a energia e as atividades realizadas.",
+                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
                 ]
             }
         }
@@ -340,45 +340,45 @@ window.ORIENTACOES_FASES_CICLO = {
         emoji: "🍂",
         estacao: "Outono Interior",
         dias_ref: "Dias 17 a 28 do ciclo",
-        resumo_vibe: "A progesterona assume o comando. O seu foco volta-se para a organização de detalhes, limites saudáveis e necessidade de silêncio e acolhimento.",
+        resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
             fertilidade: {
-                titulo: "Fertilidade & Gravidez",
-                badge: "Infértil / Baixa",
-                sub: "Pouco propensa",
+                titulo: "Ciclo e fertilidade",
+                badge: "Estimativa",
+                sub: "Não é confirmação de ovulação",
                 cor: "#64748b",
                 icone: "🍼",
-                fisiologia: "O corpo lúteo produz progesterona. O colo do útero fecha-se com muco espesso e a ovulação já se encerrou. Fecundação inviável após o 3º dia pós-ovulação.",
+                fisiologia: "As datas são estimadas pelos registros. Não identificam dias seguros, não confirmam fertilidade e não devem orientar decisões contraceptivas.",
                 como_lidar: [
-                    "<strong>Para quem deseja engravidar:</strong> Fase das duas semanas de espera (2WW). Evite stress excessivo, mantenha o corpo aquecido e apoie a implantação do embrião com descanso.",
-                    "<strong>Para quem evita gravidez:</strong> Período biologicamente seguro após a confirmação da ovulação, trazendo alívio reprodutivo.",
-                    "<strong>Sinais corporais:</strong> Os seios podem ficar mais sensíveis ou inchados devido à ação da progesterona."
+                    "Registre as datas do ciclo para acompanhar seu histórico.",
+                    "Converse com um profissional de saúde para orientações sobre contracepção ou planejamento familiar.",
+                    "O Suíri não é um método contraceptivo."
                 ]
             },
             libido: {
-                titulo: "Libido & Intimidade",
-                badge: "Calma & Suave",
-                sub: "Afeto e conexão serena",
+                titulo: "Libido e intimidade",
+                badge: "Individual",
+                sub: "Como você se sente?",
                 cor: "#581c87",
                 icone: "🔥",
-                fisiologia: "A progesterona tem efeito calmante sobre o sistema nervoso central. A libido intensa diminui e dá lugar ao desejo de segurança e abraço.",
+                fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
                 como_lidar: [
-                    "<strong>Sem cobranças:</strong> Não se sinta culpada se a vontade de sexo intenso diminuir. O corpo pede carinho, massagens nos ombros e cafuné.",
-                    "<strong>Comunicação aberta:</strong> Avise o seu parceiro de que está na fase pré-menstrual para evitar mal-entendidos emocionais.",
-                    "<strong>Conforto térmico:</strong> Banhos quentes a dois e momentos de aconchego sem pressa fortalecem o vínculo emocional."
+                    "Faça registros de como se sente, se desejar.",
+                    "Respeite suas preferências e limites.",
+                    "Compartilhe informações somente quando quiser."
                 ]
             },
             energia: {
-                titulo: "Energia & Produtividade",
-                badge: "Desacelerando",
-                sub: "Pede pausas & calma",
+                titulo: "Energia e rotina",
+                badge: "Individual",
+                sub: "Seu ritmo, suas metas",
                 cor: "#64748b",
                 icone: "⚡",
-                fisiologia: "Aumento do metabolismo basal (mais fome calórica) e tendência à retenção de líquidos. Nos últimos dias antes de descer, a queda hormonal pode trazer a TPM.",
+                fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "<strong>No dia a dia:</strong> Excelente para organizar armários, limpar gavetas, pagar contas e concluir pendências que exigem foco detalhista.",
-                    "<strong>Exercícios físicos:</strong> Diminua a carga. Troque treinos pesados por pilates, yoga ou caminhadas ao ar livre.",
-                    "<strong>Alívio da TPM:</strong> Chocolate preto (70%), sementes de girassol e sésamo, banana com aveia e canela. Evite excesso de sal e cafeína para diminuir o inchaço e a irritabilidade."
+                    "Organize sua rotina de acordo com seu bem-estar.",
+                    "Registre a energia e as atividades realizadas.",
+                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
                 ]
             }
         }

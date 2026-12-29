@@ -1,5 +1,5 @@
 /* Suíri Organizador Pessoal 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v17';
+const CACHE='suiri-family-pessoal-v18';
 const SHELL=[
   "./styles/conformidade-play.css?v=dcf8ddd5f3e0",
   "./src/ui/rotina-nativa.js?v=9b99e85d7751",
@@ -10,7 +10,7 @@ const SHELL=[
   "./styles/rotina.css?v=3c1e4caa395c",
   "./src/ui/rotina.js?v=9c18a117dde6",
   "./src/features/personal/medicamentos-agenda.js?v=b1a990258a40",
-  "./src/features/personal/medicamentos.js?v=bdf9c866684c",
+  "./src/features/personal/medicamentos.js?v=81fb1489686b",
   "./styles/medicamentos.css?v=c3b7f43b666e",
   "./styles/visual-v77.css?v=8b8e37948a3b",
   "./src/features/personal/jornada-familia.js?v=a71bd0a8ee00",
@@ -185,7 +185,7 @@ const SHELL=[
   "./styles/pages/mulher.css?v=b4f83b48cddf",
   "./src/data/dicas-mulher.js?v=d2e93ad47fe6",
   "./src/data/dicas-e-curadoria.js?v=53d512bdc1a0",
-  "./src/features/women/view-and-state.js?v=9a10549e3b2e",
+  "./src/features/women/view-and-state.js?v=93e05f4d4312",
   "./src/features/women/radar.js?v=1d4f1996b983",
   "./src/features/women/rituais.js?v=fac9027ec08a",
   "./src/features/women/media.js?v=2f0aeee00223",
