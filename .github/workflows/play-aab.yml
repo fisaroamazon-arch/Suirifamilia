@@ -3,7 +3,7 @@ name: Preparar AAB Suíri
 on:
   workflow_dispatch:
   push:
-    branches: ['codex/organizador-1.0.22']
+    branches: ['codex/estilos-estoico-atleta']
 
 permissions:
   contents: read
@@ -29,6 +29,9 @@ jobs:
         run: |
           npm ci
           node tests/static.cjs
+          node tests/v73.cjs
+          node tests/v75.cjs
+          node tests/v76.cjs
           node tests/convites.cjs
           node tests/conta.cjs
           node tests/google-sdk.cjs
@@ -65,20 +68,20 @@ jobs:
           [[ "$actual" == "$SUIRI_ANDROID_CERT_SHA256" ]] || { echo '::error::A chave não corresponde ao certificado cadastrado'; exit 1; }
           gradle -p android --no-daemon --console=plain :app:bundleRelease
           mkdir -p dist
-          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-Organizador-Pessoal-1.0.22.aab
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-Organizador-Pessoal-1.0.23.aab
           unzip -p dist/*.aab 'base/dex/classes*.dex' > "$RUNNER_TEMP/dex"
           grep -aFq '875568585629-ne57nks0sgdd4abgmnk40un20cv75bng.apps.googleusercontent.com' "$RUNNER_TEMP/dex"
           unzip -p dist/*.aab base/manifest/AndroidManifest.xml > "$RUNNER_TEMP/manifest"
           grep -aFq 'br.com.suirifamilia.app' "$RUNNER_TEMP/manifest"
-          grep -aFq '1.0.22' "$RUNNER_TEMP/manifest"
+          grep -aFq '1.0.23' "$RUNNER_TEMP/manifest"
           grep -aFq 'Suíri Organizador Pessoal' "$RUNNER_TEMP/manifest"
           grep -aFq 'com.google.firebase.MESSAGING_EVENT' "$RUNNER_TEMP/manifest"
           grep -aFq 'SuiriPush' "$RUNNER_TEMP/dex"
-          jarsigner -verify -certs dist/Suiri-Organizador-Pessoal-1.0.22.aab
-          sha256sum dist/Suiri-Organizador-Pessoal-1.0.22.aab | tee dist/Suiri-Organizador-Pessoal-1.0.22.sha256
+          jarsigner -verify -certs dist/Suiri-Organizador-Pessoal-1.0.23.aab
+          sha256sum dist/Suiri-Organizador-Pessoal-1.0.23.aab | tee dist/Suiri-Organizador-Pessoal-1.0.23.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Suiri-Organizador-Pessoal-1.0.22-AAB
+          name: Suiri-Organizador-Pessoal-1.0.23-AAB
           path: dist/*
           retention-days: 7
           if-no-files-found: error

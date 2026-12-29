@@ -1,5 +1,5 @@
 /* Suíri Organizador Pessoal 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v15';
+const CACHE='suiri-family-pessoal-v16';
 const SHELL=[
   "./src/ui/painel-dia.js?v=0f0b3543879a",
   "./styles/painel-dia.css?v=44cc563add8b",
@@ -183,7 +183,7 @@ const SHELL=[
   "./styles/pages/mulher.css?v=b4f83b48cddf",
   "./src/data/dicas-mulher.js?v=d2e93ad47fe6",
   "./src/data/dicas-e-curadoria.js?v=53d512bdc1a0",
-  "./src/features/women/view-and-state.js?v=a89a4bff3400",
+  "./src/features/women/view-and-state.js?v=9a10549e3b2e",
   "./src/features/women/radar.js?v=1d4f1996b983",
   "./src/features/women/rituais.js?v=fac9027ec08a",
   "./src/features/women/media.js?v=2f0aeee00223",
@@ -195,7 +195,7 @@ const SHELL=[
   "./src/ui/audio-visualizer-v75.js?v=e6e2c5a731d0",
   "./homem.html",
   "./styles/pages/homem.css?v=14ca8fc5bdaa",
-  "./src/features/men/espaco-masculino.js?v=b19b930f6305",
+  "./src/features/men/espaco-masculino.js?v=4a8d556d91d7",
   "./src/pages/men-player.js?v=e27cac66cbd4",
   "./src/pages/men-page.js?v=ff3411215282",
   "./assets/icons/icone-xis.png",
