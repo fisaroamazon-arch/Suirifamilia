@@ -1,17 +1,14 @@
 /* Suíri Organizador Pessoal 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v18';
+const CACHE='suiri-family-pessoal-v19';
 const SHELL=[
   "./styles/conformidade-play.css?v=dcf8ddd5f3e0",
   "./src/ui/rotina-nativa.js?v=9b99e85d7751",
-  "./src/ui/painel-dia.js?v=0f0b3543879a",
+  "./src/ui/painel-dia.js?v=d775dcf247ed",
   "./styles/painel-dia.css?v=44cc563add8b",
-  "./src/ui/idiomas.js?v=63145280ef91",
+  "./src/ui/idiomas.js?v=439637b8c6a0",
   "./src/core/conta.js?v=0ab69214dd7b",
   "./styles/rotina.css?v=3c1e4caa395c",
-  "./src/ui/rotina.js?v=9c18a117dde6",
-  "./src/features/personal/medicamentos-agenda.js?v=b1a990258a40",
-  "./src/features/personal/medicamentos.js?v=81fb1489686b",
-  "./styles/medicamentos.css?v=c3b7f43b666e",
+  "./src/ui/rotina.js?v=208bfdc3cfb8",
   "./styles/visual-v77.css?v=8b8e37948a3b",
   "./src/features/personal/jornada-familia.js?v=a71bd0a8ee00",
   "./src/features/personal/jornada.js?v=513f9fffd613",
@@ -97,8 +94,8 @@ const SHELL=[
   "./assets/images/arte/sorvete.svg",
   "./assets/images/arte/tartaruga.svg",
   "./assets/images/arte/ursinho.svg",
-  "./src/core/config.js?v=50eb0e2f989b",
-  "./src/core/foundation.js?v=134013abdc96",
+  "./src/core/config.js?v=b2104d3f6453",
+  "./src/core/foundation.js?v=817fd3076b15",
   "./styles/pages/piano.css?v=8287380ff6a1",
   "./styles/pages/jogos.css?v=e61a13505fb3",
   "./styles/themes.css?v=3911cf04fce3",
@@ -131,7 +128,7 @@ const SHELL=[
   "./styles/visual-v74.css?v=b3d44e521ae0",
   "./styles/visual-v75.css?v=ec548aab31ea",
   "./styles/ajustes-v76.css?v=56db958925a8",
-  "./src/core/session.js?v=b066302df90f",
+  "./src/core/session.js?v=dd908d87a3de",
   "./src/core/offline.js?v=63b990511789",
   "./src/ui/icons.js?v=8be3e6f08036",
   "./src/features/rewards/gamificacao.js?v=916057bb2471",
@@ -157,7 +154,7 @@ const SHELL=[
   "./src/features/goals/metas-anuais.js?v=f93c6ad566c2",
   "./src/core/lifecycle.js?v=052c90096f0d",
   "./src/features/family/membros.js?v=e3487f04824a",
-  "./src/features/agenda/calendario.js?v=28f680ceea01",
+  "./src/features/agenda/calendario.js?v=ee515cb23ee2",
   "./src/features/notifications/android.js?v=28b70528f0ec",
   "./src/features/notifications/painel.js?v=6a7ec1c16fea",
   "./src/core/realtime.js?v=f81ce057c2e0",
@@ -167,9 +164,9 @@ const SHELL=[
   "./src/features/help/tour.js?v=8561ca38ca49",
   "./src/features/kids/mascote.js?v=54e199567431",
   "./src/features/personal/meu-espaco.js?v=21ff45010ac9",
-  "./src/features/missions/sugestoes.js?v=633f2cd129e1",
+  "./src/features/missions/sugestoes.js?v=14b985474eb3",
   "./src/services/operations.js?v=dc6defa5c12b",
-  "./src/core/personal-state.js?v=b042ebb3c4b6",
+  "./src/core/personal-state.js?v=1741034adbce",
   "./src/core/navigation.js?v=c0cdd9ca67e3",
   "./src/pages/profile-menu.js?v=149adf7a2036",
   "./src/data/reflexoes-365.js?v=ed637e39d800",
@@ -183,21 +180,21 @@ const SHELL=[
   "./src/ui/ajustes-v76.js?v=2ef30fba93dc",
   "./mulher.html",
   "./styles/pages/mulher.css?v=b4f83b48cddf",
-  "./src/data/dicas-mulher.js?v=d2e93ad47fe6",
-  "./src/data/dicas-e-curadoria.js?v=53d512bdc1a0",
-  "./src/features/women/view-and-state.js?v=93e05f4d4312",
-  "./src/features/women/radar.js?v=1d4f1996b983",
+  "./src/data/dicas-mulher.js?v=07f755a1831d",
+  "./src/data/dicas-e-curadoria.js?v=ae2cddd3611c",
+  "./src/features/women/view-and-state.js?v=bb950564130c",
+  "./src/features/women/radar.js?v=35075d87a9ff",
   "./src/features/women/rituais.js?v=fac9027ec08a",
   "./src/features/women/media.js?v=2f0aeee00223",
   "./src/features/women/sintomas.js?v=866127af83db",
   "./src/features/women/diario.js?v=9440e01d92cb",
   "./src/features/women/relaxamento.js?v=f00be19319a3",
-  "./src/features/women/ciclo.js?v=efebe8d5acc5",
+  "./src/features/women/ciclo.js?v=04439f7cefd9",
   "./src/pages/women-player.js?v=dfcd5ec6512e",
   "./src/ui/audio-visualizer-v75.js?v=e6e2c5a731d0",
   "./homem.html",
   "./styles/pages/homem.css?v=14ca8fc5bdaa",
-  "./src/features/men/espaco-masculino.js?v=4a8d556d91d7",
+  "./src/features/men/espaco-masculino.js?v=fc344f0de28e",
   "./src/pages/men-player.js?v=e27cac66cbd4",
   "./src/pages/men-page.js?v=ff3411215282",
   "./assets/icons/icone-xis.png",
@@ -291,7 +288,6 @@ self.addEventListener('fetch',event=>{
  if(['code','convite','error','access_token'].some(k=>url.searchParams.has(k)))return;
  const navigation=req.mode==='navigate';
  const paginaDemo=/\/(jogos|arte)\.html$/.test(url.pathname);
- const entradaMedicamentos=/\/index\.html$/.test(url.pathname)&&url.searchParams.get('medicamentos')==='1'&&[...url.searchParams.keys()].length===1;
  const smallAsset=/\.(js|css|png|jpg|webp|svg|json|woff)$/.test(url.pathname);
  const pianoSample=/\/assets\/audio\/piano\/(piano|cordas|violino-solo|xilofone)\.mp3$/.test(url.pathname)&&!req.headers.has('range');
  if(!navigation&&!smallAsset&&!pianoSample&&!paginaDemo)return;
@@ -299,7 +295,7 @@ self.addEventListener('fetch',event=>{
   const cache=await caches.open(CACHE);
   if(navigation||paginaDemo){
    try{const response=await fetch(req,{cache:'no-cache'});if(response.ok)await cache.put(req,response.clone());return response;}
-   catch{const saved=await cache.match(req,{ignoreSearch:paginaDemo});if(saved)return saved;if(entradaMedicamentos){const home=await cache.match(new URL('index.html',self.registration.scope));if(home)return home;}if(!navigation)return Response.error();return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Suiri sem conexão</title><p>Esta página ainda não está disponível sem internet.</p><a href="./index.html">Voltar ao Suiri</a>',{headers:{'Content-Type':'text/html;charset=utf-8'}});}
+   catch{const saved=await cache.match(req,{ignoreSearch:paginaDemo});if(saved)return saved;if(!navigation)return Response.error();return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Suiri sem conexão</title><p>Esta página ainda não está disponível sem internet.</p><a href="./index.html">Voltar ao Suiri</a>',{headers:{'Content-Type':'text/html;charset=utf-8'}});}
   }
   const saved=await cache.match(req);if(saved)return saved;
   const response=await fetch(req);if(response.ok)await cache.put(req,response.clone());return response;

@@ -9,7 +9,6 @@
         window.dadosCicloMulher=[];window.dadosSintomasDiarios=[];window.dadosDiarioMulher=[];
         window.dadosRituaisFemininos=get('suiri_rituais_fem',{});
         window.configMetasFemininas=get('suiri_metas_fem_config',defaults.slice());
-        window.dadosRadarFeminilidade=get('suiri_radar_fem',{vitalidade:3,paz_mental:3,afeto_libido:3,ultima_relacao:null,historico:[]});
         window.dadosMidiaMulherAssistida=get('suiri_midia_mulher_assistida',[]);
         window.dadosMidiaMulherQueroVer=get('suiri_midia_mulher_quero_ver',[]);
         window.dadosMidiaAssistida=get('suiri_midia_assistida',[]);
@@ -20,7 +19,6 @@
             window.configMissoesForja=mget('config_missoes',window.missoesPadraoForja||[]);
             window.dadosForjaDiaria=mget('forja_diaria',{});
             window.dadosEstadoDiario=mget('estado_diario',{humor:5,estresse:5,fisico:5,mental:5,historico:[]});
-            window.dadosRadarIntimo=mget('radar_intimo',{libido:5,realizacao:5,parceira:5,ultima_relacao:null,historico:[]});
             window.dadosReflexoesFavoritas=mget('estoicas_favoritas',[]);
             window.dadosMidiaQueroVerMasc=mget('midia_quero_ver',[]);
         }

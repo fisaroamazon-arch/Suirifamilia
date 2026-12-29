@@ -99,7 +99,7 @@ window.SugestoesMissoes = {
         { id: "ad_45", titulo: "Dar banho no pet", descricao: "Lavar, secar e escovar o cachorrinho da casa.", icone: "🐶", recorrencia_tipo: "quinzenal_15d", prioridade: 2 },
         { id: "ad_46", titulo: "Limpar a caixa de areia do gato", descricao: "Peneirar e repor areia limpinha para o felino.", icone: "🐱", recorrencia_tipo: "diaria_24h", prioridade: 1 },
         { id: "ad_47", titulo: "Passear 20 minutos com o pet", descricao: "Gastar a energia do bichinho com um passeio na rua.", icone: "🐾", recorrencia_tipo: "diaria_24h", prioridade: 2 },
-        { id: "ad_48", titulo: "Organizar remédios e conferir validades", descricao: "Descartar medicamentos vencidos na farmacinha de casa.", icone: "💊", recorrencia_tipo: "mensal_30d", prioridade: 2 },
+        { id: "ad_48", titulo: "Organizar itens da casa e conferir validades", descricao: "Revisar a organização e validade dos itens domésticos.", icone: "💊", recorrencia_tipo: "mensal_30d", prioridade: 2 },
         { id: "ad_49", titulo: "Limpar espelhos da casa", descricao: "Deixar os espelhos do banheiro e quartos sem manchas.", icone: "🪞", recorrencia_tipo: "semanal_7d", prioridade: 3 },
         { id: "ad_50", titulo: "Descongelar e limpar o freezer", descricao: "Remover gelo acumulado e organizar potes congelados.", icone: "🧊", recorrencia_tipo: "mensal_30d", prioridade: 3 },
         { id: "ad_51", titulo: "Verificar lâmpadas queimadas", descricao: "Trocar lâmpadas apagadas por modelos LED econômicos.", icone: "💡", recorrencia_tipo: "mensal_30d", prioridade: 3 },

@@ -8,97 +8,6 @@ window.registrarMenstruacaoHojeRapido = function() {
     }
 };
 
-// Carrega os membros familiares cadastrados para o seletor de notificação
-window.carregarMembrosSeletorNotificacaoCiclo = function() {
-    const select = document.getElementById('select-membro-notificar-ciclo');
-    if (!select) return;
-
-    let membros = [];
-    try {
-        membros = JSON.parse(localStorage.getItem('suiri_membros_familia_cache') || '[]');
-        if ((!membros || membros.length === 0) && window.listaMembrosFamilia) {
-            membros = window.listaMembrosFamilia;
-        }
-        if ((!membros || membros.length === 0) && window.listaMembrosCadastrados) {
-            membros = window.listaMembrosCadastrados;
-        }
-    } catch (e) {
-        membros = [];
-    }
-
-    const usuarioId = obterUsuarioIdSeguro();
-    const membrosFiltrados = membros.filter(m => m.id !== usuarioId);
-    const valorSalvo = Suiri.storage.getItem('suiri_ciclo_notificar_membro_id') || '';
-
-    let html = `<option value="">🔒 Apenas para mim (Privado)</option>`;
-    membrosFiltrados.forEach(m => {
-        const nomeMembro = (m.nome || m.nome_completo || 'Familiar').split(' ')[0];
-        const parentesco = m.parentesco ? ` (${m.parentesco})` : '';
-        const selected = m.id === valorSalvo ? 'selected' : '';
-        html += `<option value="${m.id}" ${selected}>👤 ${esc(nomeMembro)}${esc(parentesco)}</option>`;
-    });
-
-    select.innerHTML = html;
-};
-
-// Dispara mensagem sutil no Mural do Lar (recados_lar) para o familiar escolhido
-window.enviarNotificacaoCicloParaMural = async function(faseTexto, chaveFase) {
-    const destinatarioId = Suiri.storage.getItem('suiri_ciclo_notificar_membro_id');
-    if (!destinatarioId) return;
-
-    const supabase = obterClienteSupabaseSeguro();
-    const usuarioId = obterUsuarioIdSeguro();
-    if (!supabase || !usuarioId) return;
-
-    let nomeMulher = 'Ela';
-    try {
-        const raw = localStorage.getItem('suiri_perfil_ativo') || localStorage.getItem('suiri_ultimo_perfil');
-        if (raw) {
-            const p = JSON.parse(raw);
-            if (p && p.nome) nomeMulher = p.nome.split(' ')[0];
-        }
-    } catch (e) {}
-
-    let mensagem = "";
-    if (chaveFase === 'menstrual') {
-        mensagem = `🌸 Aviso com carinho: A ${nomeMulher} iniciou a fase menstrual hoje. Um período que pede mais descanso, acolhimento e apoio nas tarefas do lar. ☕`;
-    } else if (chaveFase === 'lutea') {
-        mensagem = `🧘‍♀️ Aviso com carinho: A ${nomeMulher} entrou na fase lútea (pré-menstrual). Compreensão extra, diálogo sereno e acolhimento fazem toda a diferença hoje. 💖`;
-    } else if (chaveFase === 'ovulatoria') {
-        mensagem = `✨ Aviso com carinho: A ${nomeMulher} está na fase ovulatória. Vitalidade, boa disposição e energia em alta! 🌸`;
-    } else {
-        mensagem = `🌿 Aviso com carinho: A ${nomeMulher} entrou na fase folicular. Criatividade e renovação de energia para o lar. 🌱`;
-    }
-
-    const hojeStr = Suiri.today();
-    const chaveAntiDuplicado = `suiri_aviso_ciclo_${usuarioId}_${chaveFase}_${hojeStr}`;
-    if (localStorage.getItem(chaveAntiDuplicado)) return;
-
-    let familiaId = null;
-    try {
-        const rawP = localStorage.getItem('suiri_perfil_ativo');
-        if (rawP) familiaId = JSON.parse(rawP).familia_id || null;
-    } catch (e) {}
-
-    try {
-        const payload = {
-            autor_id: usuarioId,
-            destinatario_id: destinatarioId,
-            mensagem: mensagem,
-            fixado: false,
-            familia_id: familiaId,
-            lido_por: []
-        };
-
-        const { error } = await supabase.from('recados_lar').insert([payload]);
-        if (!error) {
-            localStorage.setItem(chaveAntiDuplicado, 'true');
-        }
-    } catch (err) {
-        console.warn("Aviso no mural ignorado ou coluna pendente:", err);
-    }
-};
-
 // Edição explícita: um registro existente nunca é substituído ao cadastrar um novo.
 window.renderizarHistoricoCiclosEdicao = function() {
     const area = document.getElementById('historico-ciclos-edicao');
@@ -195,7 +104,6 @@ window.abrirModalRegistroCiclo = function() {
             inputMedia.value = Suiri.storage.getItem('suiri_ciclo_duracao_media_manual') || '28';
         }
 
-        window.carregarMembrosSeletorNotificacaoCiclo();
         window.renderizarHistoricoCiclosEdicao();
     }
 };
@@ -390,11 +298,6 @@ window.processarEExibirPrevisao = function() {
         elTxtFinal.textContent = diaAtualDoCiclo > mediaCiclo ? `Atraso` : `Dia ${mediaCiclo}`;
     }
 
-    // Sincroniza notificação opcional no mural caso a usuária tenha configurado familiar
-    if (typeof window.enviarNotificacaoCicloParaMural === 'function') {
-        window.enviarNotificacaoCicloParaMural(faseTexto, chaveFase);
-    }
-
     // Renderiza o Roteiro em Linha dos 4 Estágios com a Previsão de Chegada
     window.renderizarRoteiroEstagiosCiclo(diaAtualDoCiclo, mediaCiclo, duracaoSangramento, true);
 };
@@ -520,91 +423,11 @@ window.renderizarRoteiroEstagiosCiclo = function(diaAtual, mediaCiclo, duracaoSa
         }
     }
 
-    // Atualiza Painel Biológico: Fertilidade, Libido e Energia
-    const badgeFert = document.getElementById('badge-bio-fertilidade');
-    const subFert = document.getElementById('sub-bio-fertilidade');
-    const badgeLib = document.getElementById('badge-bio-libido');
-    const subLib = document.getElementById('sub-bio-libido');
-    const badgeEnergia = document.getElementById('badge-bio-energia');
-    const subEnergia = document.getElementById('sub-bio-energia');
-
-    let dadosBio = {
-        fert: "Mínima",
-        subFert: "Pouco propenso",
-        corFert: "#be185d",
-        lib: "Em recolhimento",
-        subLib: "Foco em carinho",
-        corLib: "#7c3aed",
-        energia: "Bateria Baixa",
-        subEnergia: "Repouso & Ninho",
-        corEnergia: "#ca8a04"
-    };
-
-    if (estagioAtual === 1) { // Menstrual
-        dadosBio = {
-            fert: "Muito Baixa",
-            subFert: "Improvável engravidar",
-            corFert: "#9d174d",
-            lib: "Introspectiva",
-            subLib: "Conforto & Aconchego",
-            corLib: "#6b21a8",
-            energia: "Bateria Baixa",
-            subEnergia: "Repouso & Descanso",
-            corEnergia: "#e11d48"
-        };
-    } else if (estagioAtual === 2) { // Folicular
-        dadosBio = {
-            fert: "Média-Baixa",
-            subFert: "Fertilidade subindo",
-            corFert: "#b45309",
-            lib: "Despertando",
-            subLib: "Energia em ascensão",
-            corLib: "#7c3aed",
-            energia: "Em Alta ⚡",
-            subEnergia: "Criatividade & Pique",
-            corEnergia: "#16a34a"
-        };
-    } else if (estagioAtual === 3) { // Ovulatória
-        dadosBio = {
-            fert: "PICO MÁXIMO",
-            subFert: "Altamente propensa",
-            corFert: "#e11d48",
-            lib: "Ápice & Fogo 🔥",
-            subLib: "Magnetismo no auge",
-            corLib: "#c026d3",
-            energia: "Radiante / 100%",
-            subEnergia: "Força & Vigor Total",
-            corEnergia: "#d97706"
-        };
-    } else { // Lútea
-        dadosBio = {
-            fert: "Infértil / Baixa",
-            subFert: "Pouco propensa",
-            corFert: "#64748b",
-            lib: "Calma & Suave",
-            subLib: "Afeto e conexão serena",
-            corLib: "#581c87",
-            energia: "Desacelerando",
-            subEnergia: "Pede pausas & calma",
-            corEnergia: "#64748b"
-        };
-    }
-
-    if (badgeFert) {
-        badgeFert.textContent = dadosBio.fert;
-        badgeFert.style.color = dadosBio.corFert;
-    }
-    if (subFert) subFert.textContent = dadosBio.subFert;
-    if (badgeLib) {
-        badgeLib.textContent = dadosBio.lib;
-        badgeLib.style.color = dadosBio.corLib;
-    }
-    if (subLib) subLib.textContent = dadosBio.subLib;
-    if (badgeEnergia) {
-        badgeEnergia.textContent = dadosBio.energia;
-        badgeEnergia.style.color = dadosBio.corEnergia;
-    }
-    if (subEnergia) subEnergia.textContent = dadosBio.subEnergia;
+    // Bem-estar individual: não inferir energia, fertilidade ou desejo pela fase.
+    const badgeEnergia=document.getElementById('badge-bio-energia');
+    const subEnergia=document.getElementById('sub-bio-energia');
+    if(badgeEnergia)badgeEnergia.textContent='Observe seu ritmo';
+    if(subEnergia)subEnergia.textContent='Disposição individual';
 
 };
 
@@ -625,7 +448,7 @@ window.abrirModalOrientacoesFase = function(topico = 'geral', estagioNum = null)
         window.estagioModalAtivoAtual = window.estagioCicloAtualDetectado || 1;
     }
 
-    window.topicoModalAtivoAtual = topico || 'geral';
+    window.topicoModalAtivoAtual = topico === 'energia' ? 'energia' : 'geral';
     window.renderizarConteudoModalOrientacoes();
     modal.classList.remove('oculto');
 };
@@ -641,7 +464,7 @@ window.trocarFaseModalOrientacoes = function(numFase) {
 };
 
 window.trocarTopicoModalOrientacoes = function(topico) {
-    window.topicoModalAtivoAtual = topico;
+    window.topicoModalAtivoAtual = topico === 'energia' ? 'energia' : 'geral';
     window.renderizarConteudoModalOrientacoes();
 };
 
@@ -675,7 +498,7 @@ window.renderizarConteudoModalOrientacoes = function() {
         }
     }
 
-    ['geral', 'fertilidade', 'libido', 'energia'].forEach(t => {
+    ['geral', 'energia'].forEach(t => {
         const btnTopico = document.getElementById(`btn-modal-topico-${t}`);
         if (!btnTopico) return;
         if (t === topico) {
@@ -703,7 +526,7 @@ window.renderizarConteudoModalOrientacoes = function() {
         `;
     }
 
-    const chavesCards = (topico === 'geral') ? ['fertilidade', 'libido', 'energia'] : [topico];
+    const chavesCards = (topico === 'geral') ? ['energia'] : [topico];
 
     chavesCards.forEach(chave => {
         const c = dados.cards[chave];
@@ -743,7 +566,6 @@ window.salvarCicloHistorico = async function() {
     const dataInicio = document.getElementById('input-data-inicio-ciclo')?.value;
     const duracao = Number(document.getElementById('input-duracao-sangramento')?.value);
     const media = Number(document.getElementById('input-duracao-media-ciclo')?.value);
-    const membro = document.getElementById('select-membro-notificar-ciclo')?.value || '';
     const avisar = (mensagem, tipo) => typeof window.mostrarToast === 'function' ? window.mostrarToast(mensagem, tipo) : alert(mensagem);
     if (!supabase || !usuarioId) return avisar('Sessão indisponível. Entre novamente.', 'erro');
     const hojeISO = [obterHoje().getFullYear(), String(obterHoje().getMonth()+1).padStart(2,'0'), String(obterHoje().getDate()).padStart(2,'0')].join('-');
@@ -766,7 +588,6 @@ window.salvarCicloHistorico = async function() {
         if (error) throw error;
         if (!data || data.length !== 1) throw new Error('O banco não confirmou a alteração. Confira permissões da tabela saude_ciclos.');
         Suiri.storage.setItem('suiri_ciclo_duracao_media_manual', String(media));
-        Suiri.storage.setItem('suiri_ciclo_notificar_membro_id', membro);
         await window.carregarDadosCicloMulher();
         window.novoRegistroCiclo();
         window.fecharModalRegistroCiclo();

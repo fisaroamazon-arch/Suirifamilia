@@ -27,13 +27,6 @@ window.configMetasFemininas = Suiri.parseJSON(Suiri.storage.getItem('suiri_metas
     "Desconexão Noturna (Zero Telas)"
 ];
 
-window.dadosRadarFeminilidade = Suiri.parseJSON(Suiri.storage.getItem('suiri_radar_fem')) || {
-    vitalidade: 3,
-    paz_mental: 3,
-    afeto_libido: 3,
-    ultima_relacao: null,
-    historico: []
-};
 
 window.dadosMidiaMulherAssistida = Suiri.parseJSON(Suiri.storage.getItem('suiri_midia_mulher_assistida')) || [];
 window.dadosMidiaMulherQueroVer = Suiri.parseJSON(Suiri.storage.getItem('suiri_midia_mulher_quero_ver')) || [];
@@ -198,32 +191,6 @@ window.ORIENTACOES_FASES_CICLO = {
         dias_ref: "Dias 1 a 5 do ciclo",
         resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
-            fertilidade: {
-                titulo: "Ciclo e fertilidade",
-                badge: "Estimativa",
-                sub: "Não é confirmação de ovulação",
-                cor: "#9d174d",
-                icone: "🍼",
-                fisiologia: "As datas são estimadas pelos registros. Não identificam dias seguros, não confirmam fertilidade e não devem orientar decisões contraceptivas.",
-                como_lidar: [
-                    "Registre as datas do ciclo para acompanhar seu histórico.",
-                    "Converse com um profissional de saúde para orientações sobre contracepção ou planejamento familiar.",
-                    "O Suíri não é um método contraceptivo."
-                ]
-            },
-            libido: {
-                titulo: "Libido e intimidade",
-                badge: "Individual",
-                sub: "Como você se sente?",
-                cor: "#6b21a8",
-                icone: "🔥",
-                fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
-                como_lidar: [
-                    "Faça registros de como se sente, se desejar.",
-                    "Respeite suas preferências e limites.",
-                    "Compartilhe informações somente quando quiser."
-                ]
-            },
             energia: {
                 titulo: "Energia e rotina",
                 badge: "Individual",
@@ -246,32 +213,6 @@ window.ORIENTACOES_FASES_CICLO = {
         dias_ref: "Dias 6 a 11 do ciclo",
         resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
-            fertilidade: {
-                titulo: "Ciclo e fertilidade",
-                badge: "Estimativa",
-                sub: "Não é confirmação de ovulação",
-                cor: "#b45309",
-                icone: "🍼",
-                fisiologia: "As datas são estimadas pelos registros. Não identificam dias seguros, não confirmam fertilidade e não devem orientar decisões contraceptivas.",
-                como_lidar: [
-                    "Registre as datas do ciclo para acompanhar seu histórico.",
-                    "Converse com um profissional de saúde para orientações sobre contracepção ou planejamento familiar.",
-                    "O Suíri não é um método contraceptivo."
-                ]
-            },
-            libido: {
-                titulo: "Libido e intimidade",
-                badge: "Individual",
-                sub: "Como você se sente?",
-                cor: "#7c3aed",
-                icone: "🔥",
-                fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
-                como_lidar: [
-                    "Faça registros de como se sente, se desejar.",
-                    "Respeite suas preferências e limites.",
-                    "Compartilhe informações somente quando quiser."
-                ]
-            },
             energia: {
                 titulo: "Energia e rotina",
                 badge: "Individual",
@@ -294,32 +235,6 @@ window.ORIENTACOES_FASES_CICLO = {
         dias_ref: "Dias 12 a 16 do ciclo",
         resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
-            fertilidade: {
-                titulo: "Ciclo e fertilidade",
-                badge: "Estimativa",
-                sub: "Não é confirmação de ovulação",
-                cor: "#e11d48",
-                icone: "🍼",
-                fisiologia: "As datas são estimadas pelos registros. Não identificam dias seguros, não confirmam fertilidade e não devem orientar decisões contraceptivas.",
-                como_lidar: [
-                    "Registre as datas do ciclo para acompanhar seu histórico.",
-                    "Converse com um profissional de saúde para orientações sobre contracepção ou planejamento familiar.",
-                    "O Suíri não é um método contraceptivo."
-                ]
-            },
-            libido: {
-                titulo: "Libido e intimidade",
-                badge: "Individual",
-                sub: "Como você se sente?",
-                cor: "#c026d3",
-                icone: "🔥",
-                fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
-                como_lidar: [
-                    "Faça registros de como se sente, se desejar.",
-                    "Respeite suas preferências e limites.",
-                    "Compartilhe informações somente quando quiser."
-                ]
-            },
             energia: {
                 titulo: "Energia e rotina",
                 badge: "Individual",
@@ -342,32 +257,6 @@ window.ORIENTACOES_FASES_CICLO = {
         dias_ref: "Dias 17 a 28 do ciclo",
         resumo_vibe: "Fase estimada pelo histórico informado. O ritmo e os sintomas são individuais.",
         cards: {
-            fertilidade: {
-                titulo: "Ciclo e fertilidade",
-                badge: "Estimativa",
-                sub: "Não é confirmação de ovulação",
-                cor: "#64748b",
-                icone: "🍼",
-                fisiologia: "As datas são estimadas pelos registros. Não identificam dias seguros, não confirmam fertilidade e não devem orientar decisões contraceptivas.",
-                como_lidar: [
-                    "Registre as datas do ciclo para acompanhar seu histórico.",
-                    "Converse com um profissional de saúde para orientações sobre contracepção ou planejamento familiar.",
-                    "O Suíri não é um método contraceptivo."
-                ]
-            },
-            libido: {
-                titulo: "Libido e intimidade",
-                badge: "Individual",
-                sub: "Como você se sente?",
-                cor: "#581c87",
-                icone: "🔥",
-                fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
-                como_lidar: [
-                    "Faça registros de como se sente, se desejar.",
-                    "Respeite suas preferências e limites.",
-                    "Compartilhe informações somente quando quiser."
-                ]
-            },
             energia: {
                 titulo: "Energia e rotina",
                 badge: "Individual",
@@ -463,8 +352,6 @@ window.abrirEspacoMulher = async function() {
     window.atualizarInspiracaoDiaria(false);
     window.sincronizarCheckboxesRituaisHoje();
     window.renderizarPainelEvolucaoSantuario();
-    window.renderizarHistoricoRadarFeminilidade();
-    window.renderizarGraficoETendenciasFeminilidade();
     window.atualizarVisualizacaoMidiaMulher();
     window.renderizarHistoricoQueroVerMulher();
     window.renderizarHistoricoAssistidosMulher();
@@ -474,7 +361,6 @@ window.abrirEspacoMulher = async function() {
         await window.carregarDadosCicloMulher();
         await window.carregarHistoricoSintomas();
         await window.carregarDiarioMulher();
-        await window.carregarRadarFeminilidadeNuvem();
     }
 };
 
@@ -569,38 +455,15 @@ window.renderizarEsqueletoEspacoMulher = function() {
                     </button>
                 </div>
 
-                <!-- PAINEL BIOLÓGICO: FERTILIDADE, LIBIDO & ENERGIA (INTERATIVO COM MODAL) -->
-                <div id="painel-biologico-estagio" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
-                    <!-- Card 1: Fertilidade / Gravidez -->
-                    <div onclick="window.abrirModalOrientacoesFase('fertilidade')" 
-                         style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:14px; padding:10px 8px; text-align:center; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;"
-                         title="Estimativa do ciclo; não usar como método contraceptivo">
-                        <span style="font-size:16px; display:block; margin-bottom:2px;">🍼</span>
-                        <span style="font-size:9.5px; font-weight:800; color:#9d174d; text-transform:uppercase; letter-spacing:0.3px; display:block;">Fertilidade</span>
-                        <strong id="badge-bio-fertilidade" style="font-size:11px; font-weight:800; color:#be185d; display:block; margin-top:3px; line-height:1.2;">Mínima</strong>
-                        <span id="sub-bio-fertilidade" style="font-size:9px; color:#9d174d; display:block; margin-top:2px;">Pouco propenso</span>
-                        <span style="font-size:8.5px; color:#be185d; font-weight:700; display:block; margin-top:5px; text-decoration:underline;">Ver dicas ↗</span>
-                    </div>
-
-                    <!-- Card 2: Libido / Magnetismo -->
-                    <div onclick="window.abrirModalOrientacoesFase('libido')" 
-                         style="background:#faf5ff; border:1px solid #e9d5ff; border-radius:14px; padding:10px 8px; text-align:center; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;"
-                         title="Toque para ver orientações de libido e intimidade">
-                        <span style="font-size:16px; display:block; margin-bottom:2px;">🔥</span>
-                        <span style="font-size:9.5px; font-weight:800; color:#6b21a8; text-transform:uppercase; letter-spacing:0.3px; display:block;">Libido</span>
-                        <strong id="badge-bio-libido" style="font-size:11px; font-weight:800; color:#7c3aed; display:block; margin-top:3px; line-height:1.2;">Em recolhimento</strong>
-                        <span id="sub-bio-libido" style="font-size:9px; color:#6b21a8; display:block; margin-top:2px;">Foco em carinho</span>
-                        <span style="font-size:8.5px; color:#7c3aed; font-weight:700; display:block; margin-top:5px; text-decoration:underline;">Ver dicas ↗</span>
-                    </div>
-
-                    <!-- Card 3: Energia & Vitalidade -->
+                <div id="painel-biologico-estagio" style="display:grid;grid-template-columns:1fr;gap:8px;">
+                    <!-- Energia e rotina -->
                     <div onclick="window.abrirModalOrientacoesFase('energia')" 
                          style="background:#fefce8; border:1px solid #fef08a; border-radius:14px; padding:10px 8px; text-align:center; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease;"
                          title="Toque para ver orientações de energia e disposição">
                         <span style="font-size:16px; display:block; margin-bottom:2px;">⚡</span>
                         <span style="font-size:9.5px; font-weight:800; color:#854d0e; text-transform:uppercase; letter-spacing:0.3px; display:block;">Energia</span>
-                        <strong id="badge-bio-energia" style="font-size:11px; font-weight:800; color:#a16207; display:block; margin-top:3px; line-height:1.2;">Bateria Baixa</strong>
-                        <span id="sub-bio-energia" style="font-size:9px; color:#854d0e; display:block; margin-top:2px;">Repouso & Ninho</span>
+                        <strong id="badge-bio-energia" style="font-size:11px; font-weight:800; color:#a16207; display:block; margin-top:3px; line-height:1.2;">Observe seu ritmo</strong>
+                        <span id="sub-bio-energia" style="font-size:9px; color:#854d0e; display:block; margin-top:2px;">Disposição individual</span>
                         <span style="font-size:8.5px; color:#a16207; font-weight:700; display:block; margin-top:5px; text-decoration:underline;">Ver dicas ↗</span>
                     </div>
                 </div>
@@ -827,103 +690,6 @@ window.renderizarEsqueletoEspacoMulher = function() {
                     </div>
                     <div id="bloco-historico-rituais" class="oculto" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
-                </div>
-            </div>
-
-            <!-- 5. RADAR DE FEMINILIDADE -->
-            <div class="cartao-geral" style="background:#ffffff; border:1.5px solid #d8b4fe; border-left:4px solid #7c3aed; margin-top:14px; padding:16px 18px; border-radius:20px; box-shadow:0 6px 16px rgba(88,28,135,0.04);">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/love.svg';" alt="Radar de Feminilidade" style="width:32px; height:32px; object-fit:contain;">
-                        <div>
-                            <strong style="font-size:13.5px; color:#3b0764; font-weight:800; display:block;">Radar de Feminilidade</strong>
-                            <span style="font-size:11px; color:#6b21a8; font-weight:600;">Um espaço para demonstrar suas sensações e emoções.</span>
-                        </div>
-                    </div>
-                </div>
-                <button type="button" id="btn-toggle-radar-bloco" class="botao-painel-pessoal" aria-expanded="false" aria-controls="bloco-corpo-radar-retratil" onclick="window.alternarSecaoRadarFeminilidade()">Como foi sua última experiência amorosa?</button>
-
-                <!-- CORPO RETRÁTIL DO RADAR DE FEMINILIDADE -->
-                <div id="bloco-corpo-radar-retratil" class="oculto corpo-painel-pessoal" style="margin-top:12px; border-top:1.5px solid #d8b4fe; padding-top:10px;">
-                    <div style="margin-bottom:12px;">
-                        <label style="font-size:11px; font-weight:800; color:#581c87; display:block; margin-bottom:4px;">Última Conexão Íntima a Dois:</label>
-                        <input type="date" id="slider-data-relacao-fem" style="width:100%; box-sizing:border-box; padding:8px 12px; border-radius:12px; border:1px solid #d8b4fe; font-size:12px; background:#faf5ff; color:#3b0764; outline:none; font-weight:600;">
-                    </div>
-
-                    <!-- Slider 1: Vitalidade & Brilho -->
-                    <div style="padding:8px 0; border-bottom:1px solid #d8b4fe;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                            <span style="font-size:11.5px; font-weight:800; color:#3b0764; display:flex; align-items:center; gap:6px;">
-                                <img src="assets/icons-modern/icone-energia.svg" alt="Vitalidade" style="width:16px; height:16px; object-fit:contain;">
-                                Vitalidade & Brilho:
-                            </span>
-                            <strong id="badge-vitalidade-valor" style="font-size:10.5px; color:#581c87; background:#ede9fe; padding:2px 8px; border-radius:6px;">Equilíbrio / Estável</strong>
-                        </div>
-                        <input type="range" id="range-vitalidade-fem" min="1" max="5" value="3" step="0.01" style="width:100%; accent-color:#7c3aed; cursor:pointer;" oninput="window.atualizarRotuloSliderFeminilidade('vitalidade')">
-                    </div>
-
-                    <!-- Slider 2: Paz Mental & Carga Emocional -->
-                    <div style="padding:8px 0; border-bottom:1px solid #d8b4fe;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                            <span style="font-size:11.5px; font-weight:800; color:#3b0764; display:flex; align-items:center; gap:6px;">
-                                <img src="assets/icons-modern/icone-estresse.svg" alt="Paz Mental" style="width:16px; height:16px; object-fit:contain;">
-                                Paz Mental & Leveza:
-                            </span>
-                            <strong id="badge-pazmental-valor" style="font-size:10.5px; color:#7e22ce; background:#ede9fe; padding:2px 8px; border-radius:6px;">Serena / Em Paz</strong>
-                        </div>
-                        <input type="range" id="range-pazmental-fem" min="1" max="5" value="3" step="0.01" style="width:100%; accent-color:#a855f7; cursor:pointer;" oninput="window.atualizarRotuloSliderFeminilidade('paz_mental')">
-                    </div>
-
-                    <!-- Slider 3: Afeto & Libido / Conexão -->
-                    <div style="padding:8px 0; margin-bottom:10px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                            <span style="font-size:11.5px; font-weight:800; color:#3b0764; display:flex; align-items:center; gap:6px;">
-                                <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/icone-fogo.svg';" alt="Afeto" style="width:16px; height:16px; object-fit:contain;">
-                                Afeto & Magnetismo:
-                            </span>
-                            <strong id="badge-afeto-valor" style="font-size:10.5px; color:#9333ea; background:#ede9fe; padding:2px 8px; border-radius:6px;">Conexão Serena</strong>
-                        </div>
-                        <input type="range" id="range-afeto-fem" min="1" max="5" value="3" step="0.01" style="width:100%; accent-color:#9333ea; cursor:pointer;" oninput="window.atualizarRotuloSliderFeminilidade('afeto_libido')">
-                    </div>
-
-                    <div style="text-align:right; margin-bottom:12px;">
-                        <button type="button" class="btn-principal" style="padding:8px 20px; font-size:12px; border-radius:12px; background:linear-gradient(135deg, #7c3aed 0%, #581c87 100%); color:#fff; border:none; font-weight:800; cursor:pointer;" onclick="window.salvarRadarFeminilidadeCompleto()">Registar</button>
-                    </div>
-
-                    <!-- DIAGNÓSTICO E CURVAS TEMPORAIS (SVG) -->
-                    <div style="border-top:1.5px solid #d8b4fe; padding-top:10px; margin-bottom:10px;">
-                        <div class="titulo-grafico-diario">
-                            <span style="font-size:11px; font-weight:800; color:#581c87;">Últimos 30 dias · escala de 1 a 5</span>
-                            <div class="legenda-grafico-diario">
-                                <span style="--cor-curva:#7c3aed">Vitalidade</span>
-                                <span style="--cor-curva:#e11d48">Tensão emocional</span>
-                                <span style="--cor-curva:#0f766e">Afeto e magnetismo</span>
-                            </div>
-                        </div>
-                        <div id="container-grafico-svg-mulher"></div>
-                    </div>
-
-                    <!-- Comparativo de Semanas Integrado -->
-                    <div id="bloco-comparativo-semanas-mulher" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;"></div>
-
-                    <!-- Insight de Tendências -->
-                    <div id="texto-insight-tendencia-mulher" style="font-size:11.5px; color:#3b0764; line-height:1.45; font-weight:600; padding:8px 10px; border-left:3px solid #7c3aed; margin-bottom:12px;">
-                        Registe as suas avaliações diárias para identificar tendências biológicas e padrões emocionais.
-                    </div>
-
-                    <!-- Histórico Confidencial Retrátil do Radar -->
-                    <div style="border-top:1.5px solid #d8b4fe; padding-top:8px;">
-                        <div onclick="window.alternarRetratilGenerico('bloco-historico-radar-fem', 'seta-hist-radar-fem')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; padding:6px 2px;">
-                            <span style="font-size:11.5px; font-weight:800; color:#581c87; display:inline-flex; align-items:center; gap:6px;">
-                                <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/love.svg';" alt="Love" style="width:14px; height:14px; object-fit:contain;">
-                                Histórico do Radar (<span id="contador-historico-radar-fem">0</span>)
-                            </span>
-                            <span id="seta-hist-radar-fem" style="font-size:11px; color:#7c3aed; transition:transform 0.2s ease;">▼</span>
-                        </div>
-                        <div id="bloco-historico-radar-fem" class="oculto" style="margin-top:6px; display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
-                            <div id="lista-historico-radar-fem" style="display:flex; flex-direction:column; gap:6px;"></div>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -1218,13 +984,7 @@ window.renderizarEsqueletoEspacoMulher = function() {
                         </div>
                     </div>
 
-                    <div>
-                        <label style="font-size:11px; font-weight:800; color:#7c3aed; margin-bottom:4px; display:block;">📢 Notificar membro no Mural da Casa:</label>
-                        <select id="select-membro-notificar-ciclo" style="border-radius:12px; width:100%; box-sizing:border-box; padding:10px; border:1.5px solid #d8b4fe; background:#faf5ff; font-weight:700; color:#3b0764; outline:none; font-size:12px;">
-                            <option value="">🔒 Apenas para mim (Privado)</option>
-                        </select>
-                        <span style="font-size:10px; color:#6b21a8; display:block; margin-top:2px; line-height:1.3;">O familiar escolhido receberá um aviso gentil no mural quando a fase do seu ciclo mudar.</span>
-                    </div>
+                    <p class="suiri-hint">Seu registro de ciclo é pessoal e não é enviado automaticamente ao mural.</p>
                 </div>
                 <div id="historico-ciclos-edicao" style="margin-top:12px; max-height:170px; overflow-y:auto;"></div>
                 <div style="display:flex; gap:8px; margin-top:16px;">
@@ -1262,8 +1022,6 @@ window.renderizarEsqueletoEspacoMulher = function() {
                 <!-- Filtro de Tópicos (Pílulas Rápidas) -->
                 <div style="display:flex; gap:5px; margin-bottom:12px; overflow-x:auto; padding-bottom:2px;">
                     <button type="button" id="btn-modal-topico-geral" onclick="window.trocarTopicoModalOrientacoes('geral')" style="padding:5px 10px; border-radius:20px; font-size:11px; font-weight:800; border:none; cursor:pointer; background:#7c3aed; color:#fff; white-space:nowrap;">✨ Visão Geral</button>
-                    <button type="button" id="btn-modal-topico-fertilidade" onclick="window.trocarTopicoModalOrientacoes('fertilidade')" style="padding:5px 10px; border-radius:20px; font-size:11px; font-weight:800; border:1px solid #d8b4fe; cursor:pointer; background:#ffffff; color:#581c87; white-space:nowrap;">🍼 Fertilidade</button>
-                    <button type="button" id="btn-modal-topico-libido" onclick="window.trocarTopicoModalOrientacoes('libido')" style="padding:5px 10px; border-radius:20px; font-size:11px; font-weight:800; border:1px solid #d8b4fe; cursor:pointer; background:#ffffff; color:#581c87; white-space:nowrap;">🔥 Libido</button>
                     <button type="button" id="btn-modal-topico-energia" onclick="window.trocarTopicoModalOrientacoes('energia')" style="padding:5px 10px; border-radius:20px; font-size:11px; font-weight:800; border:1px solid #d8b4fe; cursor:pointer; background:#ffffff; color:#581c87; white-space:nowrap;">⚡ Energia</button>
                 </div>
 

@@ -268,10 +268,10 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
  await test('quatro fases exibem inverno, primavera, verão e outono e selecionam a fase correta',()=>{
   const seasons=['Inverno','Primavera','Verão','Outono'];
   for(let i=1;i<=4;i++){const legend=doc.getElementById('marco-estagio-'+i);assert(legend.querySelector('.season-symbol svg'));assert(legend.getAttribute('aria-label').includes(seasons[i-1]));legend.click();const modal=doc.getElementById('modal-orientacoes-estagio-fase');assert(!modal.classList.contains('oculto'));assert(modal.querySelector('.fase-sheet.suiri-sheet'));assert(modal.querySelector('.sheet-drag-handle'));const btn=doc.getElementById('btn-modal-fase-'+i);assert(btn.querySelector('svg'));assert.equal(btn.getAttribute('aria-pressed'),'true');assert(btn.getAttribute('aria-label').includes(seasons[i-1]));assert(doc.getElementById('modal-fase-emoji').querySelector('svg'));}
-  doc.getElementById('btn-modal-topico-fertilidade').click();assert.equal(doc.getElementById('btn-modal-topico-fertilidade').getAttribute('aria-pressed'),'true');assert.equal(doc.getElementById('btn-modal-topico-geral').getAttribute('aria-pressed'),'false');
+  doc.getElementById('btn-modal-topico-energia').click();assert.equal(doc.getElementById('btn-modal-topico-energia').getAttribute('aria-pressed'),'true');assert.equal(doc.getElementById('btn-modal-topico-geral').getAttribute('aria-pressed'),'false');
  });
  await test('painel das fases fecha por gesto e mantém abas e rodapé na estrutura',()=>{
-  const modal=doc.getElementById('modal-orientacoes-estagio-fase'),handle=modal.querySelector('.sheet-drag-handle');assert.equal(modal.querySelector('.phase-tabs').children.length,4);assert.equal(modal.querySelector('.phase-topics').children.length,4);assert(modal.querySelector('#modal-conteudo-orientacoes-corpo'));assert.equal(modal.firstElementChild.lastElementChild.querySelector('button').textContent,'Entendido');handle.dispatchEvent(new a.MouseEvent('pointerdown',{bubbles:true,clientX:20,clientY:30}));handle.dispatchEvent(new a.MouseEvent('pointerup',{bubbles:true,clientX:20,clientY:140}));assert(modal.classList.contains('oculto'));
+  const modal=doc.getElementById('modal-orientacoes-estagio-fase'),handle=modal.querySelector('.sheet-drag-handle');assert.equal(modal.querySelector('.phase-tabs').children.length,4);assert.equal(modal.querySelector('.phase-topics').children.length,2);assert(modal.querySelector('#modal-conteudo-orientacoes-corpo'));assert.equal(modal.firstElementChild.lastElementChild.querySelector('button').textContent,'Entendido');handle.dispatchEvent(new a.MouseEvent('pointerdown',{bubbles:true,clientX:20,clientY:30}));handle.dispatchEvent(new a.MouseEvent('pointerup',{bubbles:true,clientX:20,clientY:140}));assert(modal.classList.contains('oculto'));
  });
  await test('modo foco preservado e vídeo usa somente sequência de quadros originais',()=>{
   a.escolherModoMulherSuiri('foco');assert.equal(doc.documentElement.dataset.womenMode,'foco');assert.equal(doc.querySelector('meta[name="theme-color"]').content,'#000000');a.escolherModoMulherSuiri('normal');assert.equal(doc.documentElement.dataset.womenMode,'normal');assert(doc.querySelector('#video-cenario-fundo source').src.includes('flores-ida-volta-original.mp4'));
@@ -322,8 +322,8 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   assert.equal(estado.querySelectorAll('circle').length,4);
   assert.match(estado.textContent,/1 de 30 dias com registro/);
  });
- await test('metas, disposição e radar abrem e recolhem nos dois espaços',()=>{
-  const titulos=['Metas','Como esteve sua disposição hoje?','Como foi sua última experiência amorosa?'];
+ await test('metas e disposição abrem e recolhem nos dois espaços',()=>{
+  const titulos=['Metas','Como esteve sua disposição hoje?'];
   for(const document of [md,doc]){
    const buttons=[...document.querySelectorAll('.botao-painel-pessoal')];
    assert.deepEqual(buttons.map(button=>button.textContent.trim()).sort(), [...titulos].sort());
@@ -339,32 +339,22 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
    }
   }
  });
- await test('radares registram as três respostas, inclusive o primeiro ponto, e conectam datas distintas',()=>{
-  for(const [page,container,render,state,fields,label] of [
-    [m,'container-grafico-svg-radar','renderizarGraficoETendenciasRadar','dadosRadarIntimo',{libido:2,realizacao:5,parceira:9},'Parceira'],
-    [a,'container-grafico-svg-mulher','renderizarGraficoETendenciasFeminilidade','dadosRadarFeminilidade',{vitalidade:2,paz_mental:5,afeto_libido:1},'Afeto e magnetismo']
-   ]){
-    const hist=[{data:page.Suiri.today(),...fields}];
-    page[state].historico=hist;
-    page[render]();
-    const chart=page.document.getElementById(container);
-    assert.equal(chart.querySelectorAll('circle').length,3);
-    assert.equal(chart.querySelectorAll('polyline').length,0);
-    assert(chart.querySelector('svg').textContent.includes(label));
-    hist.push({data:page.Suiri.shiftDay(page.Suiri.today(),-4),...fields});
-    page[render]();
-    assert.equal(chart.querySelectorAll('circle').length,6);
-    assert.equal(chart.querySelectorAll('polyline').length,3);
-   }
+ await test('radares íntimos e indicadores de fertilidade e libido não estão disponíveis',()=>{
+  assert(!md.getElementById('painel-radar-homem'));
+  assert(!doc.getElementById('bloco-corpo-radar-retratil'));
+  assert(!doc.getElementById('badge-bio-fertilidade'));
+  assert(!doc.getElementById('badge-bio-libido'));
+  assert.equal(typeof m.salvarRadarIntimoCompleto,'undefined');
+  assert.equal(typeof a.salvarRadarFeminilidadeCompleto,'undefined');
  });
  await test('atalhos masculinos apontam para os cartões corretos e mantêm a seleção do estilo',()=>{
   const nav=md.querySelector('.navegacao-espacos');
   const itens=[...nav.querySelectorAll('a')];
-  assert.equal(itens.length,8);
+  assert.equal(itens.length,7);
   assert.equal(itens[1].getAttribute('href'),'#cartao-forja');
   assert.equal(itens[2].getAttribute('href'),'#cartao-estado-diario');
   assert.match(md.querySelector(itens[3].getAttribute('href')).textContent,/Arsenal de Calistenia/);
-  assert.match(md.querySelector(itens[7].getAttribute('href')).textContent,/Garagem/);
+  assert.match(md.querySelector(itens[6].getAttribute('href')).textContent,/Garagem/);
   itens[2].click();
   assert.equal(itens[2].getAttribute('aria-current'),'location');
   m.escolherEstiloMasculino('estoico');
