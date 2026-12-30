@@ -469,7 +469,7 @@ window.abrirEspacoMulher = async function() {
         await window.carregarDadosCicloMulher();
         await window.carregarHistoricoSintomas();
         await window.carregarDiarioMulher();
-        await window.carregarRadarFeminilidadeNuvem();
+        await window.preencherRadarLocal();
     }
 };
 
@@ -627,7 +627,7 @@ window.renderizarEsqueletoEspacoMulher = function() {
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
                     <div>
                         <h4 style="font-size:14px; font-weight:900; color:#3b0764; margin:0;">Como se sente hoje</h4>
-                        <span style="font-size:11.5px; color:#6b21a8; font-weight:600; display:block; margin-top:2px;">Um espaço para demonstrar suas sensações e emoções.</span>
+                        <span style="font-size:11.5px; color:#6b21a8; font-weight:600; display:block; margin-top:2px;">Histórico só neste aparelho, no seu perfil. Se limpar os dados do app, os registros serão apagados.</span>
                     </div>
                 </div>
                 <button type="button" id="btn-toggle-sintomas-bloco" class="botao-painel-pessoal" aria-expanded="false" aria-controls="bloco-corpo-sintomas-retratil" onclick="window.alternarSecaoComoSeSenteHoje()">Como esteve sua disposição hoje?</button>
@@ -804,7 +804,7 @@ window.renderizarEsqueletoEspacoMulher = function() {
                         <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/love.svg';" alt="Radar de Feminilidade" style="width:32px; height:32px; object-fit:contain;">
                         <div>
                             <strong style="font-size:13.5px; color:#3b0764; font-weight:800; display:block;">Radar de Feminilidade</strong>
-                            <span style="font-size:11px; color:#6b21a8; font-weight:600;">Um espaço para demonstrar suas sensações e emoções.</span>
+                            <span style="font-size:11px; color:#6b21a8; font-weight:600;">Histórico só neste aparelho, no seu perfil. Se limpar os dados do app, os registros serão apagados.</span>
                         </div>
                     </div>
                 </div>

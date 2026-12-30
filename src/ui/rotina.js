@@ -250,6 +250,7 @@
         const nav=raiz.querySelector('.navegacao-espacos');
         if(!fem&&!nav)return;
         if(fem && byId('topo-flora')){
+            window.preencherRadarLocal?.();
             const topo=byId('topo-flora');
             const title=fem.querySelector('.cabecalho-espaco-pessoal');
             const actions=fem.querySelector('.atalhos-mulher-compactos');

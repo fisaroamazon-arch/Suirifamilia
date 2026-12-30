@@ -20,7 +20,7 @@ const wait=()=>page.waitForTimeout(480);
 const check=require('node:assert/strict');
 await page.goto('https://suiri.test/mulher.html',{waitUntil:'domcontentloaded'});
 await page.evaluate(()=>window.suiriSessaoPronta);await wait();
-await page.evaluate(async()=>{await window.abrirEspacoMulher();await window.carregarDadosCicloMulher()});
+await page.evaluate(async()=>{await window.carregarDadosCicloMulher()});
 page.setDefaultTimeout(5000);
 async function snap(name){
  await wait();await page.screenshot({path:out+'/'+name+'.png',animations:'disabled'});
@@ -36,7 +36,7 @@ await page.setViewportSize({width:390,height:850});
 await page.locator('#aro-ciclo').click();await snap('ciclo');
 await page.evaluate(()=>window.Suiri.fecharJanelaAtual());
 await page.locator('[data-med-open=anticoncepcional]').click();await snap('agenda');
-await page.keyboard.press('Escape');await page.evaluate(()=>window.Suiri.fecharJanelaAtual());
+await page.evaluate(()=>document.getElementById('medicamentos-dialog')?.close());
 await page.locator('#btn-toggle-radar-bloco').click();
 await page.locator('#bloco-corpo-radar-retratil').evaluate(e=>e.scrollIntoView({block:'center'}));await snap('radar');
 await browser.close()})().catch(e=>{console.log(e);process.exit(1)})

@@ -123,24 +123,9 @@ window.salvarRadarFeminilidadeCompleto = async function() {
     window.alternarSecaoRadarFeminilidade(false);
 
     if (typeof window.mostrarToast === 'function') {
-        window.mostrarToast("Radar de Feminilidade guardado com sucesso!", "sucesso");
+        window.mostrarToast("Radar salvo neste aparelho.", "sucesso");
     }
 
-    const supabase = obterClienteSupabaseSeguro();
-    const usuarioId = obterUsuarioIdSeguro();
-    if (supabase && usuarioId) {
-        try {
-            const {error}=await supabase.from('espaco_fem_radar').upsert({
-                usuario_id: usuarioId,
-                data_registro: hojeStr,
-                ultima_relacao: dtRelacao,
-                vitalidade: vVit,
-                paz_mental: vPaz,
-                afeto_libido: vAfeto
-            }, { onConflict: 'usuario_id,data_registro' });
-            if(error)throw error;
-        } catch (e) {window.mostrarToast?.('Radar salvo apenas neste aparelho.','info');}
-    }
 };
 
 window.renderizarHistoricoRadarFeminilidade = function() {
@@ -185,32 +170,21 @@ window.renderizarHistoricoRadarFeminilidade = function() {
 
 window.removerItemHistoricoRadarFeminilidade = function(id) {
     if (!window.dadosRadarFeminilidade.historico) return;
-    window.dadosRadarFeminilidade.historico = window.dadosRadarFeminilidade.historico.filter(r => r.id !== id);
+    const atual=window.dadosRadarFeminilidade;
+    atual.historico=atual.historico.filter(r=>r.id!==id);
+    const topo=atual.historico[0];
+    for(const campo of ['vitalidade','paz_mental','afeto_libido'])atual[campo]=topo?.[campo]||3;
+    atual.ultima_relacao=topo?.ultima_relacao||null;
+    window.preencherRadarLocal();
     Suiri.storage.setItem('suiri_radar_fem', JSON.stringify(window.dadosRadarFeminilidade));
     window.renderizarHistoricoRadarFeminilidade();
     window.renderizarGraficoETendenciasFeminilidade();
 };
 
-window.carregarRadarFeminilidadeNuvem = async function() {
-    const supabase = obterClienteSupabaseSeguro();
-    const usuarioId = obterUsuarioIdSeguro();
-    if (!supabase || !usuarioId) return;
-
-    try {
-        const { data } = await supabase
-            .from('espaco_fem_radar')
-            .select('*')
-            .eq('usuario_id', usuarioId)
-            .order('data_registro', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
-        if (data && obterUsuarioIdSeguro()===usuarioId) {
-            window.dadosRadarFeminilidade.ultima_relacao = data.ultima_relacao;
-            window.dadosRadarFeminilidade.vitalidade = data.vitalidade > 5 ? Math.round(data.vitalidade / 2) : (data.vitalidade || 3);
-            window.dadosRadarFeminilidade.paz_mental = data.paz_mental > 5 ? Math.round(data.paz_mental / 2) : (data.paz_mental || 3);
-            window.dadosRadarFeminilidade.afeto_libido = data.afeto_libido > 5 ? Math.round(data.afeto_libido / 2) : (data.afeto_libido || 3);
-
+// Os registros do Radar pertencem ao perfil neste aparelho.
+window.preencherRadarLocal = function(){
+    const data=window.dadosRadarFeminilidade;
+    if(!data)return;
             const inDt = document.getElementById('slider-data-relacao-fem');
             const rngVit = document.getElementById('range-vitalidade-fem');
             const rngPaz = document.getElementById('range-pazmental-fem');
@@ -225,8 +199,6 @@ window.carregarRadarFeminilidadeNuvem = async function() {
             window.atualizarRotuloSliderFeminilidade('paz_mental');
             window.atualizarRotuloSliderFeminilidade('afeto_libido');
             window.renderizarGraficoETendenciasFeminilidade();
-        }
-    } catch (e) {}
 };
 
 // Renderização dos Gráficos SVG & Tendências do Radar

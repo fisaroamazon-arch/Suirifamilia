@@ -100,7 +100,7 @@ public final class MainActivity extends Activity {
         recursosAndroid += " SuiriConta/1 SuiriGoogle/1 SuiriPush/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
-        recursosAndroid += " SuiriPlay/1 SuiriRotinaNativa/1 SuiriFamiliaMedicamentos/1 SuiriInterfaceLocal/1 SuiriInterfaceLocal/1";
+        recursosAndroid += " SuiriPlay/1 SuiriRotinaNativa/1 SuiriFamiliaMedicamentos/1 SuiriInterfaceLocal/1 SuiriInterfaceLocal/1 SuiriInterfaceLocal/1 SuiriInterfaceLocal/1";
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + recursosAndroid);
         final android.content.res.AssetManager appAssets = getApplicationContext().getAssets();
         // Também atende a primeira navegação após atualizar uma instalação com cache antigo.
