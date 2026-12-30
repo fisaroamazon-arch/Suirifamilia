@@ -4,6 +4,7 @@ let mock=fs.readFileSync('tests/dom.cjs','utf8').split(' w.__user=')[1].split(' 
 let seed=`(()=>{const w=window,uid="${uid}",fam="${fam}",logged=true;w.__calls=[];w.__user=${mock}
 const date=(n)=>{let d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
 const row=(x,i)=>({id:crypto.randomUUID(),familia_id:fam,membro_id:uid,usuario_id:uid,...x});
+w.__tables.itens_mercado=['Arroz','Feijão','Café','Leite','Banana'].map((nome_item,i)=>row({nome_item,quantidade:1,valor_unitario:0,valor_total:0,comprado:false,no_carrinho:false,status:'pendente',criado_em:date(-1),criado_por:uid,segmento_categoria:'Mercado',suiri_finalizada:false}));
 w.__tables.saude_ciclos=[-14,-44,-74].map(n=>row({data_inicio:date(n),duracao_media:30,duracao_menstruacao:5}));
 w.__tables.missoes=['Organizar a despensa','Varrer a cozinha','Ler um capítulo','Planejar a semana','Organizar a mochila'].map((titulo,i)=>row({titulo,escopo:i<2?'casa':'individual',status:'pendente',prioridade:i%3+1,recorrencia_tipo:'nenhuma',xp:25,pontos:25,responsavel_id:uid,criado_em:date(-1)}));
 w.__tables.compromissos_familia=[row({data_evento:date(0),titulo:'Planejar a semana',horario_inicio:'18:00'})];
@@ -11,7 +12,7 @@ w.__tables.agenda_financeira=[row({descricao:'Internet',valor:109.90,tipo_evento
 w.__demoTransactions=[['entrada','Salário',3500],['saida','Mercado',620],['saida','Casa',350],['saida','Transporte',220],['saida','Saúde',150],['saida','Lazer',110]].map(([tipo,categoria,valor],i)=>row({tipo,categoria,valor,descricao:categoria,data_transacao:date(-i),criado_em:date(-i),escopo:'casa'}));
 Object.defineProperty(w,'__demo', {value:true});})();`;
 (async()=>{let browser=await chromium.launch({args:['--no-sandbox']});
-let page=await browser.newPage({viewport:{width:390,height:740},deviceScaleFactor:3,isMobile:true,hasTouch:true,serviceWorkers:'block'});
+let page=await browser.newPage({viewport:{width:396,height:704},locale:"pt-BR",deviceScaleFactor:3,isMobile:true,hasTouch:true,serviceWorkers:'block'});
 page.on('pageerror',e=>console.log('ERR',e.message));
 await page.route('**/*',async r=>{let u=new URL(r.request().url());if(u.origin!=='https://suiri.test')return r.abort();if(u.pathname.includes('/vendor/supabase-'))return r.fulfill({contentType:'text/javascript',body:seed});let f=path.resolve('.'+u.pathname);if(!f.startsWith(process.cwd()+'/')||!fs.existsSync(f))return r.abort();return r.fulfill({path:f})});
 await page.addInitScript(()=>{localStorage.setItem('suiri:v72:apoio:10000000-0000-4000-8000-000000000001',Date.now());localStorage.setItem('suiri:pense:v73:10000000-0000-4000-8000-000000000001',new Date().toISOString().slice(0,10))});
