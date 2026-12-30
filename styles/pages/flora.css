@@ -1,0 +1,79 @@
+/* Espaço Mulher • tons do Suíri e progressão proporcional ao ciclo */
+html.j-feminino {
+ --fl-bg:#fff8f5;--fl-paper:#fffdfb;--fl-ink:#382138;--fl-muted:#715565;--fl-line:#ebd7df;
+ --fl-a:#ffe2de;--fl-b:#ede6ff;--fl-tint:#fcebf2;--fl-accent:#973855;
+ --fl-stroke:#ce4678;--fl-sky:#8173d7;--fl-track:#eedfe7;--fl-teal:#c9f5ed;
+}
+html.j-feminino:is([data-theme=dark],[data-women-mode=foco]) {
+ --fl-bg:#191324;--fl-paper:#2c2139;--fl-ink:#fff7f9;--fl-muted:#e5cfe4;--fl-line:#52405d;
+ --fl-a:#522d45;--fl-b:#382d5f;--fl-tint:#392540;--fl-accent:#ffbccb;
+ --fl-stroke:#ff89b4;--fl-sky:#b6a7ff;--fl-track:#5a4565;--fl-teal:#224549;
+}
+html.j-feminino[data-theme] body:has(.container-mulher) {
+ background:radial-gradient(95% 540px at 98% 0,var(--fl-b),transparent),linear-gradient(165deg,var(--fl-tint),var(--fl-bg) 50%) fixed!important;
+ color:var(--fl-ink)!important
+}
+html.j-feminino body .container-mulher{max-width:670px!important;margin-inline:auto!important;padding-inline:clamp(12px,4vw,22px)!important;box-sizing:border-box}
+html.j-feminino body #barra-topo-player-mulher {margin:0 0 12px!important;gap:6px!important}
+html.j-feminino body #barra-topo-player-mulher button{min-height:42px!important}
+html.j-feminino body #topo-flora .cabecalho-espaco-pessoal{
+ display:flex!important;align-items:center!important;background:transparent!important;padding:4px 0 16px!important;margin:0!important;
+ border:0!important;box-shadow:none!important;gap:13px!important;text-align:left!important
+}
+html.j-feminino body #topo-flora .cabecalho-espaco-pessoal:after{display:none!important}
+#topo-flora .cabecalho-espaco-pessoal>div:first-child,#topo-flora .avatar-espaco-pessoal{width:52px!important;height:52px!important;min-width:52px!important;object-fit:cover!important;border-radius:50%!important}
+html.j-feminino body #topo-flora .cabecalho-espaco-pessoal h1{font:700 clamp(24px,7vw,32px)/1.16 SuiriSerifa,Georgia,serif!important;color:var(--fl-ink)!important;letter-spacing:-.035em!important;margin:0!important}
+html.j-feminino body #topo-flora .cabecalho-espaco-pessoal span {font-size:14px!important;color:var(--fl-muted)!important}
+html.j-feminino body #topo-flora .ciclo-hero {
+ position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,var(--fl-b),var(--fl-tint) 51%,var(--fl-a))!important;
+ display:flex!important;align-items:center;gap:clamp(12px,4.5vw,24px);padding:22px clamp(14px,4vw,24px)!important;
+ border:1px solid var(--fl-line)!important;border-radius:28px!important;box-shadow:0 8px 22px #54203d0a!important;
+}
+.ciclo-hero:after,.ciclo-hero:before{content:"";width:142px;height:142px;position:absolute;z-index:-1;right:-74px;bottom:-72px;border-radius:44% 56% 40% 60%;border:1.5px solid var(--fl-stroke);opacity:.27;transform:rotate(30deg);box-shadow:0 0 0 10px var(--fl-a),0 0 0 11.5px var(--fl-stroke),0 0 0 21px var(--fl-a),0 0 0 22.5px var(--fl-stroke)}
+.ciclo-hero:before{top:-115px;right:57%;bottom:auto;transform:rotate(66deg);opacity:.10}
+html.j-feminino body #topo-flora #aro-ciclo{
+ width:clamp(96px,29vw,139px)!important;aspect-ratio:1;flex:none;height:auto!important;min-height:0!important;border:0!important;
+ background:conic-gradient(from 0deg,var(--fl-sky),var(--fl-stroke) var(--avanco,0%),var(--fl-track) 0)!important;
+ border-radius:50%!important;padding:9px!important;box-shadow:0 0 0 4px var(--fl-paper),0 6px 24px #64397225!important;
+ display:grid!important;place-items:stretch!important;box-sizing:border-box;position:relative
+}
+html.j-feminino body #topo-flora #aro-ciclo>span{display:flex!important;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:var(--fl-paper)!important;border-radius:50%;color:var(--fl-ink)!important;gap:3px}
+#topo-flora #aro-ciclo b{font:700 clamp(30px,9vw,46px)/1 SuiriSerifa,Georgia,serif!important;color:var(--fl-ink)!important;letter-spacing:-.05em}
+#topo-flora #aro-ciclo em{font-weight:600;line-height:1.2;font-style:normal;font-size:12px;color:var(--fl-muted)}
+html.j-feminino body #topo-flora :is(.selo-flora,#aro-ciclo small){color:var(--fl-accent)!important;font-size:10px!important;font-weight:800!important;letter-spacing:.08em;line-height:1.3}
+#topo-flora .ciclo-dados{flex:1;min-width:0}
+html.j-feminino body #topo-flora #display-fase-ciclo-atual{font:700 clamp(21px,5.9vw,29px)/1.14 SuiriSerifa,Georgia,serif!important;letter-spacing:-.025em;margin:6px 0!important;color:var(--fl-ink)!important}
+html.j-feminino body #topo-flora #txt-previsao-proxima-menstruacao{font-size:14px!important;line-height:1.35!important;margin:0 0 6px!important;color:var(--fl-ink)!important}
+html.j-feminino body #topo-flora #txt-data-base-calculo{font-size:12px!important;color:var(--fl-muted)!important}
+html.j-feminino body #topo-flora .atalhos-mulher-compactos{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:15px 0!important}
+html.j-feminino body #topo-flora .atalhos-mulher-compactos button{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:7px!important;
+ background:linear-gradient(145deg,var(--fl-paper),var(--tom,var(--fl-b)))!important;color:var(--fl-ink)!important;
+ min-width:0!important;min-height:76px!important;border:1px solid var(--fl-line)!important;border-radius:17px!important;box-shadow:none!important;padding:8px 1px!important
+}
+#topo-flora .atalhos-mulher-compactos button:nth-child(2){--tom:var(--fl-a)}
+#topo-flora .atalhos-mulher-compactos button:nth-child(3){--tom:var(--fl-teal)}
+#topo-flora .atalhos-mulher-compactos button:nth-child(4){--tom:var(--fl-tint)}
+html.j-feminino body #topo-flora .atalhos-mulher-compactos button span{font-size:clamp(11px,3.1vw,13px)!important;color:var(--fl-ink)!important;white-space:normal!important;line-height:1.15!important}
+html.j-feminino body #topo-flora .atalhos-mulher-compactos img{width:24px!important;height:24px!important}
+html.j-feminino body main.container-mulher .rotina-pessoal{border:1px solid var(--fl-line)!important;background:var(--fl-paper)!important;border-radius:22px!important;margin:0 0 8px!important;padding:0 14px!important;overflow:hidden}
+html.j-feminino body main.container-mulher .rotina-pessoal button:is(.med-atalho,.j-atalho):not([hidden]){background:none!important;display:flex!important;align-items:center!important;padding:11px 0!important;gap:12px!important;color:var(--fl-ink)!important;min-height:68px!important}
+html.j-feminino body main.container-mulher .rotina-pessoal button+button{border-top:1px solid var(--fl-line)!important}
+html.j-feminino body main.container-mulher .rotina-pessoal button.med-atalho>span:first-child{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:13px;color:var(--fl-accent)!important;background:var(--fl-tint)!important}
+html.j-feminino body main.container-mulher .rotina-pessoal button :is(strong,span){font-size:15px!important;color:var(--fl-ink)!important}
+html.j-feminino body main.container-mulher .rotina-pessoal button small{font-size:13px!important;color:var(--fl-muted)!important;margin-top:3px}
+.aviso-saude{padding:0 5px;font-size:13px;line-height:1.48;color:var(--fl-muted)}
+.aviso-saude summary{cursor:pointer;padding:12px 0}
+html.j-feminino body main.container-mulher .rotina-grupo>summary{color:var(--fl-ink)!important;font-size:21px!important;min-height:54px!important}
+html.j-feminino body main.container-mulher .musica-flora>summary{font-weight:700!important;line-height:1.3!important;font-family:inherit!important;font-size:15px!important;min-height:48px!important}
+html.j-feminino body main.container-mulher .rotina-grupo{border-color:var(--fl-line)!important}
+html.j-feminino body #vista-principal-espaco-mulher .rotina-grupo>.cartao-geral{background:var(--fl-paper)!important;color:var(--fl-ink)!important;border:1px solid var(--fl-line)!important;border-radius:22px!important;box-shadow:none!important;padding:15px!important}
+html.j-feminino body #painel-biologico-estagio{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+html.j-feminino body #painel-biologico-estagio button{display:grid!important;gap:6px;min-height:66px;background:var(--fl-tint)!important;border:0!important;border-radius:15px!important;padding:10px 2px!important}
+html.j-feminino body #painel-biologico-estagio button :is(strong,span){color:var(--fl-ink)!important;font-size:clamp(11px,3vw,14px)!important}
+html.j-feminino body #painel-biologico-estagio button span{color:var(--fl-muted)!important;font-size:11px!important}
+html.j-feminino body #modal-orientacoes-estagio-fase .phase-topics{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:5px}
+html.j-feminino body #modal-orientacoes-estagio-fase .phase-topics button{min-height:44px!important}
+html.j-feminino body main :is(button,summary):focus-visible{outline:3px solid var(--fl-accent)!important;outline-offset:2px}
+@media(max-width:359px){html.j-feminino body #topo-flora .ciclo-hero{flex-wrap:wrap;justify-content:center;text-align:center}#topo-flora .ciclo-dados{min-width:140px}html.j-feminino body #topo-flora .atalhos-mulher-compactos{grid-template-columns:1fr 1fr!important}}
+@media(prefers-reduced-motion:no-preference){#topo-flora .ciclo-hero{animation:flora-entra .38s ease-out both}@keyframes flora-entra{from{transform:translateY(5px);opacity:.4}to{transform:translateY(0);opacity:1}}}

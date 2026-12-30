@@ -90,7 +90,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        MedicamentosAlarm.cancel(this);
+
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -100,9 +100,20 @@ public final class MainActivity extends Activity {
         recursosAndroid += " SuiriConta/1 SuiriGoogle/1 SuiriPush/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
-        recursosAndroid += " SuiriPlay/1 SuiriRotinaNativa/1";
+        recursosAndroid += " SuiriPlay/1 SuiriRotinaNativa/1 SuiriFamiliaMedicamentos/1 SuiriInterfaceLocal/1 SuiriInterfaceLocal/1";
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + recursosAndroid);
+        final android.content.res.AssetManager appAssets = getApplicationContext().getAssets();
+        // Também atende a primeira navegação após atualizar uma instalação com cache antigo.
+        android.webkit.ServiceWorkerController.getInstance().setServiceWorkerClient(new android.webkit.ServiceWorkerClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebResourceRequest req) {
+                return interfaceLocal(appAssets, req);
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                return interfaceLocal(appAssets, req);
+            }
+
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 pageGeneration++;
                 fecharRotinaNativa();
@@ -139,10 +150,15 @@ public final class MainActivity extends Activity {
                             break;
                         case "notifications": enableNotifications(); break;
                         case "reminder": remind(); break;
+                        case "sync-medicamentos": if(!locked) sincronizarMedicamentos(); break;
+                        case "medicamentos-permissoes":
+                            if (request.hasGesture() && !locked) enableNotifications();
+                            break;
                         case "sync-alerts": sincronizarAlertas(); break;
                         case "clear-alerts":
                             SuiriPush.clear(MainActivity.this);
                             consultaAlertas++;
+                            consultaMedicamentos++;
                             MedicamentosAlarm.cancel(MainActivity.this);
                             limparAlertas(getSystemService(NotificationManager.class));
                             getPreferences(MODE_PRIVATE).edit().remove("perfil_alertas").apply();
@@ -259,7 +275,8 @@ public final class MainActivity extends Activity {
             message("Login cancelado ou inválido.");
         }
         String tela = intent == null ? null : intent.getStringExtra("suiri_tela");
-        if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(SITE + "index.html#" + tela);
+        if ("medicamentos".equals(tela)) web.loadUrl(SITE + "index.html?medicamentos=1");
+        else if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(SITE + "index.html#" + tela);
         else if (web.getUrl() == null) web.loadUrl(SITE);
     }
 
@@ -288,6 +305,27 @@ public final class MainActivity extends Activity {
                 decor.setSystemUiVisibility(flagsAntesDoPiano);
             }
         }
+    }
+
+    private static android.webkit.WebResourceResponse interfaceLocal(android.content.res.AssetManager assets, WebResourceRequest req) {
+        Uri url=req.getUrl();
+        if(!"GET".equals(req.getMethod()) || !isSite(url))return null;
+        String path=url.getPath().substring("/Suirifamilia/".length());
+        if(path.isEmpty())path="index.html";
+        if(path.contains("..") || !path.matches("[a-zA-Z0-9_.@/-]+"))return null;
+        String mime;
+        if(path.equals("index.html")||path.equals("mulher.html"))mime="text/html";
+        else if(path.endsWith(".js"))mime="application/javascript";
+        else if(path.endsWith(".css"))mime="text/css";
+        else if(path.endsWith(".svg"))mime="image/svg+xml";
+        else if(path.endsWith(".woff2"))mime="font/woff2";
+        else if(path.endsWith(".woff"))mime="font/woff";
+        else if(path.equals("manifest.json"))mime="application/manifest+json";
+        else return null;
+        try {
+            return new android.webkit.WebResourceResponse(mime,mime.startsWith("font/")?null:"UTF-8",
+                200,"OK",java.util.Collections.singletonMap("Cache-Control","no-store"),assets.open("interface27/"+path));
+        } catch(java.io.IOException absent){return null;}
     }
 
     private static boolean isSite(Uri url) {
@@ -369,6 +407,20 @@ public final class MainActivity extends Activity {
         for (StatusBarNotification n : manager.getActiveNotifications()) {
             if (n.getId() == ALERTA_DETALHADO) manager.cancel(n.getTag(), n.getId());
         }
+    }
+
+    private int consultaMedicamentos;
+    private void sincronizarMedicamentos() {
+        final int pedido=++consultaMedicamentos;
+        final String origem=web.getUrl();
+        if (origem==null||!isSite(Uri.parse(origem))) return;
+        web.evaluateJavascript("window.SuiriMedicamentos?.reminders()", resposta -> {
+            if (pedido!=consultaMedicamentos||!origem.equals(web.getUrl())||resposta==null)return;
+            try {
+                Object valor=new JSONTokener(resposta).nextValue();
+                if(valor instanceof String) MedicamentosAlarm.replace(this,(String)valor);
+            } catch (org.json.JSONException ignored) {}
+        });
     }
 
     private void sincronizarAlertas() {

@@ -8,6 +8,85 @@ window.registrarMenstruacaoHojeRapido = function() {
     }
 };
 
+// Carrega os membros familiares cadastrados para o seletor de notificação
+window.carregarMembrosSeletorNotificacaoCiclo = function() {
+    const select = document.getElementById('select-membro-notificar-ciclo');
+    if (!select) return;
+
+    let membros = [];
+    try {
+        membros = JSON.parse(localStorage.getItem('suiri_membros_familia_cache') || '[]');
+        if ((!membros || membros.length === 0) && window.listaMembrosFamilia) {
+            membros = window.listaMembrosFamilia;
+        }
+        if ((!membros || membros.length === 0) && window.listaMembrosCadastrados) {
+            membros = window.listaMembrosCadastrados;
+        }
+    } catch (e) {
+        membros = [];
+    }
+
+    const usuarioId = obterUsuarioIdSeguro();
+    const membrosFiltrados = membros.filter(m => m.id !== usuarioId && /^[a-f0-9-]{36}$/i.test(m.id) && (!m.familia_id || m.familia_id===window.perfilAtual?.familia_id) && !m.eh_kids && !['kids','dependente'].includes(m.papel));
+    const valorSalvo = Suiri.storage.getItem('suiri_ciclo_destino_v27') || '';
+
+    let html = `<option value="">🔒 Apenas para mim (Privado)</option>`;
+    membrosFiltrados.forEach(m => {
+        const nomeMembro = (m.nome || m.nome_completo || 'Familiar').split(' ')[0];
+        const parentesco = m.parentesco ? ` (${m.parentesco})` : '';
+        const selected = m.id === valorSalvo ? 'selected' : '';
+        html += `<option value="${m.id}" ${selected}>👤 ${esc(nomeMembro)}${esc(parentesco)}</option>`;
+    });
+
+    select.innerHTML = html;
+};
+
+// Dispara mensagem sutil no Mural do Lar (recados_lar) para o familiar escolhido
+window.enviarNotificacaoCicloParaMural = async function(faseTexto, chaveFase) {
+    const destinatarioId = Suiri.storage.getItem('suiri_ciclo_destino_v27');
+    if (!destinatarioId || Suiri.storage.getItem('suiri_ciclo_consentimento_v27') !== destinatarioId) return;
+
+    const supabase = obterClienteSupabaseSeguro();
+    const usuarioId = obterUsuarioIdSeguro();
+    if (!supabase || !usuarioId) return;
+
+    if(!window.usuarioAtual?.id || usuarioId!==window.usuarioAtual.id || window.perfilAtual?.id!==usuarioId || !window.perfilAtual?.familia_id)return;
+    const nomeMulher=String(window.perfilAtual.nome||'Ela').split(' ')[0];
+    let mensagem = "";
+    if (chaveFase === 'menstrual') {
+        mensagem = `🌸 Aviso com carinho: A ${nomeMulher} iniciou a fase menstrual registrada no calendário. Este aviso é compartilhado por escolha dela.`;
+    } else if (chaveFase === 'lutea') {
+        mensagem = `🧘‍♀️ Aviso com carinho: A ${nomeMulher} entrou na fase lútea estimada pelo calendário. Este aviso é compartilhado por escolha dela.`;
+    } else if (chaveFase === 'ovulatoria') {
+        mensagem = `✨ Aviso com carinho: A ${nomeMulher} está na fase ovulatória estimada pelo calendário. Este aviso é compartilhado por escolha dela.`;
+    } else {
+        mensagem = `🌿 Aviso com carinho: A ${nomeMulher} entrou na fase folicular estimada pelo calendário. Este aviso é compartilhado por escolha dela.`;
+    }
+
+    const hojeStr = Suiri.today();
+    const chaveAntiDuplicado = `suiri_aviso_ciclo_${usuarioId}_${chaveFase}_${hojeStr}`;
+    if (localStorage.getItem(chaveAntiDuplicado)) return;
+
+    const familiaId = window.perfilAtual.familia_id;
+    try {
+        const payload = {
+            autor_id: usuarioId,
+            destinatario_id: destinatarioId,
+            mensagem: mensagem,
+            fixado: false,
+            familia_id: familiaId,
+            lido_por: []
+        };
+
+        const { error } = await supabase.from('recados_lar').insert([payload]);
+        if (!error) {
+            localStorage.setItem(chaveAntiDuplicado, 'true');
+        }
+    } catch (err) {
+        console.warn("Aviso no mural ignorado ou coluna pendente:", err);
+    }
+};
+
 // Edição explícita: um registro existente nunca é substituído ao cadastrar um novo.
 window.renderizarHistoricoCiclosEdicao = function() {
     const area = document.getElementById('historico-ciclos-edicao');
@@ -104,6 +183,7 @@ window.abrirModalRegistroCiclo = function() {
             inputMedia.value = Suiri.storage.getItem('suiri_ciclo_duracao_media_manual') || '28';
         }
 
+        window.carregarMembrosSeletorNotificacaoCiclo();
         window.renderizarHistoricoCiclosEdicao();
     }
 };
@@ -183,8 +263,8 @@ window.processarEExibirPrevisao = function() {
     });
 
     if (ciclosValidosPassados.length === 0) {
-        if (elFase) elFase.textContent = "Ciclo Natural (Bem-Estar)";
-        if (elPrevisao) elPrevisao.textContent = "Toque em '+ Ciclo' ou 'Menstruei hoje' para iniciar.";
+        if (elFase) elFase.textContent = "Seu ciclo";
+        if (elPrevisao) elPrevisao.textContent = "Registre a data de início para acompanhar seu ciclo.";
         if (elDataBase) elDataBase.textContent = "Sem histórico inicial registado";
         
         let dicaGenerica = "A sua energia e criatividade renovam-se a cada dia. Respeite os seus limites e cuide de si com carinho.";
@@ -192,7 +272,7 @@ window.processarEExibirPrevisao = function() {
             dicaGenerica = window.AcervoDicasMulher.folicular[diaDoAno % window.AcervoDicasMulher.folicular.length];
         }
         if (elDica) elDica.textContent = dicaGenerica;
-        if (elBarra) elBarra.style.width = "40%";
+        if (elBarra) elBarra.style.width = "0%";
         if (elTxtDia) elTxtDia.textContent = "Dia 1";
         if (elTxtFinal) elTxtFinal.textContent = "Dia 28";
 
@@ -262,8 +342,8 @@ window.processarEExibirPrevisao = function() {
         corGradiente = "linear-gradient(90deg, #a855f7, #6b21a8)";
     }
 
-    if (elFase) elFase.textContent = faseTexto;
-    if (elDataBase) elDataBase.textContent = `Ciclo Base: ${formatarDataVisor(dataInicioUltimo)}`;
+    if (elFase) elFase.textContent = diaAtualDoCiclo>mediaCiclo?'Além da previsão':faseTexto;
+    if (elDataBase) elDataBase.textContent = `Início em ${formatarDataVisor(dataInicioUltimo)}`;
 
     if (elPrevisao) {
         if (diasParaProxima > 1) {
@@ -271,7 +351,7 @@ window.processarEExibirPrevisao = function() {
         } else if (diasParaProxima === 1) {
             elPrevisao.textContent = "Próxima menstruação prevista para amanhã.";
         } else if (diasParaProxima === 0) {
-            elPrevisao.textContent = "A menstruação deve descer hoje.";
+            elPrevisao.textContent = "Próxima menstruação estimada para hoje.";
         } else {
             const diasAtraso = Math.abs(diasParaProxima);
             elPrevisao.textContent = `Ciclo atrasado há ${diasAtraso} dia(s).`;
@@ -298,6 +378,11 @@ window.processarEExibirPrevisao = function() {
         elTxtFinal.textContent = diaAtualDoCiclo > mediaCiclo ? `Atraso` : `Dia ${mediaCiclo}`;
     }
 
+    // Sincroniza notificação opcional no mural caso a usuária tenha configurado familiar
+    if (diaAtualDoCiclo<=mediaCiclo && typeof window.enviarNotificacaoCicloParaMural === 'function') {
+        window.enviarNotificacaoCicloParaMural(faseTexto, chaveFase);
+    }
+
     // Renderiza o Roteiro em Linha dos 4 Estágios com a Previsão de Chegada
     window.renderizarRoteiroEstagiosCiclo(diaAtualDoCiclo, mediaCiclo, duracaoSangramento, true);
 };
@@ -313,12 +398,12 @@ window.renderizarRoteiroEstagiosCiclo = function(diaAtual, mediaCiclo, duracaoSa
     let inicioFolicular = fimMenstrual + 1;
     
     let diaOvulacao = mediaCiclo - 14;
-    let inicioOvulacao = diaOvulacao - 2;
+    let inicioOvulacao = diaOvulacao - 4;
     if (inicioOvulacao <= inicioFolicular) {
         inicioOvulacao = inicioFolicular + 1; 
     }
     let fimFolicular = inicioOvulacao - 1;
-    let fimOvulacao = inicioOvulacao + 4;
+    let fimOvulacao = Math.max(inicioOvulacao,diaOvulacao + 1);
     
     let inicioLutea = fimOvulacao + 1;
     let fimLutea = mediaCiclo;
@@ -336,6 +421,15 @@ window.renderizarRoteiroEstagiosCiclo = function(diaAtual, mediaCiclo, duracaoSa
     if (elSub3) elSub3.textContent = `Dia ${inicioOvulacao}-${fimOvulacao}`;
     if (elSub4) elSub4.textContent = `Dia ${inicioLutea}-${fimLutea}`;
 
+    const aro=document.getElementById('aro-ciclo');
+    if(aro){
+        const tem=cicloAtivo && diaAtual>0 && mediaCiclo>0;
+        aro.style.setProperty('--avanco',tem?Math.min(100,100*diaAtual/mediaCiclo)+'%':'0%');
+        aro.querySelector('b').textContent=tem?diaAtual:'＋';
+        aro.querySelector('small').textContent=tem?'DIA':'INÍCIO';
+        aro.querySelector('em').textContent=tem?(diaAtual>mediaCiclo?'estimativa':'de '+mediaCiclo):'Registrar';
+        aro.setAttribute('aria-label',tem?'Dia '+diaAtual+' do ciclo. Editar registro':'Registrar o ciclo');
+    }
     if (!cicloAtivo) {
         const linha=document.getElementById('linha-progresso-estagios');if(linha)linha.style.width='0%';
         const trilha=document.getElementById('trilha-ciclo');if(trilha){trilha.setAttribute('aria-valuenow','0');trilha.setAttribute('aria-valuetext','Registre o início do ciclo para acompanhar.');}
@@ -423,11 +517,6 @@ window.renderizarRoteiroEstagiosCiclo = function(diaAtual, mediaCiclo, duracaoSa
         }
     }
 
-    // Bem-estar individual: não inferir energia, fertilidade ou desejo pela fase.
-    const badgeEnergia=document.getElementById('badge-bio-energia');
-    const subEnergia=document.getElementById('sub-bio-energia');
-    if(badgeEnergia)badgeEnergia.textContent='Observe seu ritmo';
-    if(subEnergia)subEnergia.textContent='Disposição individual';
 
 };
 
@@ -448,7 +537,7 @@ window.abrirModalOrientacoesFase = function(topico = 'geral', estagioNum = null)
         window.estagioModalAtivoAtual = window.estagioCicloAtualDetectado || 1;
     }
 
-    window.topicoModalAtivoAtual = topico === 'energia' ? 'energia' : 'geral';
+    window.topicoModalAtivoAtual = topico || 'geral';
     window.renderizarConteudoModalOrientacoes();
     modal.classList.remove('oculto');
 };
@@ -464,7 +553,7 @@ window.trocarFaseModalOrientacoes = function(numFase) {
 };
 
 window.trocarTopicoModalOrientacoes = function(topico) {
-    window.topicoModalAtivoAtual = topico === 'energia' ? 'energia' : 'geral';
+    window.topicoModalAtivoAtual = topico;
     window.renderizarConteudoModalOrientacoes();
 };
 
@@ -498,7 +587,7 @@ window.renderizarConteudoModalOrientacoes = function() {
         }
     }
 
-    ['geral', 'energia'].forEach(t => {
+    ['geral', 'fertilidade', 'libido', 'energia'].forEach(t => {
         const btnTopico = document.getElementById(`btn-modal-topico-${t}`);
         if (!btnTopico) return;
         if (t === topico) {
@@ -520,13 +609,13 @@ window.renderizarConteudoModalOrientacoes = function() {
     if (topico === 'geral') {
         html += `
             <div style="background:#faf5ff; border:1.5px solid #d8b4fe; border-left:4px solid #7c3aed; border-radius:14px; padding:12px; margin-bottom:12px;">
-                <span style="font-size:10px; font-weight:800; color:#7c3aed; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:3px;">Sobre este registro:</span>
+                <span style="font-size:10px; font-weight:800; color:#7c3aed; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:3px;">Sua Vibe & Fisiologia Nesta Fase:</span>
                 <p style="margin:0; font-size:12px; color:#3b0764; font-weight:600; line-height:1.45;">${dados.resumo_vibe}</p>
             </div>
         `;
     }
 
-    const chavesCards = (topico === 'geral') ? ['energia'] : [topico];
+    const chavesCards = (topico === 'geral') ? ['fertilidade', 'libido', 'energia'] : [topico];
 
     chavesCards.forEach(chave => {
         const c = dados.cards[chave];
@@ -543,11 +632,11 @@ window.renderizarConteudoModalOrientacoes = function() {
                 </div>
 
                 <div style="font-size:11.5px; color:#581c87; margin-bottom:8px; line-height:1.4; background:#fdf4ff; border-radius:8px; padding:7px 9px;">
-                    <strong>Bem-estar individual:</strong> ${c.fisiologia}
+                    <strong>O que acontece no seu corpo:</strong> ${c.fisiologia}
                 </div>
 
                 <div style="font-size:11.5px; color:#3b0764; line-height:1.45;">
-                    <strong style="font-size:10px; font-weight:800; color:#7c3aed; text-transform:uppercase; display:block; margin-bottom:4px;">Sugestões de organização:</strong>
+                    <strong style="font-size:10px; font-weight:800; color:#7c3aed; text-transform:uppercase; display:block; margin-bottom:4px;">Como lidar da melhor forma:</strong>
                     <ul style="margin:0; padding-left:16px; display:flex; flex-direction:column; gap:4px;">
                         ${c.como_lidar.map(item => `<li style="font-size:11px;">${item}</li>`).join('')}
                     </ul>
@@ -566,6 +655,7 @@ window.salvarCicloHistorico = async function() {
     const dataInicio = document.getElementById('input-data-inicio-ciclo')?.value;
     const duracao = Number(document.getElementById('input-duracao-sangramento')?.value);
     const media = Number(document.getElementById('input-duracao-media-ciclo')?.value);
+    let membro = document.getElementById('select-membro-notificar-ciclo')?.value || '';
     const avisar = (mensagem, tipo) => typeof window.mostrarToast === 'function' ? window.mostrarToast(mensagem, tipo) : alert(mensagem);
     if (!supabase || !usuarioId) return avisar('Sessão indisponível. Entre novamente.', 'erro');
     const hojeISO = [obterHoje().getFullYear(), String(obterHoje().getMonth()+1).padStart(2,'0'), String(obterHoje().getDate()).padStart(2,'0')].join('-');
@@ -574,6 +664,22 @@ window.salvarCicloHistorico = async function() {
     const editando = window.cicloEdicaoId !== null && window.cicloEdicaoId !== undefined;
     const duplicado = (window.dadosCicloMulher || []).find(c => String(c.data_inicio).slice(0,10) === dataInicio && (!editando || String(c.id) !== String(window.cicloEdicaoId)));
     if (duplicado) return avisar('Já existe um ciclo nesta data. Use Editar no histórico.', 'erro');
+    if(membro && Suiri.storage.getItem('suiri_ciclo_consentimento_v27') !== membro){
+        if(!confirm('Você autoriza compartilhar a fase estimada do seu ciclo com este familiar pelo mural? É opcional. Você pode voltar a Apenas para mim a qualquer momento.')) membro='';
+        else {
+            try{
+                const {data:termo,error}=await supabase.from('suiri_mural_termos').select('versao').eq('usuario_id',usuarioId).maybeSingle();
+                if(error)throw error;
+                if(termo?.versao!==1){
+                    if(!confirm('Para compartilhar no mural, aceite as regras: é proibido assédio, discriminação, ameaças, violência, exploração sexual, spam e divulgação não autorizada de dados de terceiros. É possível denunciar e bloquear autores. Aceita?')) membro='';
+                    else {
+                        const {error:falha}=await supabase.from('suiri_mural_termos').insert({usuario_id:usuarioId,versao:1});
+                        if(falha)throw falha;
+                    }
+                }
+            }catch{membro='';avisar('O compartilhamento não foi ativado. O registro poderá ser mantido em privado.','erro');}
+        }
+    }
     const payload = { data_inicio: dataInicio, duracao_sangramento: duracao };
     const botao = document.getElementById('btn-salvar-ciclo');
     if (botao) botao.disabled = true;
@@ -588,6 +694,8 @@ window.salvarCicloHistorico = async function() {
         if (error) throw error;
         if (!data || data.length !== 1) throw new Error('O banco não confirmou a alteração. Confira permissões da tabela saude_ciclos.');
         Suiri.storage.setItem('suiri_ciclo_duracao_media_manual', String(media));
+        Suiri.storage.setItem('suiri_ciclo_destino_v27', membro);
+        Suiri.storage.setItem('suiri_ciclo_consentimento_v27', membro);
         await window.carregarDadosCicloMulher();
         window.novoRegistroCiclo();
         window.fecharModalRegistroCiclo();

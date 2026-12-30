@@ -225,6 +225,10 @@
                 }
             }
         });observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
-        if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline indisponível',error));
+        if('serviceWorker' in navigator && navigator.userAgent.includes('SuiriInterfaceLocal/1')){
+            navigator.serviceWorker.getRegistration('./').then(reg=>{
+                if(reg?.scope===new URL('./',location.href).href)return reg.unregister();
+            }).catch(()=>{});
+        }else if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline indisponível',error));
     });
 })();

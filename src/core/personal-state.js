@@ -7,6 +7,7 @@
         if(!window.perfilAtual?.id)return;
         const get=(key,fallback)=>S.parseJSON(S.storage.getItem(key),fallback);
         window.dadosCicloMulher=[];window.dadosSintomasDiarios=[];window.dadosDiarioMulher=[];
+        if(S.isWomen || document.getElementById('secao-espaco-mulher'))window.dadosRadarFeminilidade=get('suiri_radar_fem',{vitalidade:3,paz_mental:3,afeto_libido:3,ultima_relacao:null,historico:[]});
         window.dadosRituaisFemininos=get('suiri_rituais_fem',{});
         window.configMetasFemininas=get('suiri_metas_fem_config',defaults.slice());
         window.dadosMidiaMulherAssistida=get('suiri_midia_mulher_assistida',[]);

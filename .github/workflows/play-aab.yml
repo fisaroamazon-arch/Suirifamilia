@@ -3,7 +3,7 @@ name: Preparar AAB Suíri
 on:
   workflow_dispatch:
   push:
-    branches: ['codex/conformidade-play-24']
+    branches: ['codex/espaco-mulher-27']
 
 permissions:
   contents: read
@@ -13,6 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,6 +39,9 @@ jobs:
           node tests/conta.cjs
           node tests/google-sdk.cjs
           node tests/play25.cjs
+          node tests/medicamentos.cjs
+          node tests/medicamentos-db.cjs
+          node tests/meu-dia.cjs
           node tests/push-vida.cjs
           node tests/mural-play.cjs
           node tests/rotina-nativa-play.cjs
@@ -69,20 +75,23 @@ jobs:
           [[ "$actual" == "$SUIRI_ANDROID_CERT_SHA256" ]] || { echo '::error::A chave não corresponde ao certificado cadastrado'; exit 1; }
           gradle -p android --no-daemon --console=plain :app:bundleRelease
           mkdir -p dist
-          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-Organizador-Pessoal-1.0.26.aab
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-Organizador-Pessoal-1.0.27.aab
           unzip -p dist/*.aab 'base/dex/classes*.dex' > "$RUNNER_TEMP/dex"
           grep -aFq '875568585629-ne57nks0sgdd4abgmnk40un20cv75bng.apps.googleusercontent.com' "$RUNNER_TEMP/dex"
           unzip -p dist/*.aab base/manifest/AndroidManifest.xml > "$RUNNER_TEMP/manifest"
           grep -aFq 'br.com.suirifamilia.app' "$RUNNER_TEMP/manifest"
-          grep -aFq '1.0.26' "$RUNNER_TEMP/manifest"
+          grep -aFq '1.0.27' "$RUNNER_TEMP/manifest"
           grep -aFq 'Suíri Organizador Pessoal' "$RUNNER_TEMP/manifest"
           grep -aFq 'com.google.firebase.MESSAGING_EVENT' "$RUNNER_TEMP/manifest"
           grep -aFq 'SuiriPush' "$RUNNER_TEMP/dex"
-          jarsigner -verify -certs dist/Suiri-Organizador-Pessoal-1.0.26.aab
-          sha256sum dist/Suiri-Organizador-Pessoal-1.0.26.aab | tee dist/Suiri-Organizador-Pessoal-1.0.26.sha256
+          for item in index.html mulher.html styles/pages/flora.css src/features/women/ciclo.js src/features/personal/medicamentos.js; do
+            unzip -p dist/*.aab "base/assets/interface27/$item" | cmp - "$item"
+          done
+          jarsigner -verify -certs dist/Suiri-Organizador-Pessoal-1.0.27.aab
+          sha256sum dist/Suiri-Organizador-Pessoal-1.0.27.aab | tee dist/Suiri-Organizador-Pessoal-1.0.27.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Suiri-Organizador-Pessoal-1.0.26-AAB
+          name: Suiri-Organizador-Pessoal-1.0.27-AAB
           path: dist/*
           retention-days: 7
           if-no-files-found: error

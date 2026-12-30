@@ -3,6 +3,11 @@
     'use strict';
     const S=window.Suiri;
     S.fecharJanelaAtual=()=>{
+        const med=document.getElementById('medicamentos-dialog');
+        if(med?.open){
+            med.dispatchEvent(new Event('cancel',{cancelable:true}));
+            return true;
+        }
         if(document.getElementById('jornada')?.open){window.SuiriJornada?.limpar();return true;}
         if(document.querySelector('[data-suiri-menu-aberto]')){window.suiriFecharMenuFlutuante?.();return true;}
         if(document.querySelector('dialog[open]'))return false;
@@ -123,6 +128,7 @@
         function atualizarData(){
             if(dia!==S.today()){
                 compromissos=[];prazos=[];desenhar();
+                window.SuiriMedicamentos?.dosesNoPainel?.();
             }
             const h=new Date().getHours(),nome=window.perfilAtual?.nome?.trim().split(/\s+/)[0];
             byId('boas-vindas').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(nome?', '+nome:'')+'!';
@@ -243,8 +249,24 @@
         if(cards.length!==(fem?7:8))return;
         const nav=raiz.querySelector('.navegacao-espacos');
         if(!fem&&!nav)return;
+        if(fem && byId('topo-flora')){
+            const topo=byId('topo-flora');
+            const title=fem.querySelector('.cabecalho-espaco-pessoal');
+            const actions=fem.querySelector('.atalhos-mulher-compactos');
+            if(title && actions){
+                topo.replaceChildren(title,actions);
+                const hero=cards[0].querySelector('.ciclo-hero');
+                if(hero)topo.insertBefore(hero,actions);
+            }
+            const player=byId('player-suiri');
+            if(player && !player.closest('details')){
+                const music=grupo(document.querySelector('.container-mulher'),'Música para o seu dia',[player],false);
+                music.classList.add('musica-flora');
+                byId('secao-espaco-mulher').before(music);
+            }
+        }
         const saude=fem?[cards[0],cards[2],byId('status-sintomas-hoje'),byId('container-historico-sintomas-ciclos'),cards[4]]:[cards[2],cards[3]];
-        grupo(raiz,'Saúde',saude,!!fem);
+        grupo(raiz,fem?'Ciclo e bem-estar':'Saúde',saude,!!fem);
         grupo(raiz,'Jornada e metas',[fem?cards[3]:cards[1]],false);
         grupo(raiz,'Bem-estar',fem?[cards[1]]:[cards[0],cards[4]],!fem);
         grupo(raiz,'Entretenimento',[cards[5],cards[6]],false);

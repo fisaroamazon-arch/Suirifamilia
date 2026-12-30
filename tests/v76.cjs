@@ -271,7 +271,7 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   doc.getElementById('btn-modal-topico-energia').click();assert.equal(doc.getElementById('btn-modal-topico-energia').getAttribute('aria-pressed'),'true');assert.equal(doc.getElementById('btn-modal-topico-geral').getAttribute('aria-pressed'),'false');
  });
  await test('painel das fases fecha por gesto e mantém abas e rodapé na estrutura',()=>{
-  const modal=doc.getElementById('modal-orientacoes-estagio-fase'),handle=modal.querySelector('.sheet-drag-handle');assert.equal(modal.querySelector('.phase-tabs').children.length,4);assert.equal(modal.querySelector('.phase-topics').children.length,2);assert(modal.querySelector('#modal-conteudo-orientacoes-corpo'));assert.equal(modal.firstElementChild.lastElementChild.querySelector('button').textContent,'Entendido');handle.dispatchEvent(new a.MouseEvent('pointerdown',{bubbles:true,clientX:20,clientY:30}));handle.dispatchEvent(new a.MouseEvent('pointerup',{bubbles:true,clientX:20,clientY:140}));assert(modal.classList.contains('oculto'));
+  const modal=doc.getElementById('modal-orientacoes-estagio-fase'),handle=modal.querySelector('.sheet-drag-handle');assert.equal(modal.querySelector('.phase-tabs').children.length,4);assert.equal(modal.querySelector('.phase-topics').children.length,4);assert(modal.querySelector('#modal-conteudo-orientacoes-corpo'));assert.equal(modal.firstElementChild.lastElementChild.querySelector('button').textContent,'Entendido');handle.dispatchEvent(new a.MouseEvent('pointerdown',{bubbles:true,clientX:20,clientY:30}));handle.dispatchEvent(new a.MouseEvent('pointerup',{bubbles:true,clientX:20,clientY:140}));assert(modal.classList.contains('oculto'));
  });
  await test('modo foco preservado e vídeo usa somente sequência de quadros originais',()=>{
   a.escolherModoMulherSuiri('foco');assert.equal(doc.documentElement.dataset.womenMode,'foco');assert.equal(doc.querySelector('meta[name="theme-color"]').content,'#000000');a.escolherModoMulherSuiri('normal');assert.equal(doc.documentElement.dataset.womenMode,'normal');assert(doc.querySelector('#video-cenario-fundo source').src.includes('flores-ida-volta-original.mp4'));
@@ -326,7 +326,7 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   const titulos=['Metas','Como esteve sua disposição hoje?'];
   for(const document of [md,doc]){
    const buttons=[...document.querySelectorAll('.botao-painel-pessoal')];
-   assert.deepEqual(buttons.map(button=>button.textContent.trim()).sort(), [...titulos].sort());
+   assert.deepEqual(buttons.map(button=>button.textContent.trim()).sort(), (document===doc?[...titulos,'Como você se sente hoje?']:[...titulos]).sort());
    for(const button of buttons){
     const panel=document.getElementById(button.getAttribute('aria-controls'));
     assert(panel.classList.contains('oculto'));
@@ -339,13 +339,13 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
    }
   }
  });
- await test('radares íntimos e indicadores de fertilidade e libido não estão disponíveis',()=>{
+ await test('Radar feminino e tópicos informativos no Espaço Mulher, sem radar masculino',()=>{
   assert(!md.getElementById('painel-radar-homem'));
-  assert(!doc.getElementById('bloco-corpo-radar-retratil'));
-  assert(!doc.getElementById('badge-bio-fertilidade'));
-  assert(!doc.getElementById('badge-bio-libido'));
+  assert(doc.getElementById('bloco-corpo-radar-retratil'));
+  assert(doc.getElementById('badge-bio-fertilidade'));
+  assert(doc.getElementById('badge-bio-libido'));
   assert.equal(typeof m.salvarRadarIntimoCompleto,'undefined');
-  assert.equal(typeof a.salvarRadarFeminilidadeCompleto,'undefined');
+  assert.equal(typeof a.salvarRadarFeminilidadeCompleto,'function');
  });
  await test('atalhos masculinos apontam para os cartões corretos e mantêm a seleção do estilo',()=>{
   const nav=md.querySelector('.navegacao-espacos');
