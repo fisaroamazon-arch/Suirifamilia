@@ -614,7 +614,6 @@ window.aplicarRegrasPerfilKidsOuAdulto = function(inicializando = false) {
     const ehKids = window.perfilAtual.eh_kids === true || window.perfilAtual.papel === 'dependente';
     window.modoKidsAtivo = ehKids;
     window.SuiriJornada?.sessao();
-    window.SuiriMedicamentos?.sessao();
     window.SuiriRotina?.perfil();
     window.SuiriPainel?.perfil();
     window.SuiriAlertasAndroid?.sincronizarPerfil();
@@ -775,16 +774,11 @@ window.iniciarAppFamilia = async function() {
             }
         }
         document.dispatchEvent(new CustomEvent('suiri:session-ready',{detail:{memberId:window.perfilAtual.id}}));
-        if(Suiri.isHome&&new URLSearchParams(location.search).get('medicamentos')==='1')window.SuiriMedicamentos?.open('hoje');
         return true;
     });
 };
 
 window.fazerLogoff = async function() {
-    if(window.SuiriMedicamentos?.temFila()){
-        await window.SuiriMedicamentos.sync();
-        if(window.SuiriMedicamentos.temFila() && !await window.confirmarAcaoSuiri('Há registros de medicamentos ainda não sincronizados. Sair remove a cópia local e pode perder esses registros. Deseja sair mesmo assim?','Registros pendentes'))return;
-    }
     const vinculoPush = localStorage.getItem('suiri:push:vinculo');
     if (vinculoPush && cliente?.rpc) {
         try {
@@ -795,7 +789,6 @@ window.fazerLogoff = async function() {
     }
     try{if(cliente)Suiri.check(await cliente.auth.signOut());}
     catch(error){Suiri.notifyError(error);return;}
-    window.SuiriMedicamentos?.clearLocal();
     window.usuarioAtual=null;window.perfilAtual=null;window.familiaAtualId=null;
     for(const k of ['suiri_perfil_ativo','suiri_familia_ativa','suiri_membros_ativos','suiri_ultimo_perfil','suiri_usuario_id'])localStorage.removeItem(k);
     // Dados pessoais e filas pertencem ao usuário e não são reenviados por outra conta.
@@ -827,15 +820,6 @@ window.verificarSessao = async function() {
         window.usuarioAtual=data.session.user;
         const perfil = Suiri.cachedProfile();
         if (!navigator.onLine && Suiri.isHome && perfil?.id === window.usuarioAtual.id && perfil.familia_id
-            && !perfil.eh_kids && !['dependente','kids'].includes(perfil.papel)
-            && window.SuiriMedicamentos?.cacheDisponivel(perfil.id)
-            && new URLSearchParams(location.search).get('medicamentos')==='1') {
-            window.perfilAtual=perfil; window.familiaAtualId=perfil.familia_id;
-            document.getElementById('tela-login')?.classList.add('oculto');
-            window.SuiriMedicamentos.modoOffline();
-            return true;
-        }
-        if (!navigator.onLine && Suiri.isHome && perfil?.id === window.usuarioAtual.id && perfil.familia_id
             && !perfil.eh_kids && perfil.papel !== 'dependente' && perfil.permissoes?.mercado !== false
             && await Suiri.mercadoOffline?.restaurar(perfil.id, perfil.familia_id).catch(() => false)) {
             window.perfilAtual = perfil;
@@ -846,13 +830,6 @@ window.verificarSessao = async function() {
             document.getElementById('tela-app')?.classList.remove('oculto');
             window.navegarParaTela('mercado');
             return true;
-        }
-        if (!navigator.onLine && Suiri.isHome && perfil?.id===window.usuarioAtual.id && perfil.familia_id
-            && !perfil.eh_kids && !['dependente','kids'].includes(perfil.papel)
-            && window.SuiriMedicamentos?.cacheDisponivel(perfil.id)) {
-            window.perfilAtual=perfil;window.familiaAtualId=perfil.familia_id;
-            document.getElementById('tela-login')?.classList.add('oculto');
-            window.SuiriMedicamentos.modoOffline();return true;
         }
         return await window.iniciarAppFamilia();
     }catch(error){
@@ -1002,7 +979,6 @@ if(cliente?.auth?.onAuthStateChange)cliente.auth.onAuthStateChange((event,sessio
     if(event==='SIGNED_IN'&&window.usuarioAtual?.id&&session?.user?.id!==window.usuarioAtual.id)setTimeout(()=>location.reload(),0);
     if(event==='SIGNED_OUT'){
         window.SuiriPainel?.limpar();
-        window.SuiriMedicamentos?.clearLocal();
         window.usuarioAtual=null;window.perfilAtual=null;window.familiaAtualId=null;
         for(const k of ['suiri_perfil_ativo','suiri_familia_ativa','suiri_membros_ativos'])localStorage.removeItem(k);
         document.getElementById('tela-app')?.classList.add('oculto');

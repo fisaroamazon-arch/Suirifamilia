@@ -35,8 +35,8 @@ for(const [width,mode] of [[390,'normal'],[360,'foco'],[320,'normal'],[768,'foco
 await page.setViewportSize({width:390,height:850});
 await page.locator('#aro-ciclo').click();await snap('ciclo');
 await page.evaluate(()=>window.Suiri.fecharJanelaAtual());
-await page.locator('[data-med-open=anticoncepcional]').click();await snap('agenda');
-await page.evaluate(()=>document.getElementById('medicamentos-dialog')?.close());
+await page.locator('#seguir-ciclo').check();await snap('cores');
+check(await page.getAttribute('html','data-estacao'));
 await page.locator('#btn-toggle-radar-bloco').click();
 await page.locator('#bloco-corpo-radar-retratil').evaluate(e=>e.scrollIntoView({block:'center'}));await snap('radar');
 await browser.close()})().catch(e=>{console.log(e);process.exit(1)})

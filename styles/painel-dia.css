@@ -11,7 +11,7 @@
 .dia-fixa span{flex:1;overflow-wrap:anywhere}
 .dia-fixa .entrada{color:var(--mar)}
 .dia-roda{justify-content:start;color:inherit;text-decoration:none;font-weight:700}
-.dia-roda b{width:64px;height:64px;flex:none;display:grid;place-items:center;font-size:1.25rem;border-radius:50%;background:radial-gradient(closest-side,var(--papel) 76%,transparent 78%),conic-gradient(#d15a84 var(--progresso),var(--linha) 0)}
+.dia-roda b{width:64px;height:64px;flex:none;display:grid;place-items:center;font-size:1.25rem;border-radius:50%;background:radial-gradient(closest-side,var(--papel) 76%,transparent 78%),conic-gradient(var(--fl-stroke,#d15a84) var(--progresso),var(--linha) 0)}
 #dia-fixadas button,#lista-notas button{text-align:left;display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--linha)}
 #bloco-pessoal{--mar:var(--v73-accent,#006a68);--linha:var(--v73-line,#c3e0df);background:var(--v73-surface,#fff);color:var(--v73-ink,#102f39);padding:18px;border:none;border-radius:22px;width:min(92vw,530px);max-height:88dvh;overflow:auto;box-sizing:border-box}
 #bloco-pessoal::backdrop{background:#071c287a}
@@ -25,17 +25,13 @@ html[data-paisagem] body #barra-navegacao-principal .bottom-nav-list .bottom-nav
 html[data-paisagem] body #barra-navegacao-principal .bottom-nav-list .bottom-nav-item span{font-size:clamp(9px,2.45vw,12px)!important;letter-spacing:-.025em!important;line-height:1.1!important;white-space:normal!important;overflow-wrap:anywhere}
 html[data-paisagem] body #barra-navegacao-principal #nav-item-lbl-familia{font-size:clamp(8px,2.15vw,11px)!important}
 #barra-navegacao-principal [data-tela=inicio] svg{background:#006b63;color:white;border-radius:12px;padding:6px 10px;box-sizing:content-box}
-.atalho-missoes,.missao-vencida,#doses-painel .med-dose{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.atalho-missoes,.missao-vencida{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 #painel-adulto-container .atalho-missoes h2{margin:0;color:var(--tinta);font-size:1.45rem}
 #agenda-missoes{padding:12px 14px;border-left:4px solid var(--mar);background:var(--papel);border-radius:12px;margin:12px 0;color:var(--tinta)}
-#agenda-missoes button,.atalho-missoes button,#doses-painel button,.missao-vencida button{border:0;border-radius:14px;padding:8px 11px;min-height:44px;font-size:.86rem;cursor:pointer;background:var(--papel);color:var(--mar);font-weight:700}
+#agenda-missoes button,.atalho-missoes button,.missao-vencida button{border:0;border-radius:14px;padding:8px 11px;min-height:44px;font-size:.86rem;cursor:pointer;background:var(--papel);color:var(--mar);font-weight:700}
 #agenda-missoes button{display:block;text-align:left;width:100%;padding-left:0;border-top:1px solid var(--linha);border-radius:0;margin-top:6px;overflow-wrap:anywhere}
-#doses-painel .med-dose{background:var(--papel);color:var(--tinta);padding:10px;margin-bottom:5px}
-#doses-painel .med-dose-actions{display:flex;gap:6px}
-#doses-painel [hidden],#doses-painel[hidden],#agenda-missoes[hidden]{display:none!important}
-#doses-painel .med-dose small,#doses-painel .med-state{display:block;font-size:.8rem}
-#doses-painel .med-taken,.missao-vencida button:first-child,.atalho-missoes button{background:#006b63;color:white}
-#doses-painel .med-not-taken{border:1px solid var(--linha)}
+#agenda-missoes[hidden]{display:none!important}
+.missao-vencida button:first-child,.atalho-missoes button{background:#006b63;color:white}
 .missao-vencida{width:100%;margin-top:10px;border-top:1px solid var(--linha);padding-top:8px;font-weight:700;font-size:.86rem;color:var(--tinta)}
 .missao-vencida button:last-child{background:#fff0ed;color:#992a20}
 html[data-paisagem] body #barra-navegacao-principal .bottom-nav-list .bottom-nav-item #nav-item-lbl-familia{white-space:nowrap!important;letter-spacing:-.045em!important;font-size:clamp(7.5px,2.14vw,11px)!important}
@@ -46,7 +42,7 @@ html[data-paisagem] body #barra-navegacao-principal .bottom-nav-list .bottom-nav
 #secao-inicio #dia-feito>summary{color:var(--mar);cursor:pointer;padding:12px 0;border-block:1px solid var(--linha)}
 #dia-contagem{float:right;font-variant-numeric:tabular-nums}
 #secao-inicio .dia-grupo [hidden],.dia-grupo:has(.dia-item) .dia-vazio{display:none!important}
-#secao-inicio .dia-grupo :is(#roteiro,#roteiro-feito,#doses-painel,#doses-feitas){background:none;padding:0;margin:0}
+#secao-inicio .dia-grupo :is(#roteiro,#roteiro-feito){background:none;padding:0;margin:0}
 .dia-vazio{display:block;margin:8px 0}
 .dia-item{background:var(--papel);border-radius:14px;margin:4px 0;overflow:hidden}
 .dia-item summary{display:grid;grid-template-columns:4.3em minmax(0,1fr) auto 10px;align-items:center;gap:7px;cursor:pointer;list-style:none;padding:12px;font-size:.92rem;min-height:54px;box-sizing:border-box;overflow-wrap:anywhere}
@@ -61,5 +57,5 @@ html[data-paisagem] body #secao-inicio .dia-grupo .dia-item>div button{flex:1;cu
 html[data-paisagem] body #secao-inicio .dia-grupo .dia-item>div button:first-child:not(:only-child){background:#006b63!important;color:white!important}
 .dia-item button:disabled{opacity:.56}
 #dia-aberto{display:flex;flex-direction:column}
-#secao-inicio #dia-aberto :is(#doses-painel,#roteiro):not([hidden]){display:contents}
+#secao-inicio #dia-aberto :is(#roteiro):not([hidden]){display:contents}
 #dia-aberto>h3{order:-1}

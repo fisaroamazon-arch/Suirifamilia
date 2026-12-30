@@ -66,7 +66,7 @@ html body #painel-adulto-container :is(button,summary,input,select):focus-visibl
     border-radius:18px;overflow:hidden;margin:14px 0;
     background:var(--v73-surface,Canvas);
 }
-html body .rotina-pessoal :is(button.med-atalho,button.j-atalho) {
+html body .rotina-pessoal button.j-atalho {
     background:transparent!important;color:var(--v73-ink,CanvasText)!important;
     padding:12px 15px!important;border:0!important;box-shadow:none!important;
     margin:0!important;border-radius:0!important;min-height:54px;gap:12px;line-height:1.28;
@@ -74,7 +74,6 @@ html body .rotina-pessoal :is(button.med-atalho,button.j-atalho) {
 }
 html body .rotina-pessoal button+button {border-top:1px solid var(--v73-line,#8795a866)!important}
 html body .rotina-pessoal button small {font-size:.79rem!important;color:var(--v73-muted,inherit)!important}
-.rotina-pessoal button.med-atalho:after {content:'›';margin-left:auto;font-size:1.5rem}
 html body .rotina-pessoal button:focus-visible {outline:3px solid currentColor;outline-offset:-4px}
 html body .rotina-pessoal button:active {background:var(--v73-surface2,transparent)!important}
 html body #secao-mercado .mercado-novo-detalhes {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(90px,1.5fr)!important;gap:8px}
@@ -182,8 +181,6 @@ html body .container-homem .navegacao-espacos a{border-radius:14px!important;min
 html body .container-mulher .atalhos-mulher-compactos button{min-height:48px;border-radius:16px!important}
 html body :is(.container-mulher,.container-homem) .cabecalho-espaco-pessoal h1{font-size:clamp(1.3rem,5.8vw,1.65rem)!important}
 html body :is(.container-mulher,.container-homem) .rotina-grupo summary{min-height:60px}
-#secao-inicio .rotina-dia>.med-atalho{margin:0}
-#secao-inicio .rotina-dia>.med-atalho[hidden]{display:none!important}
 @property --feito {syntax:"<percentage>";inherits:false;initial-value:0%}
 html[data-paisagem] body #cabecalho-topo-usuario #metas-diarias{
  display:grid;justify-items:center;gap:6px;flex:none;padding:0!important;

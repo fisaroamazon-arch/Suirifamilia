@@ -3,11 +3,6 @@
     'use strict';
     const S=window.Suiri;
     S.fecharJanelaAtual=()=>{
-        const med=document.getElementById('medicamentos-dialog');
-        if(med?.open){
-            med.dispatchEvent(new Event('cancel',{cancelable:true}));
-            return true;
-        }
         if(document.getElementById('jornada')?.open){window.SuiriJornada?.limpar();return true;}
         if(document.querySelector('[data-suiri-menu-aberto]')){window.suiriFecharMenuFlutuante?.();return true;}
         if(document.querySelector('dialog[open]'))return false;
@@ -43,12 +38,11 @@
             byId('secao-inicio').querySelector('.atalho-missoes').scrollIntoView({block:'start'});
         };
         function contar(){
-            const doses=byId('doses-feitas');
-            const encerradas=feitos.childElementCount+doses.childElementCount;
+            const encerradas=feitos.childElementCount;
             byId('dia-contagem').textContent=String(encerradas);
             // Uma resposta negativa encerra o registro, mas não cumpre a meta.
-            const todas=encerradas+roteiro.childElementCount+byId('doses-painel').childElementCount;
-            const feitas=encerradas-feitos.querySelectorAll('[data-falhou]').length-doses.querySelectorAll('[data-status="nao_ingerida"]').length;
+            const todas=encerradas+roteiro.childElementCount;
+            const feitas=encerradas-feitos.querySelectorAll('[data-falhou]').length;
             const percentual=feitas===todas&&todas?100:Math.min(99,Math.round(feitas*100/(todas||1)));
             anel.style.setProperty('--feito',percentual+'%');
             anel.firstElementChild.textContent=percentual+'%';
@@ -128,7 +122,6 @@
         function atualizarData(){
             if(dia!==S.today()){
                 compromissos=[];prazos=[];desenhar();
-                window.SuiriMedicamentos?.dosesNoPainel?.();
             }
             const h=new Date().getHours(),nome=window.perfilAtual?.nome?.trim().split(/\s+/)[0];
             byId('boas-vindas').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(nome?', '+nome:'')+'!';

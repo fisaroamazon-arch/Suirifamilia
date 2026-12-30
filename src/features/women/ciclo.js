@@ -263,6 +263,7 @@ window.processarEExibirPrevisao = function() {
     });
 
     if (ciclosValidosPassados.length === 0) {
+        window.coresDoCiclo?.(null);
         if (elFase) elFase.textContent = "Seu ciclo";
         if (elPrevisao) elPrevisao.textContent = "Registre a data de início para acompanhar seu ciclo.";
         if (elDataBase) elDataBase.textContent = "Sem histórico inicial registado";
@@ -342,6 +343,7 @@ window.processarEExibirPrevisao = function() {
         corGradiente = "linear-gradient(90deg, #a855f7, #6b21a8)";
     }
 
+    window.coresDoCiclo?.(diaAtualDoCiclo<=mediaCiclo ? chaveFase : null);
     if (elFase) elFase.textContent = diaAtualDoCiclo>mediaCiclo?'Além da previsão':faseTexto;
     if (elDataBase) elDataBase.textContent = `Início em ${formatarDataVisor(dataInicioUltimo)}`;
 

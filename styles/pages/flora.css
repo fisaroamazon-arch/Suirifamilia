@@ -57,9 +57,8 @@ html.j-feminino body #topo-flora .atalhos-mulher-compactos button{
 html.j-feminino body #topo-flora .atalhos-mulher-compactos button span{font-size:clamp(11px,3.1vw,13px)!important;color:var(--fl-ink)!important;white-space:normal!important;line-height:1.15!important}
 html.j-feminino body #topo-flora .atalhos-mulher-compactos img{width:24px!important;height:24px!important}
 html.j-feminino body main.container-mulher .rotina-pessoal{border:1px solid var(--fl-line)!important;background:var(--fl-paper)!important;border-radius:22px!important;margin:0 0 8px!important;padding:0 14px!important;overflow:hidden}
-html.j-feminino body main.container-mulher .rotina-pessoal button:is(.med-atalho,.j-atalho):not([hidden]){background:none!important;display:flex!important;align-items:center!important;padding:11px 0!important;gap:12px!important;color:var(--fl-ink)!important;min-height:68px!important}
+html.j-feminino body main.container-mulher .rotina-pessoal button.j-atalho:not([hidden]){background:none!important;display:flex!important;align-items:center!important;padding:11px 0!important;gap:12px!important;color:var(--fl-ink)!important;min-height:68px!important}
 html.j-feminino body main.container-mulher .rotina-pessoal button+button{border-top:1px solid var(--fl-line)!important}
-html.j-feminino body main.container-mulher .rotina-pessoal button.med-atalho>span:first-child{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:13px;color:var(--fl-accent)!important;background:var(--fl-tint)!important}
 html.j-feminino body main.container-mulher .rotina-pessoal button :is(strong,span){font-size:15px!important;color:var(--fl-ink)!important}
 html.j-feminino body main.container-mulher .rotina-pessoal button small{font-size:13px!important;color:var(--fl-muted)!important;margin-top:3px}
 .aviso-saude{padding:0 5px;font-size:13px;line-height:1.48;color:var(--fl-muted)}

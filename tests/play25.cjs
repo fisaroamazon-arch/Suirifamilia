@@ -13,9 +13,9 @@ assert(ciclo.includes('Fase Menstrual')&&ciclo.includes('suiri_ciclo_consentimen
 assert(!ciclo.includes('suiri_ciclo_consentimento_destinatario'));
 const manifest=read('android/app/src/main/AndroidManifest.xml');
 assert(!/SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM/.test(manifest));
-assert(manifest.includes('.MedicamentosAlarm" android:exported="false"'));
-assert(read('android/app/build.gradle').includes('versionCode 27'));
+assert(!manifest.includes('.MedicamentosAlarm" android:exported="false"'));
+assert(read('android/app/build.gradle').includes('versionCode 28'));
 const main=read('android/app/src/main/java/br/com/suirifamilia/app/MainActivity.java');
-assert(main.includes('sync-medicamentos')&&main.includes('interfaceLocal('));
-assert(!/setExact/.test(read('android/app/src/main/java/br/com/suirifamilia/app/MedicamentosAlarm.java')));
-console.log('Play 27: alertas discretos, consentimento e escopo verificados.');
+assert(!main.includes('sync-medicamentos')&&main.includes('interfaceLocal('));
+assert(!fs.existsSync('android/app/src/main/java/br/com/suirifamilia/app/MedicamentosAlarm.java'));
+console.log('Play 28: sem alarmes de medicamentos, consentimento e escopo verificados.');

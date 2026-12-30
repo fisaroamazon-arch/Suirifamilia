@@ -100,7 +100,7 @@ public final class MainActivity extends Activity {
         recursosAndroid += " SuiriConta/1 SuiriGoogle/1 SuiriPush/1";
         String versao = versaoInstalada();
         if (versao != null && versao.matches(FORMATO_VERSAO)) recursosAndroid += " SuiriFamiliaVersao/" + versao;
-        recursosAndroid += " SuiriPlay/1 SuiriRotinaNativa/1 SuiriFamiliaMedicamentos/1 SuiriInterfaceLocal/1 SuiriInterfaceLocal/1 SuiriInterfaceLocal/1 SuiriInterfaceLocal/1";
+        recursosAndroid += " SuiriPlay/1 SuiriRotinaNativa/1 SuiriInterfaceLocal/1";
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + recursosAndroid);
         final android.content.res.AssetManager appAssets = getApplicationContext().getAssets();
         // Também atende a primeira navegação após atualizar uma instalação com cache antigo.
@@ -150,16 +150,10 @@ public final class MainActivity extends Activity {
                             break;
                         case "notifications": enableNotifications(); break;
                         case "reminder": remind(); break;
-                        case "sync-medicamentos": if(!locked) sincronizarMedicamentos(); break;
-                        case "medicamentos-permissoes":
-                            if (request.hasGesture() && !locked) enableNotifications();
-                            break;
                         case "sync-alerts": sincronizarAlertas(); break;
                         case "clear-alerts":
                             SuiriPush.clear(MainActivity.this);
                             consultaAlertas++;
-                            consultaMedicamentos++;
-                            MedicamentosAlarm.cancel(MainActivity.this);
                             limparAlertas(getSystemService(NotificationManager.class));
                             getPreferences(MODE_PRIVATE).edit().remove("perfil_alertas").apply();
                             web.loadUrl(SITE + "index.html");
@@ -275,8 +269,7 @@ public final class MainActivity extends Activity {
             message("Login cancelado ou inválido.");
         }
         String tela = intent == null ? null : intent.getStringExtra("suiri_tela");
-        if ("medicamentos".equals(tela)) web.loadUrl(SITE + "index.html?medicamentos=1");
-        else if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(SITE + "index.html#" + tela);
+        if (Arrays.asList("inicio", "calendario", "financeiro").contains(tela)) web.loadUrl(SITE + "index.html#" + tela);
         else if (web.getUrl() == null) web.loadUrl(SITE);
     }
 
@@ -324,7 +317,7 @@ public final class MainActivity extends Activity {
         else return null;
         try {
             return new android.webkit.WebResourceResponse(mime,mime.startsWith("font/")?null:"UTF-8",
-                200,"OK",java.util.Collections.singletonMap("Cache-Control","no-store"),assets.open("interface27/"+path));
+                200,"OK",java.util.Collections.singletonMap("Cache-Control","no-store"),assets.open("interface28/"+path));
         } catch(java.io.IOException absent){return null;}
     }
 
@@ -407,20 +400,6 @@ public final class MainActivity extends Activity {
         for (StatusBarNotification n : manager.getActiveNotifications()) {
             if (n.getId() == ALERTA_DETALHADO) manager.cancel(n.getTag(), n.getId());
         }
-    }
-
-    private int consultaMedicamentos;
-    private void sincronizarMedicamentos() {
-        final int pedido=++consultaMedicamentos;
-        final String origem=web.getUrl();
-        if (origem==null||!isSite(Uri.parse(origem))) return;
-        web.evaluateJavascript("window.SuiriMedicamentos?.reminders()", resposta -> {
-            if (pedido!=consultaMedicamentos||!origem.equals(web.getUrl())||resposta==null)return;
-            try {
-                Object valor=new JSONTokener(resposta).nextValue();
-                if(valor instanceof String) MedicamentosAlarm.replace(this,(String)valor);
-            } catch (org.json.JSONException ignored) {}
-        });
     }
 
     private void sincronizarAlertas() {

@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const S=window.Suiri;
+const S=globalThis.window?.Suiri;
 function periodo(dia,valor,movimentos){
  const fim=dia.slice(0,8)+'01';
  if(valor){
@@ -42,6 +42,7 @@ const item=(tag,text)=>{const el=document.createElement(tag);el.textContent=text
 const dinheiro=c=>S.money(c/100),data=d=>d.slice(8)+'/'+d.slice(5,7);
 let uid,versao=0,notas=[],editando=null,ultimoDia,gravando=false;
 function limpar(){
+ window.coresDoCiclo?.(null);
  versao++;uid=null;notas=[];editando=null;
  root.hidden=true;$('abrir-notas').textContent='Minhas notas';
  if(dlg.open)dlg.close();
@@ -87,6 +88,7 @@ function financeiro(r,oculto){
  box.append(fix);
 }
 function roda(c){
+ window.coresDoCiclo?.(c?.fase);
  const link=item('a','');link.href='mulher.html';link.className='dia-roda';
  if(c){
  const anel=item('b',c.atual);anel.style.setProperty('--progresso',Math.min(100,100*c.atual/c.total)+'%');
@@ -145,11 +147,10 @@ async function atualizar(){
  if(user!==uid)limpar();
  if(!user||!window.cliente)return;
  uid=user;root.hidden=false;
- window.SuiriMedicamentos?.dosesNoPainel?.();
  const v=++versao,dia=ultimoDia=S.today(),familia=window.familiaAtualId;
  const ok=()=>v===versao&&user===dono()&&familia===window.familiaAtualId;
  async function carregar(id,fn){
-  try{await fn()}catch{if(ok())$(id).replaceChildren(item('small','Indisponível no momento.'))}
+  try{await fn()}catch{if(ok()&&id==='dia-ciclo')window.coresDoCiclo?.(null);if(ok())$(id).replaceChildren(item('small','Indisponível no momento.'))}
  }
  const check=r=>{if(r.error||!Array.isArray(r.data))throw Error();return r.data};
  $('dia-financas').hidden=!S.podeAbrirTela('financeiro');
@@ -183,5 +184,5 @@ async function atualizar(){
 window.SuiriPainel={atualizar,limpar,perfil(){if(uid!==dono())limpar();if(dono()&&window.usuarioAtual?.id)atualizar()}};
 document.addEventListener('suiri:session-ready',()=>{if(!uid)atualizar()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dono())atualizar()});
-setInterval(()=>{if(document.hidden||!dono())return;if(ultimoDia!==S.today())atualizar();else window.SuiriMedicamentos?.dosesNoPainel?.()},60000);
+setInterval(()=>{if(document.hidden||!dono())return;if(ultimoDia!==S.today())atualizar();},60000);
 })();

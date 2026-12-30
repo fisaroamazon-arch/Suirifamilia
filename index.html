@@ -45,10 +45,11 @@
     <link rel="stylesheet" href="styles/jornada.css?v=5f2b2a6de7cb">
     <link rel="stylesheet" href="styles/visual-v77.css?v=8b8e37948a3b">
     <link rel="stylesheet" href="styles/temas-familia.css?v=b0a7ad30d6e3">
-    <link rel="stylesheet" href="styles/rotina.css?v=3c1e4caa395c">
-<link rel="stylesheet" href="styles/painel-dia.css?v=44cc563add8b">
+    <link rel="stylesheet" href="styles/rotina.css?v=28">
+<link rel="stylesheet" href="styles/painel-dia.css?v=28">
 <link rel="stylesheet" href="styles/conformidade-play.css?v=dcf8ddd5f3e0">
-<link rel="stylesheet" href="styles/medicamentos.css?v=27">
+<link rel="stylesheet" href="styles/cores-ciclo.css?v=28">
+<script src="src/ui/cores-ciclo.js?v=28"></script>
 </head>
 <body>
 
@@ -187,13 +188,11 @@
                         <div class="atalho-missoes"><h2>Meu dia</h2><button type="button" onclick="navegarParaTela('missoes')">Missões do dia →</button></div>
                         <section id="dia-aberto" class="dia-grupo">
                             <h3>Em aberto</h3>
-                            <div id="doses-painel" hidden></div>
                             <div id="roteiro" hidden></div>
                             <small class="dia-vazio">Nada em aberto por aqui.</small>
                         </section>
                         <details id="dia-feito" class="dia-grupo">
                             <summary>Concluídas <span id="dia-contagem">0</span></summary>
-                            <div id="doses-feitas" hidden></div>
                             <div id="roteiro-feito" hidden></div>
                             <small class="dia-vazio">Nenhuma atividade concluída hoje.</small>
                         </details>
@@ -1840,7 +1839,7 @@
     <!-- Scripts Modulares -->
     <script src="src/ui/idiomas.js?v=c50b18637430"></script>
     <script src="src/core/conta.js?v=0ab69214dd7b"></script>
-    <script src="src/core/session.js?v=52159f7c7298"></script>
+    <script src="src/core/session.js?v=28"></script>
 <script src="src/core/offline.js?v=63b990511789"></script>
     <script src="src/ui/icons.js?v=8be3e6f08036"></script>
     <script src="src/features/rewards/gamificacao.js?v=916057bb2471"></script>
@@ -1868,7 +1867,7 @@
 <script src="src/features/goals/metas-anuais.js?v=f93c6ad566c2"></script>
 <script src="src/core/lifecycle.js?v=052c90096f0d"></script>
     <script src="src/features/family/membros.js?v=4c1f1b8b5821"></script>
-<script src="src/features/agenda/calendario.js?v=28f680ceea01"></script>
+<script src="src/features/agenda/calendario.js?v=28"></script>
 <script src="src/features/notifications/android.js?v=28b70528f0ec"></script>
 <script src="src/features/notifications/painel.js?v=6a7ec1c16fea"></script>
 <script src="src/core/realtime.js?v=f81ce057c2e0"></script>
@@ -1894,9 +1893,7 @@
     <script src="src/features/personal/jornada-metricas.js?v=89181f578425"></script>
     <script src="src/features/personal/jornada-familia.js?v=a71bd0a8ee00"></script>
     <script src="src/features/personal/jornada.js?v=513f9fffd613"></script>
-    <script src="src/features/personal/medicamentos-agenda.js?v=b1a990258a40"></script>
-<script src="src/features/personal/medicamentos.js?v=fafb82dbf762"></script>
-<script src="src/ui/rotina.js?v=285ee1651341"></script>
+<script src="src/ui/rotina.js?v=28"></script>
 <dialog id="bloco-pessoal" aria-labelledby="notas-titulo">
  <div class="dia-flex"><strong id="notas-titulo">Notas pessoais</strong><button id="fechar-notas">Fechar</button></div>
  <textarea id="texto-nota" rows="5" maxlength="8000" placeholder="Escreva uma ideia ou lembrete…" aria-label="Texto da nota"></textarea>
@@ -1906,7 +1903,7 @@
  <input type="search" id="busca-nota" aria-label="Buscar notas" placeholder="Buscar notas">
  <div id="lista-notas"></div>
 </dialog>
-<script src="src/ui/painel-dia.js?v=5ac3362553d4"></script>
+<script src="src/ui/painel-dia.js?v=28"></script>
 <script src="src/ui/rotina-nativa.js?v=9b99e85d7751"></script>
 </body>
 </html>
