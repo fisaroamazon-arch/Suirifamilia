@@ -7,13 +7,14 @@ def signingFile = System.getenv('SUIRI_ANDROID_KEYSTORE')
 android {
     namespace 'br.com.suirifamilia.app'
     compileSdk 36
+    if (findProject(':suiri_essencial')) assetPacks = [':suiri_essencial']
 
     defaultConfig {
         applicationId 'br.com.suirifamilia.app'
         minSdk 26
         targetSdk 36
-        versionCode 30
-        versionName '1.0.30'
+        versionCode 31
+        versionName '1.0.31'
     }
 
     signingConfigs {
@@ -42,6 +43,9 @@ android {
 }
 
 dependencies {
+    implementation 'com.google.android.play:asset-delivery:2.3.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
     implementation platform('com.google.firebase:firebase-bom:34.6.0')
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'androidx.credentials:credentials:1.5.0'

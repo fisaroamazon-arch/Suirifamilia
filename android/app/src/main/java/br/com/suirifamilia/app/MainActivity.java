@@ -51,6 +51,13 @@ public final class MainActivity extends Activity {
     private static final int VOICE = 1, GALLERY = 2, MICROPHONE = 3, CAMERA = 4, NOTIFICATIONS = 5, SAVE_PDF = 6;
     private static final int PDF_CHUNK = 65536, MAX_PDF_BASE64 = 16000000;
     private WebView web;
+    private PersonalAssistant assistant;
+    private boolean activeAssistant;
+    boolean assistantAllowed() {
+        if(locked||!activeAssistant||web==null||web.getUrl()==null||isFinishing()||isDestroyed())return false;
+        Uri u=Uri.parse(web.getUrl());
+        return isSite(u)&&("/Suirifamilia/".equals(u.getPath())||"/Suirifamilia/index.html".equals(u.getPath()));
+    }
     private int pageGeneration;
     private boolean choosingGoogle;
     private static final String WEB_CLIENT_ID = "875568585629-ne57nks0sgdd4abgmnk40un20cv75bng.apps.googleusercontent.com";
@@ -92,6 +99,8 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
 
         web = new WebView(this);
+        assistant=new PersonalAssistant(this,web);
+        assistant.receive(getIntent());
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
@@ -116,6 +125,7 @@ public final class MainActivity extends Activity {
 
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 pageGeneration++;
+                assistant.stop();
                 fecharRotinaNativa();
                 ocultarOffline();
                 definirTelaInteiraPiano(false);
@@ -257,6 +267,7 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        assistant.receive(intent);
         abrirTelaInicial(intent);
     }
 
@@ -516,6 +527,10 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] result) {
         super.onRequestPermissionsResult(code, permissions, result);
+        if(code==VoiceAssistant.MIC_REQUEST){
+            assistant.permission(!locked&&result.length>0&&result[0]==PackageManager.PERMISSION_GRANTED);
+            return;
+        }
         boolean granted = result.length > 0 && result[0] == PackageManager.PERMISSION_GRANTED;
         if (code == MICROPHONE) {
             if (granted) startVoice();
@@ -612,17 +627,20 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        activeAssistant=true;
         SuiriPush.foreground = true;
         if (locked && Build.VERSION.SDK_INT >= 30) authenticateDevice(false);
     }
     @Override protected void onStop() {
         if (deviceLock()) setLocked(true);
+        if(assistant!=null)assistant.stop();
         super.onStop();
     }
 
     @Override protected void onPause() {
         pararTourFalado();
         SuiriPush.foreground = false;
+        activeAssistant=false;
         super.onPause();
     }
 
@@ -631,6 +649,7 @@ public final class MainActivity extends Activity {
             vozTour.shutdown();
             vozTour = null;
         }
+        if(assistant!=null)assistant.close();
         super.onDestroy();
     }
 

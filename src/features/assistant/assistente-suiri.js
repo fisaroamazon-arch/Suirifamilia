@@ -3,7 +3,6 @@
 'use strict';
 const MODELS=[
 {id:'essential',name:'Essencial',file:'LFM2.5-350M',mb:219,ram:4,description:'Comandos curtos, formulários e menor consumo. Reserva econômica.'},
-{id:'plus',name:'Plus',file:'LFM2.5-1.2B',mb:696,ram:6,description:'Instruções e extração de dados mais elaboradas. Português a validar.'},
 {id:'advanced',name:'Avançado',file:'LFM3-1.7B',mb:1100,ram:8,description:'Conversação, análise e comandos mais complexos. Manter Essencial como reserva.'},
 {id:'vision',name:'Vision',file:'LFM3-VL-2B',mb:1479,ram:12,description:'Complemento opcional para fotos, documentos e tabelas. Não substitui o modelo textual.'}];
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();

@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = 'SuiriFamilia'
 include ':app'
+
+if (file('suiri_essencial/build.gradle').exists()) include ':suiri_essencial'

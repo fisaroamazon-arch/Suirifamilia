@@ -1,15 +1,16 @@
-name: Preparar AAB Suíri
+name: Suíri Pessoal 1.0.31 • IA local • teste interno
 
 on:
   workflow_dispatch:
   push:
-    branches: ['codex/ia-familia-30']
+    branches: ['codex/ia-familia-31']
 
 permissions:
   contents: read
 
 jobs:
   bundle:
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,6 +47,45 @@ jobs:
           node tests/mural-play.cjs
           node tests/rotina-nativa-play.cjs
           node tests/assistente-30.cjs
+      - uses: actions/cache@v4
+        with:
+          path: |
+            android/app/src/main/jniLibs
+            ${{ runner.temp }}/ia-host/libsuiri_ai.so
+          key: ia31-b12359-v1-${{ hashFiles('android/ia/CMakeLists.txt', 'android/ia/local-ai.cpp') }}
+      - name: Compilar motor e testar o Essencial
+        run: |
+          set -euo pipefail
+          base="$PWD/android"
+          llama="$RUNNER_TEMP/llama.cpp"
+          git clone --depth 1 --branch b12359 https://github.com/ggml-org/llama.cpp.git "$llama"
+          test "$(git -C "$llama" rev-parse HEAD)" = b1b770d90d94cad9e9ea5b993bdbc383a522fb28
+          python3 android/ia/prepare-models.py "$base" "$llama"
+          # Run the very same JNI generation code against verified real Essential weights on Linux.
+          if [[ ! -f "$RUNNER_TEMP/ia-host/libsuiri_ai.so" ]]; then
+          cmake -S android/ia -B "$RUNNER_TEMP/ia-host" -G Ninja -DLLAMA_SOURCE="$llama" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/ia-host" --target suiri_ai --parallel 4
+
+          fi
+          mkdir -p "$RUNNER_TEMP/smoke"
+          javac -d "$RUNNER_TEMP/smoke" android/ia/smoke/LocalAi.java
+          java -cp "$RUNNER_TEMP/smoke" br.com.suirifamilia.app.LocalAi "$RUNNER_TEMP/ia-host/libsuiri_ai.so" "$base/suiri_essencial/src/main/assets/LFM2.5-350M-QAD-Q4_0.gguf"
+          if [[ ! -f "$base/app/src/main/jniLibs/arm64-v8a/libsuiri_ai.so" ]]; then
+          ndk="$(find /usr/local/lib/android/sdk/ndk -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          test -f "$ndk/build/cmake/android.toolchain.cmake"
+          cmake -S android/ia -B "$RUNNER_TEMP/ia-build" -G Ninja -DLLAMA_SOURCE="$llama" -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_static -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/ia-build" --target suiri_ai --parallel 4
+          mkdir -p "$base/app/src/main/jniLibs/arm64-v8a"
+          cp "$RUNNER_TEMP/ia-build/libsuiri_ai.so" "$base/app/src/main/jniLibs/arm64-v8a/"
+          # Keep preexisting compatibility with 32-bit devices; no AI runtime for those ABIs.
+          printf '%s\n' 'int suiri_conventional_only(void){return 0;}' > "$RUNNER_TEMP/stub.c"
+          bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          for spec in 'armeabi-v7a:armv7a-linux-androideabi24' 'x86:i686-linux-android24' 'x86_64:x86_64-linux-android24'; do
+            abi="${spec%%:*}"; compiler="${spec#*:}"
+            mkdir -p "$base/app/src/main/jniLibs/$abi"
+            "$bin/$compiler-clang" -shared -fPIC -Wl,-z,max-page-size=16384 "$RUNNER_TEMP/stub.c" -o "$base/app/src/main/jniLibs/$abi/libsuiri_ai.so"
+          done
+          fi
       - name: Validar segredos da assinatura
         shell: bash
         env:
@@ -76,12 +116,12 @@ jobs:
           [[ "$actual" == "$SUIRI_ANDROID_CERT_SHA256" ]] || { echo '::error::A chave não corresponde ao certificado cadastrado'; exit 1; }
           gradle -p android --no-daemon --console=plain :app:bundleRelease
           mkdir -p dist
-          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-Organizador-Pessoal-1.0.30.aab
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/Suiri-Organizador-Pessoal-1.0.31.aab
           unzip -p dist/*.aab 'base/dex/classes*.dex' > "$RUNNER_TEMP/dex"
           grep -aFq '875568585629-ne57nks0sgdd4abgmnk40un20cv75bng.apps.googleusercontent.com' "$RUNNER_TEMP/dex"
           unzip -p dist/*.aab base/manifest/AndroidManifest.xml > "$RUNNER_TEMP/manifest"
           grep -aFq 'br.com.suirifamilia.app' "$RUNNER_TEMP/manifest"
-          grep -aFq '1.0.30' "$RUNNER_TEMP/manifest"
+          grep -aFq '1.0.31' "$RUNNER_TEMP/manifest"
           grep -aFq 'Suíri Organizador Pessoal' "$RUNNER_TEMP/manifest"
           grep -aFq 'com.google.firebase.MESSAGING_EVENT' "$RUNNER_TEMP/manifest"
           grep -aFq 'SuiriPush' "$RUNNER_TEMP/dex"
@@ -89,11 +129,21 @@ jobs:
             unzip -p dist/*.aab "base/assets/interface29/$item" | cmp - "$item"
           done
           if unzip -Z1 dist/*.aab | grep -Ei 'medicamentos|anticoncep'; then exit 1; fi
-          jarsigner -verify -certs dist/Suiri-Organizador-Pessoal-1.0.30.aab
-          sha256sum dist/Suiri-Organizador-Pessoal-1.0.30.aab | tee dist/Suiri-Organizador-Pessoal-1.0.30.sha256
+          unzip -p dist/*.aab base/assets/public/ia-modelos.json > "$RUNNER_TEMP/models.json"
+          python3 - <<'PY'
+          import glob,zipfile,json,hashlib
+          z=zipfile.ZipFile(glob.glob('dist/*.aab')[0])
+          models=json.loads(z.read('base/assets/public/ia-modelos.json'))
+          assert [m['id'] for m in models]==['essential','advanced','vision']
+          entry=models[0]['files'][0]
+          assert hashlib.sha256(z.read('suiri_essencial/assets/'+entry['name'])).hexdigest()==entry['sha256']
+          assert len(z.read('base/lib/arm64-v8a/libsuiri_ai.so'))>1000000
+          PY
+          jarsigner -verify -certs dist/Suiri-Organizador-Pessoal-1.0.31.aab
+          sha256sum dist/Suiri-Organizador-Pessoal-1.0.31.aab | tee dist/Suiri-Organizador-Pessoal-1.0.31.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Suiri-Organizador-Pessoal-1.0.30-PILOTO-PARCIAL-AAB
+          name: Suiri-Organizador-Pessoal-1.0.31-IA-INTERNO-AAB
           path: dist/*
           retention-days: 7
           if-no-files-found: error
