@@ -354,6 +354,11 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   assert.equal(reg.libido,8);
   assert(md.querySelector('#container-grafico-svg-radar svg'));
   m.Suiri.reloadPersonal();assert.equal(m.dadosRadarIntimo.historico[0].id,reg.id);
+  const perfil=m.perfilAtual,user=m.usuarioAtual;
+  m.perfilAtual={...perfil,id:'perfil-teste-b'};m.usuarioAtual={...user,id:'perfil-teste-b'};
+  m.Suiri.reloadPersonal();assert.equal(m.dadosRadarIntimo.historico.length,0);
+  m.perfilAtual=perfil;m.usuarioAtual=user;m.Suiri.reloadPersonal();
+  assert.equal(m.dadosRadarIntimo.historico[0].id,reg.id);
   m.removerItemHistoricoRadar(reg.id);assert.equal(m.dadosRadarIntimo.historico.length,0);
   md.getElementById('tom-ativo').click();
   for(const [fisico,estresse,tom] of [[8,6,'energia'],[2,7,'pausa'],[5,8,'calma'],[5,5,'reflexao']]){
@@ -365,6 +370,12 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   doc.getElementById('nota-pessoal').value='4';doc.getElementById('nota-percepcao').value='3';
   await a.salvarRadarFeminilidadeCompleto();
   const f=a.dadosRadarFeminilidade.historico[0];assert.equal(f.pessoal,4);assert.equal(f.percepcao,3);
+  const titular=a.perfilAtual,auth=a.usuarioAtual;
+  a.perfilAtual={...titular,id:'perfil-teste-c'};a.usuarioAtual={...auth,id:'perfil-teste-c'};
+  a.Suiri.reloadPersonal();assert.equal(a.dadosRadarFeminilidade.historico.length,0);
+  a.perfilAtual=titular;a.usuarioAtual=auth;a.Suiri.reloadPersonal();
+  assert.equal(a.dadosRadarFeminilidade.historico[0].id,f.id);
+  assert.equal(new Set(Object.values(a.ORIENTACOES_FASES_CICLO).map(r=>r.cards.libido.badge)).size,4);
   a.removerItemHistoricoRadarFeminilidade(f.id);
   assert.equal(a.dadosRadarFeminilidade.historico.length,0);
  });

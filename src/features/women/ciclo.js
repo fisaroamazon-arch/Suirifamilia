@@ -634,11 +634,11 @@ window.renderizarConteudoModalOrientacoes = function() {
                 </div>
 
                 <div style="font-size:11.5px; color:#581c87; margin-bottom:8px; line-height:1.4; background:#fdf4ff; border-radius:8px; padding:7px 9px;">
-                    <strong>O que acontece no seu corpo:</strong> ${c.fisiologia}
+                    <strong style="display:block">Sobre esta fase</strong> ${c.fisiologia}
                 </div>
 
                 <div style="font-size:11.5px; color:#3b0764; line-height:1.45;">
-                    <strong style="font-size:10px; font-weight:800; color:#7c3aed; text-transform:uppercase; display:block; margin-bottom:4px;">Como lidar da melhor forma:</strong>
+                    <strong style="font-size:10px; font-weight:800; color:#7c3aed; text-transform:uppercase; display:block; margin-bottom:4px;">Sugestões para você</strong>
                     <ul style="margin:0; padding-left:16px; display:flex; flex-direction:column; gap:4px;">
                         ${c.como_lidar.map(item => `<li style="font-size:11px;">${item}</li>`).join('')}
                     </ul>

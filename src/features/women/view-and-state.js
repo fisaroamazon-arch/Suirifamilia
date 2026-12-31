@@ -27,7 +27,7 @@ window.configMetasFemininas = Suiri.parseJSON(Suiri.storage.getItem('suiri_metas
     "Desconexão Noturna (Zero Telas)"
 ];
 
-window.dadosRadarFeminilidade = Suiri.parseJSON(Suiri.storage.getItem('suiri_radar_fem')) || {
+window.dadosRadarFeminilidade = (Suiri.radarPermitido?.() && Suiri.parseJSON(Suiri.storage.getItem('suiri_radar_fem'))) || {
     vitalidade: 3,
     paz_mental: 3,
     afeto_libido: 3,
@@ -213,28 +213,28 @@ window.ORIENTACOES_FASES_CICLO = {
             },
             libido: {
                 titulo: "Libido e intimidade",
-                badge: "Individual",
+                badge: "Aconchego",
                 sub: "Como você se sente?",
                 cor: "#6b21a8",
                 icone: "🔥",
                 fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
                 como_lidar: [
-                    "Faça registros de como se sente, se desejar.",
-                    "Respeite suas preferências e limites.",
-                    "Compartilhe informações somente quando quiser."
+                    "Nos dias de fluxo, o que traz conforto para você?",
+                    "Converse sobre a vontade de ficar perto ou ter um tempo só seu.",
+                    "Se quiser, registre como se sentiu sem precisar informar uma relação."
                 ]
             },
             energia: {
                 titulo: "Energia e rotina",
-                badge: "Individual",
+                badge: "Seu ritmo",
                 sub: "Seu ritmo, suas metas",
                 cor: "#e11d48",
                 icone: "⚡",
                 fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "Organize sua rotina de acordo com seu bem-estar.",
-                    "Registre a energia e as atividades realizadas.",
-                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
+                    "Escolha uma prioridade para hoje.",
+                    "Deixe um intervalo livre entre compromissos.",
+                    "Anote o que ajudou você a se sentir confortável."
                 ]
             }
         }
@@ -261,28 +261,28 @@ window.ORIENTACOES_FASES_CICLO = {
             },
             libido: {
                 titulo: "Libido e intimidade",
-                badge: "Individual",
+                badge: "Descoberta",
                 sub: "Como você se sente?",
                 cor: "#7c3aed",
                 icone: "🔥",
                 fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
                 como_lidar: [
-                    "Faça registros de como se sente, se desejar.",
-                    "Respeite suas preferências e limites.",
-                    "Compartilhe informações somente quando quiser."
+                    "Depois do início do ciclo, observe se algo mudou no seu desejo.",
+                    "Proponha um encontro diferente se houver vontade dos dois.",
+                    "Registre o que despertou seu interesse ou deu vontade de desacelerar."
                 ]
             },
             energia: {
                 titulo: "Energia e rotina",
-                badge: "Individual",
+                badge: "Retomada",
                 sub: "Seu ritmo, suas metas",
                 cor: "#16a34a",
                 icone: "⚡",
                 fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "Organize sua rotina de acordo com seu bem-estar.",
-                    "Registre a energia e as atividades realizadas.",
-                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
+                    "Reveja uma meta que ficou pendente.",
+                    "Escolha um primeiro passo que caiba no seu dia.",
+                    "No fim do dia, registre se o ritmo foi confortável."
                 ]
             }
         }
@@ -309,28 +309,28 @@ window.ORIENTACOES_FASES_CICLO = {
             },
             libido: {
                 titulo: "Libido e intimidade",
-                badge: "Individual",
+                badge: "Conexão",
                 sub: "Como você se sente?",
                 cor: "#c026d3",
                 icone: "🔥",
                 fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
                 como_lidar: [
-                    "Faça registros de como se sente, se desejar.",
-                    "Respeite suas preferências e limites.",
-                    "Compartilhe informações somente quando quiser."
+                    "Uma janela estimada de ovulação não determina o desejo. Confira como se sente hoje.",
+                    "Se quiser intimidade, pergunte o que seria agradável para os dois.",
+                    "No Radar, separe a sua satisfação da impressão que teve sobre a outra pessoa."
                 ]
             },
             energia: {
                 titulo: "Energia e rotina",
-                badge: "Individual",
+                badge: "Presença",
                 sub: "Seu ritmo, suas metas",
                 cor: "#d97706",
                 icone: "⚡",
                 fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "Organize sua rotina de acordo com seu bem-estar.",
-                    "Registre a energia e as atividades realizadas.",
-                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
+                    "Observe em que horário você tem mais disposição.",
+                    "Reserve esse horário para algo que pede atenção.",
+                    "Inclua uma pausa antes da próxima tarefa."
                 ]
             }
         }
@@ -357,28 +357,28 @@ window.ORIENTACOES_FASES_CICLO = {
             },
             libido: {
                 titulo: "Libido e intimidade",
-                badge: "Individual",
+                badge: "Afeto",
                 sub: "Como você se sente?",
                 cor: "#581c87",
                 icone: "🔥",
                 fisiologia: "A disposição e o desejo variam de pessoa para pessoa e não podem ser previstos apenas pela fase do ciclo.",
                 como_lidar: [
-                    "Faça registros de como se sente, se desejar.",
-                    "Respeite suas preferências e limites.",
-                    "Compartilhe informações somente quando quiser."
+                    "Na aproximação do próximo ciclo, que tipo de carinho você prefere?",
+                    "Conversem sobre o que mudou e o que continua agradável.",
+                    "Compare seus registros com os da semana anterior sem cobrar um resultado."
                 ]
             },
             energia: {
                 titulo: "Energia e rotina",
-                badge: "Individual",
+                badge: "Equilíbrio",
                 sub: "Seu ritmo, suas metas",
                 cor: "#64748b",
                 icone: "⚡",
                 fisiologia: "Disposição, sono e tolerância a atividades variam. O calendário não indica intensidade apropriada de exercícios nem necessidades nutricionais.",
                 como_lidar: [
-                    "Organize sua rotina de acordo com seu bem-estar.",
-                    "Registre a energia e as atividades realizadas.",
-                    "Procure um profissional de saúde para dúvidas sobre sintomas ou exercício."
+                    "Reveja a agenda da próxima semana.",
+                    "Se estiver cansada, redistribua tarefas da casa.",
+                    "Anote as atividades que gostaria de repetir no próximo ciclo."
                 ]
             }
         }

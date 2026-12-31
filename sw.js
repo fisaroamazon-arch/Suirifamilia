@@ -191,7 +191,7 @@ const SHELL=[
   "./src/features/women/sintomas.js?v=866127af83db",
   "./src/features/women/diario.js?v=9440e01d92cb",
   "./src/features/women/relaxamento.js?v=f00be19319a3",
-  "./src/features/women/ciclo.js?v=28",
+  "./src/features/women/ciclo.js?v=29",
   "./src/pages/women-player.js?v=dfcd5ec6512e",
   "./src/ui/audio-visualizer-v75.js?v=e6e2c5a731d0",
   "./homem.html",
