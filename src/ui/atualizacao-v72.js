@@ -1,4 +1,4 @@
-/* Suiri Família 7.2 · acesso, navegação visual e apoio voluntário. */
+/* Suiri Família 7.2 · acesso, navegação visual. */
 (function(){
     const S=window.Suiri;
     function genero(){
@@ -46,6 +46,8 @@
                 if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
                 nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
                 link.setAttribute('aria-current','location');
+                const btn=document.getElementById(link.hash.slice(1))?.querySelector('[aria-controls="painel-radar-homem"],#btn-toggle-radar-bloco');
+                if(btn)S.togglePanel(btn,true);
             });
             cards[0].before(nav);
         }

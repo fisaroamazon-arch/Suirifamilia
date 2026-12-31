@@ -3,6 +3,22 @@
     const S=window.Suiri;
     const defaults=['Hidratação Consciente (2L)','Pausa / Leitura Inspiradora','Movimento Suave / Treino','Alimentação Nutritiva','Momento de Silêncio / Respiração','Desconexão Noturna (Zero Telas)'];
     S.legacyPersonalKeys=['suiri_rituais_fem','suiri_metas_fem_config','suiri_midia_mulher_assistida','suiri_midia_mulher_quero_ver','suiri_ciclo_duracao_media_manual','suiri_midia_assistida','suiri_manutencao_masc','suiri_lazer_masc'];
+    S.radarPermitido=()=>{
+        const p=window.perfilAtual;
+        return !!p?.id && p.id===window.usuarioAtual?.id && !p.eh_kids && !window.modoKidsAtivo &&
+            !['kids','dependente'].includes(p.papel);
+    };
+    S.gravarRadar=(atual,masc=false)=>{
+        if(!S.radarPermitido())return false;
+        try{
+            if(masc)localStorage.setItem(window.obterChaveStorageMasc('radar_intimo'),JSON.stringify(atual));
+            else S.storage.setItem('suiri_radar_fem',JSON.stringify(atual));
+            return true;
+        }catch{
+            window.mostrarToast?.('Não foi possível salvar neste aparelho. Confira o espaço disponível.','erro');
+            return false;
+        }
+    };
     S.reloadPersonal=function(){
         if(!window.perfilAtual?.id)return;
         const get=(key,fallback)=>S.parseJSON(S.storage.getItem(key),fallback);
@@ -20,6 +36,7 @@
             window.configMissoesForja=mget('config_missoes',window.missoesPadraoForja||[]);
             window.dadosForjaDiaria=mget('forja_diaria',{});
             window.dadosEstadoDiario=mget('estado_diario',{humor:5,estresse:5,fisico:5,mental:5,historico:[]});
+            window.dadosRadarIntimo=(S.radarPermitido() && mget('radar_intimo',null))||{libido:5,realizacao:5,parceira:5,ultima_relacao:null,historico:[]};
             window.dadosReflexoesFavoritas=mget('estoicas_favoritas',[]);
             window.dadosMidiaQueroVerMasc=mget('midia_quero_ver',[]);
         }

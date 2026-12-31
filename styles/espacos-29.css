@@ -1,0 +1,37 @@
+html[data-theme][data-men-style=estoico]{
+ --v73-bg:#0d1727;--v73-surface:#152338;--v73-surface2:#213650;--v73-ink:#fffaf0;--v73-muted:#c5cfdf;--v73-line:#455a73;--v73-accent:#f3cb84;--v73-accent2:#ead7ae;--v73-contrast:#171d29;--espaco-raio:22px
+}
+html[data-theme][data-men-style=atleta]{
+ --v73-bg:#101416;--v73-surface:#1b2122;--v73-surface2:#293336;--v73-ink:#f4fff7;--v73-muted:#c2d2ca;--v73-line:#405249;--v73-accent:#aff967;--v73-accent2:#67ebba;--v73-contrast:#13210d;--espaco-raio:15px
+}
+html[data-theme][data-men-style][data-tom=energia]{--v73-accent:#8df785;--v73-accent2:#67efbc}
+html[data-theme][data-men-style][data-tom=calma]{--v73-accent:#8ddaff;--v73-accent2:#add4fd}
+html[data-theme][data-men-style][data-tom=pausa]{--v73-accent:#ffbc65;--v73-accent2:#ffd69b}
+html[data-theme][data-men-style][data-tom=reflexao]{--v73-accent:#d2afff;--v73-accent2:#b3b5ff}
+html[data-theme][data-men-style] body:has(.container-homem){
+ --espaco-halo:color-mix(in srgb,var(--v73-accent) 17%,transparent);
+ background:radial-gradient(ellipse 95vw 480px at 94% 0,var(--espaco-halo),transparent 85%),var(--v73-bg) fixed!important
+}
+html[data-theme][data-men-style] body .container-homem{max-width:700px!important;margin:auto!important;box-sizing:border-box;min-width:0;padding-inline:clamp(12px,4vw,22px)!important}
+html[data-theme][data-men-style] body .container-homem .cabecalho-espaco-pessoal{
+ background:linear-gradient(113deg,var(--v73-surface),color-mix(in srgb,var(--v73-accent) 16%,var(--v73-surface)))!important
+}
+html[data-theme][data-men-style] body .cabecalho-espaco-pessoal:after{content:"";position:absolute;z-index:-1;right:-44px;top:-40px;width:136px;height:136px;border:1px solid var(--v73-accent);border-radius:50%;box-shadow:0 0 0 9px var(--espaco-halo),0 0 0 22px var(--espaco-halo);opacity:.5}
+html[data-theme][data-men-style=atleta] body .cabecalho-espaco-pessoal:after{border-radius:8px;transform:skewX(-25deg);right:-70px}
+html[data-theme][data-men-style] body #tom-dia:not([hidden]){display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--v73-surface);padding:12px 16px;border-radius:var(--espaco-raio);margin:12px 0;cursor:pointer}
+#tom-dia strong,#tom-dia small{display:block;color:var(--v73-ink)!important}
+#tom-dia small{font-size:13px;color:var(--v73-muted)!important;margin-top:4px}
+html[data-theme][data-men-style] body #tom-dia #tom-ativo{appearance:none;cursor:pointer;padding:3px!important;margin:0;flex:none;width:46px!important;height:26px!important;min-height:0!important;border:none!important;background:var(--v73-line)!important;border-radius:24px!important}
+#tom-ativo:before{display:block;content:"";width:20px;height:20px;border-radius:50%;background:var(--v73-ink)}
+#tom-ativo:checked:before{transform:translateX(20px);background:var(--v73-accent)}
+#tom-dia:has(:checked){box-shadow:inset 3px 0 var(--v73-accent)}
+html[data-men-style] body #painel-radar-homem>div:first-child{flex-wrap:wrap;gap:8px}
+html[data-men-style] body #painel-radar-homem .btn-principal{min-height:44px;padding:10px 14px!important;font-size:14px!important}
+html[data-men-style] body #painel-radar-homem input{min-width:0;max-width:100%}
+html[data-men-style] body .container-homem .aviso-local{display:block;color:var(--v73-muted)!important;font-size:13px;line-height:1.45;margin-block:10px}
+html.j-feminino body .avaliacao-intima{border:1px solid var(--fl-line);background:var(--fl-tint)!important;border-radius:16px;padding:14px;min-inline-size:0;margin:8px 0 15px;display:grid;gap:8px}
+html.j-feminino body .avaliacao-intima :is(legend,label,p,select){color:var(--fl-ink)!important;font-size:14px;line-height:1.45;margin:0}
+.avaliacao-intima :is(legend,label){font-weight:700}
+html.j-feminino body .avaliacao-intima select{background:var(--fl-paper)!important;border:1px solid var(--fl-line);width:100%;min-height:44px;border-radius:10px;padding:8px}
+#lista-historico-radar-fem>div,#lista-historico-radar-notas>div{flex-wrap:wrap;gap:6px}
+@media(prefers-reduced-motion:no-preference){#tom-ativo:before{transition:transform .2s}#tom-dia,.cabecalho-espaco-pessoal{transition:border-color .3s,box-shadow .3s}}

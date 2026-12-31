@@ -846,15 +846,25 @@ window.renderizarEsqueletoEspacoMulher = function() {
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                             <span style="font-size:11.5px; font-weight:800; color:#3b0764; display:flex; align-items:center; gap:6px;">
                                 <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/icone-fogo.svg';" alt="Afeto" style="width:16px; height:16px; object-fit:contain;">
-                                Afeto & Magnetismo:
+                                Afeto e libido
                             </span>
                             <strong id="badge-afeto-valor" style="font-size:10.5px; color:#9333ea; background:#ede9fe; padding:2px 8px; border-radius:6px;">Conexão Serena</strong>
                         </div>
                         <input type="range" id="range-afeto-fem" min="1" max="5" value="3" step="0.01" style="width:100%; accent-color:#9333ea; cursor:pointer;" oninput="window.atualizarRotuloSliderFeminilidade('afeto_libido')">
                     </div>
+                    <fieldset class="avaliacao-intima">
+                      <legend>Vida a dois · opcional</legend>
+                      <p>Registre como você se sentiu. A segunda avaliação representa apenas a sua percepção.</p>
+                      ${[['pessoal','Minha satisfação'],['percepcao','Satisfação da outra pessoa']].map(([id,nome])=>`
+                        <label for="nota-${id}">${nome}</label>
+                        <select id="nota-${id}"><option value="">Não avaliar</option>
+                        ${['Muito baixa','Baixa','Moderada','Alta','Muito alta'].map((t,i)=>`<option value="${i+1}">${i+1} · ${t}</option>`).join('')}</select>
+                      `).join('')}
+                    </fieldset>
+
 
                     <div style="text-align:right; margin-bottom:12px;">
-                        <button type="button" class="btn-principal" style="padding:8px 20px; font-size:12px; border-radius:12px; background:linear-gradient(135deg, #7c3aed 0%, #581c87 100%); color:#fff; border:none; font-weight:800; cursor:pointer;" onclick="window.salvarRadarFeminilidadeCompleto()">Registar</button>
+                        <button type="button" class="btn-principal" style="padding:8px 20px; font-size:12px; border-radius:12px; background:linear-gradient(135deg, #7c3aed 0%, #581c87 100%); color:#fff; border:none; font-weight:800; cursor:pointer;" onclick="window.salvarRadarFeminilidadeCompleto()">Registrar</button>
                     </div>
 
                     <!-- DIAGNÓSTICO E CURVAS TEMPORAIS (SVG) -->
@@ -864,7 +874,7 @@ window.renderizarEsqueletoEspacoMulher = function() {
                             <div class="legenda-grafico-diario">
                                 <span style="--cor-curva:#7c3aed">Vitalidade</span>
                                 <span style="--cor-curva:#e11d48">Tensão emocional</span>
-                                <span style="--cor-curva:#0f766e">Afeto e magnetismo</span>
+                                <span style="--cor-curva:#0f766e">Afeto e libido</span><span style="--cor-curva:#b45309">Minha satisfação</span><span style="--cor-curva:#2563eb">Minha percepção</span>
                             </div>
                         </div>
                         <div id="container-grafico-svg-mulher"></div>

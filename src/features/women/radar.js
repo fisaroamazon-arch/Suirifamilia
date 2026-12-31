@@ -83,6 +83,9 @@ window.atualizarRotuloSliderFeminilidade = function(tipo) {
 };
 
 window.salvarRadarFeminilidadeCompleto = async function() {
+    if(!Suiri.radarPermitido())return;
+    const pessoal=Number(document.getElementById('nota-pessoal')?.value)||null;
+    const percepcao=Number(document.getElementById('nota-percepcao')?.value)||null;
     const dtRelacao = document.getElementById('slider-data-relacao-fem')?.value || null;
     const vVit = Math.round(Number(document.getElementById('range-vitalidade-fem')?.value || '3'));
     const vPaz = Math.round(Number(document.getElementById('range-pazmental-fem')?.value || '3'));
@@ -93,7 +96,7 @@ window.salvarRadarFeminilidadeCompleto = async function() {
     const novoRegistro = {
         id: 'rad_fem_' + Date.now(),
         data: hojeStr,
-        ultima_relacao: dtRelacao,
+        ultima_relacao: dtRelacao, pessoal, percepcao,
         vitalidade: vVit,
         paz_mental: vPaz,
         afeto_libido: vAfeto,
@@ -102,21 +105,10 @@ window.salvarRadarFeminilidadeCompleto = async function() {
         txtAfeto: window.obterDescricaoNotaFeminilidade('afeto_libido', vAfeto)
     };
 
-    window.dadosRadarFeminilidade.ultima_relacao = dtRelacao;
-    window.dadosRadarFeminilidade.vitalidade = vVit;
-    window.dadosRadarFeminilidade.paz_mental = vPaz;
-    window.dadosRadarFeminilidade.afeto_libido = vAfeto;
-
-    if (!Array.isArray(window.dadosRadarFeminilidade.historico)) {
-        window.dadosRadarFeminilidade.historico = [];
-    }
-
-    window.dadosRadarFeminilidade.historico.unshift(novoRegistro);
-    if (window.dadosRadarFeminilidade.historico.length > 20) {
-        window.dadosRadarFeminilidade.historico = window.dadosRadarFeminilidade.historico.slice(0, 20);
-    }
-
-    Suiri.storage.setItem('suiri_radar_fem', JSON.stringify(window.dadosRadarFeminilidade));
+    const atual={ultima_relacao:dtRelacao,vitalidade:vVit,paz_mental:vPaz,afeto_libido:vAfeto,pessoal,percepcao,
+        historico:[novoRegistro,...(window.dadosRadarFeminilidade.historico||[])].slice(0,30)};
+    if(!Suiri.gravarRadar(atual))return;
+    window.dadosRadarFeminilidade=atual;
     window.renderizarHistoricoRadarFeminilidade();
     window.renderizarGraficoETendenciasFeminilidade();
 
@@ -150,6 +142,7 @@ window.renderizarHistoricoRadarFeminilidade = function() {
             <div style="background:#ffffff; border:1px solid #d8b4fe; padding:8px 12px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
                 <div>
                     <span style="font-size:10px; font-weight:800; color:#581c87; display:block;">${dataFmt}${infoRelacao}</span>
+                    ${reg.pessoal||reg.percepcao?`<small>Minha satisfação ${Number(reg.pessoal)||'—'} · Minha percepção ${Number(reg.percepcao)||'—'}</small>`:''}
                     <span style="font-size:11px; color:#3b0764; font-weight:700; display:flex; align-items:center; gap:6px; margin-top:2px;">
                         <img src="assets/icons-modern/icone-energia.svg" alt="Vitalidade" style="width:16px; height:16px; object-fit:contain;"> ${reg.txtVit} | 
                         <img src="assets/icons-modern/icone-estresse.svg" alt="Paz" style="width:16px; height:16px; object-fit:contain;"> ${reg.txtPaz}
@@ -170,13 +163,15 @@ window.renderizarHistoricoRadarFeminilidade = function() {
 
 window.removerItemHistoricoRadarFeminilidade = function(id) {
     if (!window.dadosRadarFeminilidade.historico) return;
-    const atual=window.dadosRadarFeminilidade;
+    const atual={...window.dadosRadarFeminilidade};
     atual.historico=atual.historico.filter(r=>r.id!==id);
     const topo=atual.historico[0];
     for(const campo of ['vitalidade','paz_mental','afeto_libido'])atual[campo]=topo?.[campo]||3;
     atual.ultima_relacao=topo?.ultima_relacao||null;
+    atual.pessoal=topo?.pessoal??null;atual.percepcao=topo?.percepcao??null;
+    if(!Suiri.gravarRadar(atual))return;
+    window.dadosRadarFeminilidade=atual;
     window.preencherRadarLocal();
-    Suiri.storage.setItem('suiri_radar_fem', JSON.stringify(window.dadosRadarFeminilidade));
     window.renderizarHistoricoRadarFeminilidade();
     window.renderizarGraficoETendenciasFeminilidade();
 };
@@ -185,6 +180,10 @@ window.removerItemHistoricoRadarFeminilidade = function(id) {
 window.preencherRadarLocal = function(){
     const data=window.dadosRadarFeminilidade;
     if(!data)return;
+    for(const k of ['pessoal','percepcao']){
+        const el=document.getElementById('nota-'+k);
+        if(el)el.value=data[k]||'';
+    }
             const inDt = document.getElementById('slider-data-relacao-fem');
             const rngVit = document.getElementById('range-vitalidade-fem');
             const rngPaz = document.getElementById('range-pazmental-fem');
@@ -226,7 +225,8 @@ window.renderizarGraficoETendenciasFeminilidade = function() {
     const series = [
         ['vitalidade', 'Vitalidade', '#7c3aed'],
         ['paz_mental', 'Tensão emocional', '#e11d48'],
-        ['afeto_libido', 'Afeto e magnetismo', '#0f766e']
+        ['afeto_libido', 'Afeto e libido', '#0f766e'],
+        ['pessoal','Minha satisfação','#b45309'],['percepcao','Minha percepção','#2563eb']
     ].map(([campo, label, color]) => ({
         label, color, values: points.map(reg => nota(reg, campo))
     }));
@@ -243,18 +243,20 @@ window.renderizarGraficoETendenciasFeminilidade = function() {
     const medP_Ant = calcMedia(semAnt, 'paz_mental');
     const medA_Ant = calcMedia(semAnt, 'afeto_libido');
 
+    const complemento=arr=>arr.some(r=>r.pessoal||r.percepcao)?
+        `<small style="display:block">Minha satisfação ${calcMedia(arr,'pessoal')??'—'}<br>Minha percepção ${calcMedia(arr,'percepcao')??'—'}</small>`:'';
     if (contComp) {
         contComp.innerHTML = `
             <div style="background:#faf5ff; border:1px solid #d8b4fe; padding:7px 10px; border-radius:10px;">
                 <span style="font-size:10px; color:#6b21a8; font-weight:800; text-transform:uppercase; display:block;">Últimos 7 dias:</span>
                 <span style="font-size:11.5px; color:#3b0764; font-weight:700; display:block; margin-top:2px;">
-                    🌸 ${medV_Atu ?? '—'} | 🧘‍♀️ ${medP_Atu ?? '—'} | ❤️ ${medA_Atu ?? '—'}
+                    🌸 ${medV_Atu ?? '—'} | 🧘‍♀️ ${medP_Atu ?? '—'} | ❤️ ${medA_Atu ?? '—'}${complemento(semAtual)}
                 </span>
             </div>
             <div style="background:#faf5ff; border:1px solid #d8b4fe; padding:7px 10px; border-radius:10px;">
                 <span style="font-size:10px; color:#6b21a8; font-weight:800; text-transform:uppercase; display:block;">7 dias anteriores:</span>
                 <span style="font-size:11.5px; color:#3b0764; font-weight:700; display:block; margin-top:2px;">
-                    ${(medV_Ant || medP_Ant || medA_Ant) ? `🌸 ${medV_Ant ?? '—'} | 🧘‍♀️ ${medP_Ant ?? '—'} | ❤️ ${medA_Ant ?? '—'}` : '<em style="color:#94a3b8; font-size:10.5px;">Sem histórico</em>'}
+                    ${complemento(semAnt)}${(medV_Ant || medP_Ant || medA_Ant) ? `🌸 ${medV_Ant ?? '—'} | 🧘‍♀️ ${medP_Ant ?? '—'} | ❤️ ${medA_Ant ?? '—'}` : '<em style="color:#94a3b8; font-size:10.5px;">Sem histórico</em>'}
                 </span>
             </div>
         `;

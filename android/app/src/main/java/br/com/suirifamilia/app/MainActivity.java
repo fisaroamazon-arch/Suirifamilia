@@ -307,7 +307,7 @@ public final class MainActivity extends Activity {
         if(path.isEmpty())path="index.html";
         if(path.contains("..") || !path.matches("[a-zA-Z0-9_.@/-]+"))return null;
         String mime;
-        if(path.equals("index.html")||path.equals("mulher.html"))mime="text/html";
+        if(path.equals("index.html")||path.equals("mulher.html")||path.equals("homem.html"))mime="text/html";
         else if(path.endsWith(".js"))mime="application/javascript";
         else if(path.endsWith(".css"))mime="text/css";
         else if(path.endsWith(".svg"))mime="image/svg+xml";
@@ -317,7 +317,7 @@ public final class MainActivity extends Activity {
         else return null;
         try {
             return new android.webkit.WebResourceResponse(mime,mime.startsWith("font/")?null:"UTF-8",
-                200,"OK",java.util.Collections.singletonMap("Cache-Control","no-store"),assets.open("interface28/"+path));
+                200,"OK",java.util.Collections.singletonMap("Cache-Control","no-store"),assets.open("interface29/"+path));
         } catch(java.io.IOException absent){return null;}
     }
 

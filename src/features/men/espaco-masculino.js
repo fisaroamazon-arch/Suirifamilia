@@ -35,6 +35,7 @@ window.missoesPadraoForja = [
 window.configMissoesForja = Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('config_missoes'))) || window.missoesPadraoForja;
 window.dadosForjaDiaria = Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('forja_diaria'))) || {};
 window.dadosEstadoDiario = Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('estado_diario'))) || { humor: 5, estresse: 5, fisico: 5, mental: 5, historico: [] };
+window.dadosRadarIntimo = (Suiri.radarPermitido?.() && Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('radar_intimo')))) || { libido: 5, realizacao: 5, parceira: 5, ultima_relacao: null, historico: [] };
 window.dadosReflexoesFavoritas = Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('estoicas_favoritas'))) || [];
 window.dadosMidiaAssistida = Suiri.parseJSON(Suiri.storage.getItem('suiri_midia_assistida')) || [];
 window.dadosMidiaQueroVerMasc = Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('midia_quero_ver'))) || [];
@@ -249,6 +250,7 @@ window.abrirEspacoMasculino = async function() {
         window.configMissoesForja = Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('config_missoes'))) || window.missoesPadraoForja;
         window.dadosForjaDiaria = Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('forja_diaria'))) || {};
         window.dadosEstadoDiario = Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('estado_diario'))) || { humor: 5, estresse: 5, fisico: 5, mental: 5, historico: [] };
+        window.dadosRadarIntimo = (Suiri.radarPermitido?.() && Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('radar_intimo')))) || { libido: 5, realizacao: 5, parceira: 5, ultima_relacao: null, historico: [] };
         window.dadosReflexoesFavoritas = Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('estoicas_favoritas'))) || [];
         window.dadosMidiaQueroVerMasc = Suiri.parseJSON(localStorage.getItem(window.obterChaveStorageMasc('midia_quero_ver'))) || [];
     } catch (e) {}
@@ -261,6 +263,8 @@ window.abrirEspacoMasculino = async function() {
     window.renderizarPainelEvolucaoForja();
     window.renderizarHistoricoForja();
     window.renderizarGraficoETendenciasEstadoDiario();
+    window.renderizarGraficoETendenciasRadar();
+    window.renderizarHistoricoRadarIntimo();
     window.atualizarVisualizacaoMidia();
     window.renderizarHistoricoQueroVerMasc();
     window.renderizarHistoricoAssistidos();
@@ -693,7 +697,135 @@ window.renderizarEsqueletoEspacoMasculino = function() {
             </div>
             <div style="background:#f0fdf4; border:1px dashed #86efac; padding:12px; border-radius:12px;">
                 <span style="font-size:10.5px; font-weight:800; color:#047857; text-transform:uppercase; margin-bottom:4px; display:block;">Doutrina Física & Nutrição • Sorteio Aleatório</span>
-                <span class="rotulo-dia-arsenal">DICA DO DIA · ${new Date().toLocaleDateString('pt-BR')}</span><p id="texto-arsenal-pratico-conteudo" style="font-size:12.5px; color:#15803d; margin:0; line-height:1.45; font-weight:600;">${sabedoriaArsenal}</p>
+                <span class="rotulo-dia-arsenal">DICA DO DIA · ${new Date().toLocaleDateString('pt-BR')}</span><p id="texto-arsenal-pratico-conteudo" aria-live="polite" style="font-size:12.5px; color:#15803d; margin:0; line-height:1.45; font-weight:600;">${sabedoriaArsenal}</p><small class="aviso-local">Acervo de sugestões gerais. Respeite seus limites e procure orientação profissional para personalizar treinos e alimentação.</small>
+            </div>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- 4. RADAR PESSOAL & VIDA A DOIS -->
+        <!-- ============================================================= -->
+        <div class="cartao-geral" style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #e11d48; box-shadow:0 4px 18px rgba(15,23,42,0.05); margin-bottom:14px; padding:16px 18px; border-radius:18px;">
+            <button type="button" class="botao-painel-pessoal" aria-expanded="false" aria-controls="painel-radar-homem" onclick="Suiri.togglePanel(this)">Radar pessoal · Vida a dois</button>
+            <div id="painel-radar-homem" class="oculto corpo-painel-pessoal">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/love.svg';" alt="Radar Íntimo" style="width:35px; height:35px; object-fit:contain;">
+                    <strong style="font-size:14px; color:#0f172a; font-weight:900;">Radar Pessoal & Vida a Dois</strong>
+                </div>
+                <button type="button" class="btn-principal" style="padding:4px 10px; font-size:10px; border-radius:7px; width:auto; background:#ea580c; color:#fff; font-weight:800; border:none;" onclick="window.salvarRadarIntimoCompleto()">Salvar Momento</button>
+            </div>
+
+            <p class="aviso-local">Seu histórico fica neste aparelho, no seu perfil. Limpar os dados do aplicativo apaga os registros. A avaliação da outra pessoa reflete apenas a sua percepção.</p>
+            <div style="background:#fff1f2; border:1px dashed #fecdd3; padding:12px; border-radius:12px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span style="font-size:10px; font-weight:800; color:#be123c; text-transform:uppercase;">Dinâmica a Dois</span>
+                    <button type="button" onclick="window.sortearNovaDinamicaADois()" style="background:none; border:none; color:#be123c; font-size:11px; font-weight:800; cursor:pointer;" title="Sortear outra dica">🔀 Sortear</button>
+                </div>
+                <p id="texto-dinamica-a-dois-conteudo" style="font-size:12.5px; color:#9f1239; margin:0; line-height:1.5; font-weight:600;">${pilulaSemanal}</p>
+            </div>
+
+            <!-- Data da Relação -->
+            <div style="margin-bottom:14px;">
+                <label style="font-size:11px; font-weight:800; color:#0f172a; display:block; margin-bottom:4px;">Data da relação íntima (opcional)</label>
+                <input type="date" id="slider-data-relacao" aria-label="Data da relação íntima" max="${Suiri.today()}" style="width:100%; box-sizing:border-box; padding:9px 12px; border-radius:10px; border:1px solid #cbd5e1; font-size:12px; background:#f8fafc; color:#0f172a; outline:none; font-weight:600;">
+            </div>
+
+            <!-- Disposição / Libido -->
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px 14px; border-radius:14px; margin-bottom:12px;">
+                <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-bottom:6px;">Disposição / Libido</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                    <button type="button" onclick="window.alternarSecaoRetratil('legenda-libido-radar')" 
+                            style="background:none; border:none; padding:2px 0; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                        <img src="assets/icons-modern/icone-manual.svg" onerror="this.onerror=null; this.src='assets/icons-modern/icone-manual.svg';" alt="Manual" style="width:14px; height:14px; object-fit:contain;">
+                        <span style="font-size:11px; font-weight:700; color:#e11d48; text-decoration:underline;">Instrução</span>
+                    </button>
+                    <span id="badge-libido-valor" style="font-size:11.5px; font-weight:800; color:#be123c; text-align:right;">Normal</span>
+                </div>
+                <input type="range" id="range-libido" aria-label="Disposição e libido" class="slider-suiri-animado slider-suiri-libido" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloSlider('libido')">
+                <div id="legenda-libido-radar" class="oculto" style="margin-top:8px; background:#fff1f2; border-left:3px solid #e11d48; padding:8px 10px; border-radius:8px; font-size:11px; color:#9f1239; line-height:1.45;">
+                    Deslize a barra para expressar como esteve seu ânimo sexual e desejo prévio: marque mais para a esquerda se a disposição esteve em baixa, ou mais para a direita se sentiu pleno apetite, magnetismo e vitalidade íntima.
+                </div>
+            </div>
+
+            <!-- Performance & Satisfação Própria -->
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px 14px; border-radius:14px; margin-bottom:12px;">
+                <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-bottom:6px;">Performance & Satisfação Própria</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                    <button type="button" onclick="window.alternarSecaoRetratil('legenda-realizacao-radar')" 
+                            style="background:none; border:none; padding:2px 0; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                        <img src="assets/icons-modern/icone-manual.svg" onerror="this.onerror=null; this.src='assets/icons-modern/icone-manual.svg';" alt="Manual" style="width:14px; height:14px; object-fit:contain;">
+                        <span style="font-size:11px; font-weight:700; color:#0284c7; text-decoration:underline;">Instrução</span>
+                    </button>
+                    <span id="badge-realizacao-valor" style="font-size:11.5px; font-weight:800; color:#0369a1; text-align:right;">Satisfeito</span>
+                </div>
+                <input type="range" id="range-realizacao" aria-label="Satisfação pessoal" class="slider-suiri-animado slider-suiri-realizacao" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloSlider('realizacao')">
+                <div id="legenda-realizacao-radar" class="oculto" style="margin-top:8px; background:#f0f9ff; border-left:3px solid #0284c7; padding:8px 10px; border-radius:8px; font-size:11px; color:#0369a1; line-height:1.45;">
+                    Deslize a barra para expressar como você se sentiu com o seu corpo e o momento a dois: marque mais para a esquerda se sentiu cansaço ou frustração, ou mais para a direita se sentiu potência física, satisfação e plenitude pessoal.
+                </div>
+            </div>
+
+            <!-- Satisfação da outra pessoa · sua percepção -->
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px 14px; border-radius:14px; margin-bottom:12px;">
+                <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-bottom:6px;">Satisfação da outra pessoa · sua percepção</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                    <button type="button" onclick="window.alternarSecaoRetratil('legenda-parceira-radar')" 
+                            style="background:none; border:none; padding:2px 0; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                        <img src="assets/icons-modern/icone-manual.svg" onerror="this.onerror=null; this.src='assets/icons-modern/icone-manual.svg';" alt="Manual" style="width:14px; height:14px; object-fit:contain;">
+                        <span style="font-size:11px; font-weight:700; color:#d97706; text-decoration:underline;">Instrução</span>
+                    </button>
+                    <span id="badge-parceira-valor" style="font-size:11.5px; font-weight:800; color:#b45309; text-align:right;">Satisfeita</span>
+                </div>
+                <input type="range" id="range-parceira" aria-label="Minha percepção da satisfação da outra pessoa" class="slider-suiri-animado slider-suiri-parceira" min="1" max="10" value="5" step="0.01" oninput="window.atualizarRotuloSlider('parceira')">
+                <div id="legenda-parceira-radar" class="oculto" style="margin-top:8px; background:#fffbeb; border-left:3px solid #d97706; padding:8px 10px; border-radius:8px; font-size:11px; color:#92400e; line-height:1.45;">
+                    Deslize a barra para expressar a sua percepção sobre a entrega e o prazer dela: marque mais para a esquerda se sentiu desconexão ou insatisfação, ou mais para a direita se percebeu prazer intenso, cumplicidade e total realização mútua.
+                </div>
+            </div>
+
+            <!-- GRÁFICO RETRÁTIL DO RADAR ÍNTIMO -->
+            <div style="border-top:1px dashed #cbd5e1; padding-top:10px; margin-bottom:10px;">
+                <div onclick="window.alternarSecaoRetratil('bloco-grafico-radar-intimo', 'seta-grafico-radar-intimo')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:#f8fafc; padding:8px 12px; border-radius:10px; border:1px solid #e2e8f0;">
+                    <span style="font-size:11.5px; font-weight:800; color:#0f172a;">📊 Ver / Ocultar Gráfico & Análise Comparativa</span>
+                    <span id="seta-grafico-radar-intimo" style="font-size:12px; color:#0f172a; transition:transform 0.2s ease;">▼</span>
+                </div>
+                <div id="bloco-grafico-radar-intimo" class="oculto" style="margin-top:10px;">
+                    <div id="painel-tendencias-radar" style="background:#fff1f2; border:1px solid #fecdd3; padding:12px; border-radius:14px; margin-bottom:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:11px; font-weight:800; color:#be123c; text-transform:uppercase;">📈 Comparativo de Semanas</span>
+                            <span id="badge-status-semanal" style="font-size:10px; font-weight:800; background:#ffe4e6; color:#9f1239; padding:2px 6px; border-radius:6px;">Ativo</span>
+                        </div>
+                        <div id="bloco-comparativo-semanas" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;"></div>
+                        <div id="texto-insight-tendencia" style="font-size:11.5px; color:#881337; line-height:1.45; font-weight:500; background:#ffffff; padding:8px 10px; border-radius:8px; border-left:3px solid #e11d48; border:1px solid #fecdd3;">
+                            Aguardando registros para análise comparativa.
+                        </div>
+                    </div>
+
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px; border-radius:14px;">
+                        <div class="titulo-grafico-diario">
+                            <span style="font-size:11px; font-weight:800; color:#0f172a;">Últimos 30 dias · escala de 1 a 10</span>
+                            <div class="legenda-grafico-diario">
+                                <span style="--cor-curva:#e11d48">Libido</span>
+                                <span style="--cor-curva:#0284c7">Performance</span>
+                                <span style="--cor-curva:#d97706">Parceira</span>
+                            </div>
+                        </div>
+                        <div id="container-grafico-svg-radar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Histórico Retrátil Confidencial -->
+            <div style="border-top:1px dashed #cbd5e1; padding-top:10px;">
+                <div onclick="window.alternarSecaoRetratil('bloco-historico-radar-conteudo', 'seta-historico-radar')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:#f8fafc; padding:8px 12px; border-radius:10px; border:1px solid #e2e8f0;">
+                    <span style="font-size:11.5px; font-weight:800; color:#0f172a; display:inline-flex; align-items:center; gap:6px;">
+                        <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/love.svg';" alt="Love" style="width:15px; height:15px; object-fit:contain;">
+                        Histórico Confidencial (<span id="contador-historico-radar">0</span>)
+                    </span>
+                    <span id="seta-historico-radar" style="font-size:12px; color:#0f172a; transition:transform 0.2s ease;">▼</span>
+                </div>
+                <div id="bloco-historico-radar-conteudo" class="oculto" style="margin-top:8px; display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
+                    <div id="lista-historico-radar-notas" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
             </div>
         </div>
 
@@ -1424,6 +1556,7 @@ window.salvarEstadoDiarioCompleto = async function() {
         };
         localStorage.setItem(chave, JSON.stringify(atualizados));
         window.dadosEstadoDiario = atualizados;
+        window.atualizarTomMasculino?.();
     } catch {
         window.mostrarToast?.('Não foi possível salvar o estado do dia neste aparelho.', 'erro');
         return;
@@ -1462,8 +1595,198 @@ window.renderizarGraficoETendenciasEstadoDiario = function() {
 };
 
 // =========================================================================
-// Funcionalidades íntimas descontinuadas.
+// 6. RADAR PESSOAL & VIDA A DOIS
+// =========================================================================
 
+window.obterDescricaoNotaSlider = function(tipo, valor) {
+    const v = Math.round(Number(valor));
+    if (tipo === 'libido') {
+        if (v <= 2) return "Baixa / Desanimado";
+        if (v <= 4) return "Disposição Baixa";
+        if (v <= 6) return "Normal";
+        if (v <= 8) return "Alta / Disposto";
+        return "Desejo Máximo";
+    } else if (tipo === 'realizacao') {
+        if (v <= 2) return "Frustrado";
+        if (v <= 4) return "Insatisfeito";
+        if (v <= 6) return "Satisfeito";
+        if (v <= 8) return "Muito Gratificante";
+        return "Pleno & Revigorado";
+    } else if (tipo === 'parceira') {
+        if (v <= 2) return "Distante / Insatisfeita";
+        if (v <= 4) return "Pouco Conectada";
+        if (v <= 6) return "Satisfeita";
+        if (v <= 8) return "Radiante";
+        return "Totalmente Realizada";
+    }
+    return "Satisfeito";
+};
+
+window.atualizarRotuloSlider = function(tipo) {
+    const elRange = document.getElementById(`range-${tipo}`);
+    const elBadge = document.getElementById(`badge-${tipo}-valor`);
+    if (elRange && elBadge) {
+        elBadge.textContent = window.obterDescricaoNotaSlider(tipo, elRange.value);
+    }
+};
+
+window.salvarRadarIntimoCompleto = async function() {
+    if(!Suiri.radarPermitido())return;
+    const dtRelacao = document.getElementById('slider-data-relacao')?.value || null;
+    const vLibido = Math.round(Number(document.getElementById('range-libido')?.value || '5'));
+    const vRealizacao = Math.round(Number(document.getElementById('range-realizacao')?.value || '5'));
+    const vParceira = Math.round(Number(document.getElementById('range-parceira')?.value || '5'));
+    const hojeStr = Suiri.today();
+
+    if(dtRelacao && dtRelacao>hojeStr)return window.mostrarToast?.('Escolha uma data até hoje.','erro');
+    const novoRegistro = {
+        id: 'rad_' + Date.now(),
+        data: hojeStr,
+        ultima_relacao: dtRelacao,
+        libido: vLibido,
+        realizacao: vRealizacao,
+        parceira: vParceira,
+        textoLibido: window.obterDescricaoNotaSlider('libido', vLibido),
+        textoRealizacao: window.obterDescricaoNotaSlider('realizacao', vRealizacao),
+        textoParceira: window.obterDescricaoNotaSlider('parceira', vParceira)
+    };
+
+    const atual={ultima_relacao:dtRelacao,libido:vLibido,realizacao:vRealizacao,parceira:vParceira,
+        historico:[novoRegistro,...(window.dadosRadarIntimo.historico||[])].slice(0,30)};
+    if(!Suiri.gravarRadar(atual,true))return;
+    window.dadosRadarIntimo=atual;
+    window.renderizarGraficoETendenciasRadar();
+    window.renderizarHistoricoRadarIntimo();
+
+    if (typeof window.mostrarToast === 'function') {
+        window.mostrarToast("Momento registrado com sucesso! ⭐", "sucesso");
+    }
+
+};
+
+window.renderizarGraficoETendenciasRadar = function() {
+    const hist = window.dadosRadarIntimo.historico || [];
+    const contGraf = document.getElementById('container-grafico-svg-radar');
+    const contComp = document.getElementById('bloco-comparativo-semanas');
+    const elInsight = document.getElementById('texto-insight-tendencia');
+
+    if (!contGraf) return;
+
+    const { points, current: semAtual, previous: semAnterior } = Suiri.radarPeriods(hist);
+    if (!points.length) {
+        contGraf.textContent = 'Nenhum registro nos últimos 30 dias.';
+        if (contComp) contComp.textContent = 'Sem registros para comparação.';
+        if (elInsight) elInsight.textContent = 'Registre um momento a dois para acompanhar sua evolução.';
+        return;
+    }
+
+    const nota = (reg, campo, fallback) => {
+        const valor = Number(reg[campo] ?? reg[fallback]);
+        return valor >= 1 && valor <= 10 ? valor : null;
+    };
+    const series = [
+        ['libido', 'Libido', '#e11d48', 'libido'],
+        ['realizacao', 'Performance', '#0284c7', 'energia'],
+        ['parceira', 'Parceira', '#d97706', 'estresse']
+    ].map(([campo, label, color, fallback]) => ({
+        label, color, values: points.map(reg => nota(reg, campo, fallback))
+    }));
+    contGraf.innerHTML = Suiri.dailyChart(points.map(reg => reg.data), series, 1, 10);
+
+    const calcMedia = (arr, campo, fallback) => {
+        const valores = arr.map(reg => nota(reg, campo, fallback)).filter(Number.isFinite);
+        return valores.length ? (valores.reduce((a, b) => a + b, 0) / valores.length).toFixed(1) : null;
+    };
+
+    const medL_Atu = calcMedia(semAtual, 'libido', 'libido');
+    const medR_Atu = calcMedia(semAtual, 'realizacao', 'energia');
+    const medP_Atu = calcMedia(semAtual, 'parceira', 'estresse');
+
+    const medL_Ant = calcMedia(semAnterior, 'libido', 'libido');
+    const medR_Ant = calcMedia(semAnterior, 'realizacao', 'energia');
+    const medP_Ant = calcMedia(semAnterior, 'parceira', 'estresse');
+
+    if (contComp) {
+        contComp.innerHTML = `
+            <div style="background:#ffffff; padding:8px 10px; border-radius:10px; border:1px solid #fecdd3;">
+                <span style="font-size:10px; color:#be123c; font-weight:800; text-transform:uppercase; display:block;">Últimos 7 dias:</span>
+                <span style="font-size:11.5px; color:#0f172a; font-weight:700; display:block; margin-top:3px;">
+                    🔥 ${medL_Atu ?? '—'} | ⚡ ${medR_Atu ?? '—'} | ❤️ ${medP_Atu ?? '—'}
+                </span>
+            </div>
+            <div style="background:#ffffff; padding:8px 10px; border-radius:10px; border:1px solid #fecdd3;">
+                <span style="font-size:10px; color:#be123c; font-weight:800; text-transform:uppercase; display:block;">7 dias anteriores:</span>
+                <span style="font-size:11.5px; color:#0f172a; font-weight:700; display:block; margin-top:3px;">
+                    ${(medL_Ant || medR_Ant || medP_Ant) ? `🔥 ${medL_Ant ?? '—'} | ⚡ ${medR_Ant ?? '—'} | ❤️ ${medP_Ant ?? '—'}` : '<em style="color:#64748b; font-size:10.5px;">Sem dados</em>'}
+                </span>
+            </div>
+        `;
+    }
+
+    if (elInsight) {
+        if (!semAtual.length) {
+            elInsight.textContent = 'Registre um momento para acompanhar os últimos 7 dias.';
+        } else if (parseFloat(medP_Atu) >= 7.5 && parseFloat(medR_Atu) >= 7.5) {
+            elInsight.textContent = 'Sua satisfação e sua percepção da outra pessoa ficaram altas nesta semana. Que tal conversar sobre os momentos que vocês mais gostaram?';
+        } else if (parseFloat(medL_Atu) >= 7.0 && parseFloat(medR_Atu) <= 5.0) {
+            elInsight.innerHTML = `💡 <strong>Ajuste de Ritmo:</strong> Disposição em alta, porém a performance/realização sentida ficou moderada. Reduza a pressa e priorize o clima de cumplicidade.`;
+        } else {
+            elInsight.innerHTML = `🎯 <strong>Conexão Constante:</strong> Mantenha o diálogo aberto e a antecipação carinhosa ao longo da rotina para preservar o magnetismo a dois.`;
+        }
+    }
+};
+
+window.renderizarHistoricoRadarIntimo = function() {
+    const cont = document.getElementById('lista-historico-radar-notas');
+    const elContador = document.getElementById('contador-historico-radar');
+    if (!cont) return;
+
+    const hist = window.dadosRadarIntimo.historico || [];
+    if (elContador) elContador.textContent = hist.length;
+
+    if (hist.length === 0) {
+        cont.innerHTML = '<span style="font-size:11px; color:#64748b; text-align:center; display:block; padding:8px;">Nenhuma avaliação confidencial registrada ainda.</span>';
+        return;
+    }
+
+    cont.innerHTML = hist.map(reg => `
+        <div style="background:#ffffff; border:1px solid #e2e8f0; padding:8px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <span style="font-size:10px; font-weight:800; color:#64748b; display:block;">Data: ${reg.data}${reg.ultima_relacao ? ' • Relação em ' + reg.ultima_relacao : ''}</span>
+                <span style="font-size:11.5px; color:#0f172a; font-weight:700; display:flex; align-items:center; gap:6px; margin-top:2px;">
+                    ⚡ ${reg.textoRealizacao || reg.textoEnergia} | 
+                    ❤️ ${reg.textoParceira || reg.textoEstresse}
+                </span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:10.5px; font-weight:800; color:#be123c; background:#fff1f2; border:1px solid #fecdd3; padding:3px 6px; border-radius:6px; display:inline-flex; align-items:center; gap:3px;">
+                    <img src="assets/icons-modern/love.svg" onerror="this.onerror=null; this.src='assets/icons-modern/icone-fogo.svg';" alt="Libido" style="width:14px; height:14px; object-fit:contain;"> ${reg.textoLibido}
+                </span>
+                <button type="button" onclick="window.removerItemHistoricoRadar('${reg.id}')" style="background:none; border:none; cursor:pointer; padding:2px; display:flex; align-items:center;" title="Remover registro">
+                    <img src="assets/icons-modern/icone-lixo.svg" alt="Excluir" style="width:16px; height:16px; object-fit:contain;">
+                </button>
+            </div>
+        </div>
+    `).join('');
+};
+
+window.removerItemHistoricoRadar = function(id) {
+    if(!Suiri.radarPermitido())return;
+    const historico=window.dadosRadarIntimo.historico.filter(r=>r.id!==id);
+    const topo=historico[0];
+    const atual={historico,ultima_relacao:topo?.ultima_relacao||null,libido:topo?.libido??5,
+        realizacao:topo?.realizacao??topo?.energia??5,parceira:topo?.parceira??topo?.estresse??5};
+    if(!Suiri.gravarRadar(atual,true))return;
+    window.dadosRadarIntimo=atual;
+    document.getElementById('slider-data-relacao').value=atual.ultima_relacao||'';
+    for(const k of ['libido','realizacao','parceira']){
+        document.getElementById('range-'+k).value=atual[k]; window.atualizarRotuloSlider(k);
+    }
+    window.renderizarGraficoETendenciasRadar();
+    window.renderizarHistoricoRadarIntimo();
+};
+
+// =========================================================================
 // 7. CURADORIA DE 200 FILMES & SÉRIES (MODO SEQUENCIAL + ALEATÓRIO 🔀 + TMDB)
 // =========================================================================
 
@@ -1895,6 +2218,22 @@ window.renderizarListasMasculinas = function() {
         window.atualizarRotuloEstadoDiario('mental');
     }
 
+    // Sincroniza sliders do radar íntimo
+    if (window.dadosRadarIntimo) {
+        const inDt = document.getElementById('slider-data-relacao');
+        const rngL = document.getElementById('range-libido');
+        const rngR = document.getElementById('range-realizacao');
+        const rngP = document.getElementById('range-parceira');
+
+        if (inDt) inDt.value = window.dadosRadarIntimo.ultima_relacao || '';
+        if (rngL) rngL.value = window.dadosRadarIntimo.libido || 5;
+        if (rngR) rngR.value = window.dadosRadarIntimo.realizacao || window.dadosRadarIntimo.energia || 5;
+        if (rngP) rngP.value = window.dadosRadarIntimo.parceira || window.dadosRadarIntimo.estresse || 5;
+
+        window.atualizarRotuloSlider('libido');
+        window.atualizarRotuloSlider('realizacao');
+        window.atualizarRotuloSlider('parceira');
+    }
 };
 
 // =========================================================================
@@ -1907,7 +2246,6 @@ window.carregarDadosNuvemEspacoMasculino = async function() {
     if (!cli || !meuId) return;
 
     try {
-
         const { data: dListas } = await cli.from('espaco_masc_listas').select('*').eq('membro_id', meuId).order('criado_em', { ascending: true });
         if (dListas) {
             window.dadosManutencaoGaragem = dListas.filter(l => l.tipo === 'manutencao');

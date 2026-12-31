@@ -12,8 +12,8 @@ android {
         applicationId 'br.com.suirifamilia.app'
         minSdk 26
         targetSdk 36
-        versionCode 28
-        versionName '1.0.28'
+        versionCode 29
+        versionName '1.0.29'
     }
 
     signingConfigs {
@@ -50,13 +50,13 @@ dependencies {
 }
 
 // A interface deste teste acompanha o pacote. Mídia grande continua pela rede.
-def webDir = layout.buildDirectory.dir("generated/play28/assets")
+def webDir = layout.buildDirectory.dir("generated/play29/assets")
 def bundleWeb = tasks.register('bundleWeb', Sync) {
     from(rootProject.projectDir.parentFile) {
-        include 'index.html', 'mulher.html', 'manifest.json', 'src/**/*.js', 'styles/**/*.css',
+        include 'index.html', 'mulher.html', 'homem.html', 'manifest.json', 'src/**/*.js', 'styles/**/*.css',
                 'assets/icons-modern/*.svg', 'assets/fonts/**', 'vendor/*.js'
     }
-    into webDir.map { it.dir('interface28') }
+    into webDir.map { it.dir('interface29') }
 }
 android.sourceSets.main.assets.srcDir(webDir)
 tasks.named('preBuild').configure { dependsOn bundleWeb }

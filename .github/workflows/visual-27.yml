@@ -1,7 +1,7 @@
-name: Capturas reais do Suíri 28
+name: Capturas reais do Suíri 29
 on:
   push:
-    branches: ['codex/cores-ciclo-28']
+    branches: ['codex/espacos-29']
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Suiri-28-capturas-da-loja
+          name: Suiri-29-capturas-da-loja
           path: store-captures/*.png
           if-no-files-found: error

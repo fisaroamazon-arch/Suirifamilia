@@ -326,7 +326,7 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
   const titulos=['Metas','Como esteve sua disposição hoje?'];
   for(const document of [md,doc]){
    const buttons=[...document.querySelectorAll('.botao-painel-pessoal')];
-   assert.deepEqual(buttons.map(button=>button.textContent.trim()).sort(), (document===doc?[...titulos,'Como você se sente hoje?']:[...titulos]).sort());
+   assert.deepEqual(buttons.map(button=>button.textContent.trim()).sort(), (document===doc?[...titulos,'Como você se sente hoje?']:[...titulos,'Radar pessoal · Vida a dois']).sort());
    for(const button of buttons){
     const panel=document.getElementById(button.getAttribute('aria-controls'));
     assert(panel.classList.contains('oculto'));
@@ -339,22 +339,43 @@ async function test(name,fn){await fn();checks.push({name,passed:true});}
    }
   }
  });
- await test('Radar feminino e tópicos informativos no Espaço Mulher, sem radar masculino',()=>{
-  assert(!md.getElementById('painel-radar-homem'));
+ await test('Radar feminino e tópicos informativos no Espaço Mulher, com radar masculino local',()=>{
+  assert(md.getElementById('painel-radar-homem'));
   assert(doc.getElementById('bloco-corpo-radar-retratil'));
   assert(doc.getElementById('badge-bio-fertilidade'));
   assert(doc.getElementById('badge-bio-libido'));
-  assert.equal(typeof m.salvarRadarIntimoCompleto,'undefined');
+  assert.equal(typeof m.salvarRadarIntimoCompleto,'function');
   assert.equal(typeof a.salvarRadarFeminilidadeCompleto,'function');
+ });
+ await test('avaliações locais e cores do dia',async()=>{
+  md.getElementById('range-libido').value='8';
+  await m.salvarRadarIntimoCompleto();
+  const reg=m.dadosRadarIntimo.historico[0];
+  assert.equal(reg.libido,8);
+  assert(md.querySelector('#container-grafico-svg-radar svg'));
+  m.Suiri.reloadPersonal();assert.equal(m.dadosRadarIntimo.historico[0].id,reg.id);
+  m.removerItemHistoricoRadar(reg.id);assert.equal(m.dadosRadarIntimo.historico.length,0);
+  md.getElementById('tom-ativo').click();
+  for(const [fisico,estresse,tom] of [[8,6,'energia'],[2,7,'pausa'],[5,8,'calma'],[5,5,'reflexao']]){
+    md.getElementById('range-fisico-diario').value=fisico;
+    md.getElementById('range-estresse-diario').value=estresse;
+    await m.salvarEstadoDiarioCompleto();assert.equal(md.documentElement.dataset.tom,tom);
+  }
+  md.getElementById('tom-ativo').click();assert(!md.documentElement.dataset.tom);
+  doc.getElementById('nota-pessoal').value='4';doc.getElementById('nota-percepcao').value='3';
+  await a.salvarRadarFeminilidadeCompleto();
+  const f=a.dadosRadarFeminilidade.historico[0];assert.equal(f.pessoal,4);assert.equal(f.percepcao,3);
+  a.removerItemHistoricoRadarFeminilidade(f.id);
+  assert.equal(a.dadosRadarFeminilidade.historico.length,0);
  });
  await test('atalhos masculinos apontam para os cartões corretos e mantêm a seleção do estilo',()=>{
   const nav=md.querySelector('.navegacao-espacos');
   const itens=[...nav.querySelectorAll('a')];
-  assert.equal(itens.length,7);
+  assert.equal(itens.length,8);
   assert.equal(itens[1].getAttribute('href'),'#cartao-forja');
   assert.equal(itens[2].getAttribute('href'),'#cartao-estado-diario');
   assert.match(md.querySelector(itens[3].getAttribute('href')).textContent,/Arsenal de Calistenia/);
-  assert.match(md.querySelector(itens[6].getAttribute('href')).textContent,/Garagem/);
+  assert.match(md.querySelector(itens[7].getAttribute('href')).textContent,/Garagem/);
   itens[2].click();
   assert.equal(itens[2].getAttribute('aria-current'),'location');
   m.escolherEstiloMasculino('estoico');

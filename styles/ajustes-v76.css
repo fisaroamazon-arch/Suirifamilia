@@ -430,15 +430,9 @@ html[data-theme][data-men-style] body .container-homem #midia-bloco-onde-assisti
     color: var(--v73-accent) !important;
     flex-shrink: 0;
 }
-#apoio-topo-familia { padding: 12px !important; }
-#btn-doacao-familia { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; }
-#btn-doacao-familia img { width: 19px; height: 19px; }
-html[data-theme] body .apoio-semanal, html[data-theme] body .aviso-privacidade { width: min(100%, 420px); text-align: left; }
-:is(.apoio-semanal,.aviso-privacidade) .modal-header h2 { margin: 0; font-size: 18px; }
-:is(.apoio-semanal,.aviso-privacidade) p { font-size: 13px; line-height: 1.5; }
-.apoio-semanal label { display: block; font-size: 12px; font-weight: 750; margin-bottom: 6px; }
-#apoio-chave-pix { width: 100%; margin-bottom: 10px; font: 14px monospace !important; padding-inline: 9px !important; }
-#apoio-status-pix:empty { display: none; }
+html[data-theme] body .aviso-privacidade { width: min(100%, 420px); text-align: left; }
+.aviso-privacidade .modal-header h2 { margin: 0; font-size: 18px; }
+.aviso-privacidade p { font-size: 13px; line-height: 1.5; }
 
 .botao-painel-pessoal {
     display: flex;
