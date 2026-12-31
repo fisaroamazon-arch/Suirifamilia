@@ -50,6 +50,7 @@
 <link rel="stylesheet" href="styles/conformidade-play.css?v=dcf8ddd5f3e0">
 <link rel="stylesheet" href="styles/cores-ciclo.css?v=28">
 <script src="src/ui/cores-ciclo.js?v=28"></script>
+<link rel="stylesheet" href="styles/assistente-suiri.css?v=30">
 </head>
 <body>
 
@@ -184,6 +185,7 @@
 
                 <!-- MÓDULO 1: MISSÕES -->
                 <section id="secao-inicio" class="secao-conteudo-app">
+<button hidden id="suiri-ai-launch" class="btn-secundario sai-launch" type="button">✦ Assistente Suíri</button>
                     <section class="rotina-dia" aria-labelledby="rotina-data">
                         <div class="atalho-missoes"><h2>Meu dia</h2><button type="button" onclick="navegarParaTela('missoes')">Missões do dia →</button></div>
                         <section id="dia-aberto" class="dia-grupo">
@@ -772,6 +774,7 @@
  <div class="modal-header"><h3>Configurações</h3><button type="button" aria-label="Fechar configurações" onclick="Suiri.closeModal('modal-suiri-config')">✕</button></div>
  <label class="sf-ajuste"><span>Idioma</span><select data-idioma><option value="auto">Auto</option><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option></select></label><button hidden data-google type="button" class="btn-secundario" onclick="SuiriConta.google(true)">Vincular conta Google</button>
  <button hidden id="bio" type="button" class="btn-secundario" onclick="location.href='suiri-native://biometria'">Configurar biometria</button>
+ <button hidden id="suiri-ai-settings" type="button" class="btn-secundario">Inteligência e assistente Suíri</button>
  <section id="suiri-aparencia" aria-labelledby="sf-titulo">
     <h4 id="sf-titulo">Aparência</h4>
     <div class="sf-cena" data-cenario aria-hidden="true"></div>
@@ -1905,5 +1908,37 @@
 </dialog>
 <script src="src/ui/painel-dia.js?v=28"></script>
 <script src="src/ui/rotina-nativa.js?v=9b99e85d7751"></script>
+<div id="modal-suiri-ai" class="modal-overlay modal-overlay-bottom oculto" style="z-index:1000010">
+<div class="modal-conteudo modal-bottom-sheet sai-modal">
+  <div class="modal-header"><h3>Assistente Suíri</h3><button type="button" id="suiri-ai-close" aria-label="Fechar assistente">✕</button></div>
+  <p class="sai-info">Piloto: consultas diretas e rascunhos. Motor Liquid AI ainda não instalado. Nenhuma pergunta é enviada à IA na nuvem.</p>
+  <label for="suiri-ai-input">Como posso ajudar?</label><textarea id="suiri-ai-input" rows="2" maxlength="300" placeholder="Ex.: quais são minhas tarefas?"></textarea>
+  <div class="sai-quick">
+    <button type="button" data-suiri-ai-example="agenda hoje">Agenda hoje</button>
+    <button type="button" data-suiri-ai-example="minhas tarefas">Missões</button>
+    <button type="button" data-suiri-ai-example="lista de compras">Mercado</button>
+    <button type="button" data-suiri-ai-example="quanto gastei este mês">Finanças</button>
+  </div>
+  <button type="button" class="btn-principal" id="suiri-ai-ask">Consultar ou preparar rascunho</button>
+  <p id="suiri-ai-answer" class="sai-answer" role="status" aria-live="polite"></p>
+  <button hidden type="button" id="suiri-ai-review" class="btn-principal">Abrir formulário para conferir</button>
+  <details><summary>Modelos e recursos do aparelho</summary>
+    <p id="suiri-ai-status" role="status">Aguardando informações do aparelho.</p>
+    <button id="suiri-ai-device" class="btn-secundario" type="button">Verificar aparelho</button>
+    <p class="suiri-hint">Os tamanhos abaixo são estimativas. Downloads, troca de modelo e reserva econômica serão liberados após integração real dos pacotes.</p>
+    <div id="suiri-ai-models"></div>
+  </details>
+  <details><summary>O que a Vision poderá fazer</summary>
+    <p class="suiri-hint">Exemplos ilustrativos, não resultados de reconhecimento da Vision.</p>
+    <div class="sai-vision">
+    <article><img src="assets/icons-modern/icone-mercado.svg" alt=""><strong>Cupons fiscais</strong><small>Produtos, preços e estabelecimento.</small><p>Ex.: Arroz · R$ 25,90</p></article>
+    <article><img src="assets/icons-modern/icone-calendario.svg" alt=""><strong>Contas e boletos</strong><small>Valor e vencimento.</small><p>Ex.: Energia · 15/01</p></article>
+    <article><img src="assets/icons-modern/icones-missao.svg" alt=""><strong>Anotações fotografadas</strong><small>Listas e rascunhos de tarefas.</small><p>Ex.: Comprar leite</p></article>
+    <article><img src="assets/icons-modern/icone-financas.svg" alt=""><strong>Documentos e relatórios</strong><small>Leitura de tabelas e dados.</small><p>Ex.: Total de despesas</p></article>
+    </div>
+    <button type="button" class="btn-secundario" id="suiri-ai-receipt">Abrir leitor de cupom existente (Gemini, com consentimento)</button>
+  </details>
+</div></div>
+<script src="src/features/assistant/assistente-suiri.js?v=30"></script>
 </body>
 </html>

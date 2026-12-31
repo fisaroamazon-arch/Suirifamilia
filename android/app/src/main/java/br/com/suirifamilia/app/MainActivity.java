@@ -138,6 +138,9 @@ public final class MainActivity extends Activity {
                         case "biometria":
                             if (request.hasGesture() && request.isForMainFrame() && !locked && Build.VERSION.SDK_INT >= 30) authenticateDevice(true);
                             break;
+                        case "ia-device":
+                            if (request.hasGesture() && !locked && "/Suirifamilia/index.html".equals(pagina.getPath())) informarDispositivoIA();
+                            break;
                         case "rotina":
                             if (request.hasGesture() && !locked) abrirRotinaNativa();
                             break;
@@ -325,6 +328,31 @@ public final class MainActivity extends Activity {
         String path = url.getPath();
         return "https".equals(url.getScheme()) && "fisaroamazon-arch.github.io".equals(url.getHost())
                 && (url.getPort() == -1 || url.getPort() == 443) && path != null && path.startsWith("/Suirifamilia/");
+    }
+
+    // Somente métricas do dispositivo, sem identificador, token ou dados pessoais.
+    private void informarDispositivoIA() {
+        try {
+            android.app.ActivityManager manager = getSystemService(android.app.ActivityManager.class);
+            android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
+            manager.getMemoryInfo(memory);
+            android.os.PowerManager power = getSystemService(android.os.PowerManager.class);
+            Intent battery = registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            int level = battery == null ? -1 : battery.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
+            int scale = battery == null ? -1 : battery.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1);
+            int status = battery == null ? -1 : battery.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+            org.json.JSONObject data = new org.json.JSONObject();
+            data.put("battery", level < 0 || scale <= 0 ? -1 : Math.round(100f * level / scale));
+            data.put("charging", status == android.os.BatteryManager.BATTERY_STATUS_CHARGING || status == android.os.BatteryManager.BATTERY_STATUS_FULL);
+            data.put("powerSave", power.isPowerSaveMode());
+            data.put("thermal", Build.VERSION.SDK_INT >= 29 ? power.getCurrentThermalStatus() : -1);
+            data.put("lowMemory", memory.lowMemory);
+            data.put("ramGB", Math.round(memory.totalMem / 1073741824.0 * 10) / 10.0);
+            data.put("freeMB", getFilesDir().getUsableSpace() / 1000000L);
+            data.put("nativeReady", false);
+            if (!locked && web != null && web.getUrl() != null && isSite(Uri.parse(web.getUrl())))
+                web.evaluateJavascript("window.suiriAiDevice?.(" + data.toString() + ")", null);
+        } catch (Exception e) { message("Não foi possível medir os recursos do aparelho."); }
     }
 
     private String versaoInstalada() {
