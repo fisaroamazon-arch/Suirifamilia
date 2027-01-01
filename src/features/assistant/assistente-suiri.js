@@ -126,8 +126,13 @@ function tip(){
  const on=S.storage.getItem('sai-suggest')==='1',h=new Date().getHours();
  return on&&h>=18?'Fechar o dia':on&&h<11?'Organizar o dia':'';
 }
+let lastKey='';
 function sync(){
- const key=D.key();if(account&&(account!==key||modal.classList.contains('oculto')))close();
+ const key=D.key();
+ if(key!==lastKey){
+  if(lastKey&&M.available){M.stop(true);shared=false;}
+  lastKey=key;
+ }if(account&&(account!==key||modal.classList.contains('oculto')))close();
  $('suiri-ai-launch').hidden=$('suiri-ai-settings').hidden=!key;
  $('sai-tip').textContent=key?(shared?'Conteúdo recebido':tip()):'';
 }
@@ -135,7 +140,7 @@ function hintFor(){
  if(!valid())return;
  try{
   const q=P.parse(input.value,S.today(),previous);
-  const text=picture?'Vision · imagem':!input.value.trim()?'Digite ou escolha uma sugestão':q.kind!=='chat'?'Regras do Suíri · confira antes de salvar':input.value.length>60||turns.length?'Sugestão · Avançado':'Sugestão · Essencial';
+  const text=picture?'Vision · imagem':!input.value.trim()?'Digite ou escolha uma sugestão':q.kind!=='chat'?'Regras do Suíri · confira antes de salvar':input.value.length<=100&&!turns.length&&/^(resuma|reescreva|corrija|organize o texto|extraia)/.test(q.s)?'Sugestão · Essencial':'Sugestão · Avançado';
   hint.textContent=text;
  }catch{hint.textContent='Confira os dados do pedido.';}
 }
@@ -184,7 +189,7 @@ function open(config=false){
  S.closeModal('modal-suiri-config');S.openModal('modal-suiri-ai');
  $('sai-auto').checked=!!(S.storage.getItem('sai-suggest')==='1');$('sai-light').checked=S.storage.getItem('sai-light')==='1';
  $('sai-mode').value=S.storage.getItem('sai-mode')||'auto';
- $('sai-mic').hidden=!M.available;$('sai-online').parentNode.hidden=!M.available;
+ $('sai-test').hidden=!M.available;$('sai-extract').hidden=!M.available;$('sai-mic').hidden=!M.available;$('sai-online').parentNode.hidden=!M.available;
  settings.open=config;$('sai-library').open=false;
  if(tip())input.value=tip();
  hintFor();sharedCheck();
@@ -198,7 +203,24 @@ $('sai-auto').onchange=e=>S.storage.setItem('sai-suggest',e.target.checked?'1':'
 $('sai-light').onchange=e=>S.storage.setItem('sai-light',e.target.checked?'1':'0');
 $('sai-mode').onchange=e=>S.storage.setItem('sai-mode',e.target.value);
 $('sai-reset').onclick=()=>{if(confirm('Apagar as preferências locais do assistente e fechar?')){for(const key of ['sai-mode','sai-light','sai-suggest','sai-skip'])S.storage.removeItem(key);close();}};
+$('sai-extract').onclick=()=>perform(async(db,ok)=>{
+  const raw=input.value.trim();if(!raw)throw Error('Informe um texto para organizar.');
+  if(!checkReplace())return;
+  const prompt='Reescreva o texto como uma lista curta de comandos em português. Uma ação por linha iniciada por: Agende, Crie uma tarefa, Coloque na lista, Paguei ou Recebi. Preserve datas e valores sem completar o que faltar. Texto: '+raw;
+  const reply=await generate(prompt,ok);
+  if(!ok())return;
+  show(reply,'Proposta do Avançado · confira com o original acima',true);
+  const proposed=P.parse(reply,S.today());
+  if(proposed.kind==='draft'){
+   for(const row of proposed.items){D.requireArea(w.perfilAtual,row.type);card({...row,uncertain:true});}
+   set('Rascunhos gerados começam desmarcados. Confira nomes, público, valores e datas.');
+  }else set('Não encontrei ações claras. Tente um comando por linha.');
+ });
 input.oninput=()=>{voice=false;hintFor();};
+$('sai-test').onclick=()=>perform(async(db,ok)=>{
+ const text=await generate('Extraia só o nome do produto: dois pacotes de café.',ok,'',false);
+ if(ok())show(text,'Teste de geração local · esperado café',true);
+});
 
 
 const unsafe=t=>/(?:\b(?:suicid\w*|porn\w*|nudez|erotico|abuso sexual|violencia sexual|assassin\w*|explosiv\w*|automutil\w*|diagnostico|dosagem|prescrev\w*|medicamento\w*|tratamento\w*|anticoncep\w*|doacao|hackear|fraudar|senha|token)\b|<\|)/.test(P.norm(t));
@@ -235,7 +257,39 @@ function choices(q,data){
   });
  }
  if(data.tasks)for(const t of data.tasks){
-  action(more,'Planejar · '+t.titulo,()=>{input.value='Divida em passos: '+t.titulo;hintFor();});
+  const box=el('article');box.append(el('strong',t.titulo));more.append(box);
+  const row=el('div');row.className='sai-row';box.append(row);
+  const runTask=async edit=>{
+   const before=account;
+   if(!valid()||!checkReplace())return;
+   if(!edit&&!confirm('Confirmar a conclusão de “'+t.titulo+'”?'))return;
+   await perform(async(db,ok)=>{
+    await db.auth('missions');
+    await w.carregarMissoesDoDia();if(!ok()||before!==D.key())return;
+    if(edit){
+     close();w.iniciarEdicaoMissao(t.id);
+     if($('edit-missao-id').value===t.id){
+      const due=$('edit-missao-data-limite');
+      if(!t.recorrente&&/fech|encerr/.test(q.s))due.value=P.add(S.today(),1);
+      else if(!t.recorrente&&data.slot&&/atrasei|reorganize/.test(q.s)){
+       due.value=S.today();
+       const [hh,mm]=data.slot.split(':').map(Number),end=Math.min(1439,hh*60+mm+data.minutes);
+       $('edit-missao-horario-limite').value=String(Math.floor(end/60)).padStart(2,'0')+':'+String(end%60).padStart(2,'0');
+      }
+     }
+    }else{
+     let confirmed=false;
+     await w.concluirMissaoDomestica(t.id,msg=>{
+      if(ok())set(msg);
+      if(/^Missão confirmada|^Esta ação já foi registrada/.test(msg))confirmed=true;
+     });
+     if(ok()&&confirmed)box.remove();
+    }
+   });
+  };
+  action(row,'Concluir',()=>runTask(false));
+  action(row,t.recorrente?'Ver recorrência':/encerr|fech/.test(q.s)?'Rever para amanhã':'Reagendar',()=>runTask(true));
+  action(row,'Planejar',()=>{input.value='Divida em passos: '+t.titulo;hintFor();input.focus();});
  }
  if(data.items){
   const skipped=new Set(S.parseJSON(S.storage.getItem('sai-skip'),[]));
@@ -423,7 +477,7 @@ $('sai-doc').onclick=()=>perform(async()=>{
 $('sai-match').onclick=()=>perform(async(db,ok)=>{
  const data=await db.query({kind:'shopping',s:''});if(!ok())return;
  const raw=P.norm($('sai-transcript').value);
- const list=data.text.split('\n').filter(l=>l.includes(' × ')).map(l=>l.split(' × ')[1]);
+ const list=data.shopping;
  show(list.map(l=>(raw.includes(P.norm(l))?'Possível correspondência · ':'Confira · ')+l).join('\n')||'Não há itens para comparar.','Conferência da lista · nada marcado');
  action(more,'Abrir Mercado',()=>go('mercado'));
 });

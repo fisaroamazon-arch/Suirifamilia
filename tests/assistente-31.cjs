@@ -11,6 +11,13 @@ for(const [template,kind] of [
  const s=template+' '+day;assert.equal(parse(s).kind,kind,s);n++;
 }
 assert.equal(n,120);
+assert.equal(parse('Coloque na lista arroz').items[0].title,'arroz');
+assert.equal(parse('Tenho R$ 150 para a compra').kind,'shopping');
+assert.equal(parse('Compare meus gastos de novembro').from,'2026-11-01');
+assert.equal(parse('Divida em passos: limpar a casa').kind,'chat');
+assert.equal(parse('Meu ciclo').kind,'personal');
+assert.equal(parse('Minha jornada').kind,'journey');
+assert.equal(parse('Fechar o dia').kind,'day');
 const sample='Suíri, gastei 180 reais no supermercado, coloca leite e café na lista de compras, amanhã tenho dentista às três da tarde e preciso lavar o carro até sábado.';
 let drafts=parse(sample).items;
 assert.deepEqual(drafts.map(d=>d.type),['despesa','item','item','compromisso','tarefa']);

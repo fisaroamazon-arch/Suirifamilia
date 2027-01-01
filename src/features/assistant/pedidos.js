@@ -95,7 +95,7 @@ function stripDates(s){
  .replace(/(?:dia\s+)?\d{1,2}\/\d{1,2}(?:\/\d{4})?|\b\d{1,2}(?:h|:)\d{0,2}\b/gu,' ').replace(/\s+/g,' ').trim();
 }
 function products(raw){
- const clean=raw.replace(/^(?:coloc[ae]|poe|põe|ponha|adicion(?:a|e|ar)|inclua|comprar|compre|anote)\s+(?:a[ií]\s+)?/iu,'')
+ const clean=raw.replace(/^(?:colo(?:ca|que)|poe|põe|ponha|adicion(?:a|e|ar)|inclua|comprar|compre|anote)\s+(?:a[ií]\s+)?/iu,'')
  .replace(/^(?:um |o |a )?(?:item|produto|lista de compras)\s*[:\-]?\s*/iu,'')
  .replace(/(?:n[ao]|[àa]|para a)\s+(?:minha\s+)?(?:lista|carrinho)(?: de (?:compras|casa|mercado))?\s*:?/giu,' ');
  return clean.split(/[;]|,(?!\d)\s*|\s+e\s+/iu).map(s=>s.trim()).filter(Boolean).map(s=>{
@@ -104,7 +104,7 @@ function products(raw){
  });
 }
 function drafts(raw,today){
- const parts=raw.trim().replace(/^(?:su[ií]ri|por favor)[ ,]+/iu,'').split(/[\n;]+|(?:,\s*|\s+e\s+)(?=(?:eu\s+)?(?:paguei|gastei|comprei|recebi|ganhei|registre|adicion(?:a|e|ar)|coloc[ae]|ponha|põe|agend(?:e|ar)|marque|crie|preciso|me lembre|lembrar|tenho|amanh[ãa]|hoje|avis[ae]|comprar)(?=\s|$))/iu);
+ const parts=raw.trim().replace(/^(?:su[ií]ri|por favor)[ ,]+/iu,'').split(/[\n;]+|(?:,\s*|\s+e\s+)(?=(?:eu\s+)?(?:paguei|gastei|comprei|recebi|ganhei|registre|adicion(?:a|e|ar)|colo(?:ca|que)|ponha|põe|agend(?:e|ar)|marque|crie|preciso|me lembre|lembrar|tenho|amanh[ãa]|hoje|avis[ae]|comprar)(?=\s|$))/iu);
  const list=[];
  for(let p of parts){
   p=p.trim().replace(/^eu\s+/i,'').replace(/[.!]$/,'').trim();if(!p)continue;
@@ -123,7 +123,7 @@ function drafts(raw,today){
   }else if(/^(?:crie|criar|adicion(?:a|e|ar)|registr(?:a|e|ar)) (?:uma? )?(?:missao|tarefa)|^(?:tarefa|missao|preciso|me lembre|lembrar|pagar)\b/.test(s)){
    const title=stripDates(p).replace(/^(?:(?:crie|criar|adicion(?:a|e|ar)|registr(?:a|e|ar)) (?:uma? )?)?(?:tarefa|miss[aã]o|preciso|me lembre|lembrar)\s*[:\-]?\s*(?:de\s+)?/iu,'');
    list.push({type:'tarefa',title,date:dateOf(s,today),time:clock(s)});
-  }else if(/^(?:coloc[ae]|poe|ponha|adicion(?:a|e|ar)|inclua|comprar|compre|lista de compras:)/.test(s))list.push(...products(p));
+  }else if(/^(?:colo(?:ca|que)|poe|ponha|adicion(?:a|e|ar)|inclua|comprar|compre|lista de compras:)/.test(s))list.push(...products(p));
   else if(parts.length>1)list.push({type:'revisar',title:p});
  }
  if(list.length>20)throw Error('Divida o pedido em blocos de até 20 itens.');
@@ -141,6 +141,8 @@ function parse(raw,today,previous){
  }
  if(/^agenda\b/.test(s)){const [from,to]=range(s,today);return {kind:'agenda',s,from,to};}
  if(/^receita (com|para) /.test(s))return {kind:'meal',s};
+ if(/^tenho .*?(?:reais|r\$).*?(?:compras?|mercado|carrinho)/.test(s))return {kind:'shopping',s};
+ if(/^divida em passos|^quero organizar|^reescreva|^extraia|^resuma (?:o texto|esta nota)/.test(s))return {kind:'chat',s};
  const items=/^(?:money|agenda) /.test(s)?[]:drafts(raw,today);if(items.length)return {kind:'draft',items,s};
  if(is(/(?:refeic|cardapio|cozinhar|ingredientes|receita (?:com|para))/))return {kind:'meal',s};
  if(is(/despensa|reposic|repor|recomprar/))return {kind:'pantry',s};

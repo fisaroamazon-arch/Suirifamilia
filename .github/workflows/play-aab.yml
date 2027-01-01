@@ -48,6 +48,7 @@ jobs:
           node tests/rotina-nativa-play.cjs
           node tests/assistente-30.cjs
           node tests/assistente-31.cjs --dom
+          node tests/ia-denuncias.cjs
       - uses: actions/cache@v4
         with:
           path: |

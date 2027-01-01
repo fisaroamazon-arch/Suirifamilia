@@ -32,13 +32,14 @@ function create(expected,valid){
  const can=t=>permit(member,scopes[t])&&permit(w.perfilAtual,scopes[t]);
  async function rows(table,cols,adjust=q=>q,own=false){
   const out=[];
-  for(let start=0;start<10000;start+=150){
+  for(let start=0;start<10000;){
    guard();
    const query=cli.from(table).select(cols).eq(own?'usuario_id':'familia_id',own?user:family);
    const res=await adjust(query).order('id').range(start,start+149);guard();
    if(res.error||!Array.isArray(res.data))throw Error('Consulta indisponível. Verifique o acesso e a conexão.');
    out.push(...res.data);
-   if(res.data.length<150)return out;
+   if(!res.data.length)return out;
+   start+=res.data.length;
   }
   throw Error('Muitos resultados. Restrinja o período.');
  }
@@ -96,8 +97,11 @@ function create(expected,valid){
   const income=all.filter(t=>filter(from,to,t)&&t.tipo==='entrada'&&!S.ehTransferenciaInterna(t)&&t.descricao!=='Ajuste de Conciliação Bancária');
   const lines=[br(from)+' a '+br(to)+' · '+(q.category||'Todas as categorias'),'Consumo '+fmt(sum(used))+' · '+used.length+' despesas','Entradas '+fmt(sum(income))+' · '+income.length+' registros'];
   if(/compar|mudou/.test(q.s)){
-   const days=(Date.parse(to)-Date.parse(from))/86400000+1,prev=spend.filter(t=>filter(add(from,-days),add(from,-1),t));
-   lines.push('Período anterior de '+days+' dias · '+fmt(sum(prev)));
+   const days=(Date.parse(to)-Date.parse(from))/86400000+1;
+   const last=add(from,-1),start=from.endsWith('-01')&&!/semana|ultimos/.test(q.s)?last.slice(0,8)+'01':add(from,-days);
+   const stop=add(start,days-1)<last?add(start,days-1):last;
+   const prev=spend.filter(t=>filter(start,stop,t));
+   lines.push('Comparado com '+br(start)+' a '+br(stop)+' · '+fmt(sum(prev)));
    const cats=new Set([...used,...prev].map(t=>t.categoria));
    lines.push(...[...cats].map(k=>[k,sum(used.filter(x=>x.categoria===k))-sum(prev.filter(x=>x.categoria===k))]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,6).map(([k,v])=>(k||'Outros')+' · '+fmt(v)));
    lines.push('Dias sem registros podem afetar a comparação.');
@@ -112,7 +116,7 @@ function create(expected,valid){
    const basket=list.filter(x=>x.no_carrinho||x.comprado);
    const total=basket.reduce((n,x)=>n+Math.round(+x.valor_unitario*100*x.quantidade),0);
    const limit=P.amount(s),labels=list.map(x=>(basket.includes(x)?'✓ ':'○ ')+x.quantidade+' × '+x.nome_item);
-   return {text:'Carrinho '+fmt(total)+(limit?' · margem '+fmt(limit-total):'')+' · '+list.filter(x=>!(x.valor_unitario>0)).length+' sem preço\n'+(compact(labels,30)||'Lista vazia.'),source:'Mercado da casa',screen:'mercado'};
+   return {text:'Carrinho '+fmt(total)+(limit?' · margem '+fmt(limit-total):'')+' · '+list.filter(x=>!(x.valor_unitario>0)).length+' sem preço\n'+(compact(labels,30)||'Lista vazia.'),source:'Mercado da casa',screen:'mercado',shopping:list.map(x=>x.nome_item)};
   }
   if(q.kind==='pantry'){
    const past=await rows('itens_mercado','id,nome_item,criado_em',q=>q.eq('suiri_finalizada',true).gte('criado_em',add(today,-180)));
@@ -165,8 +169,14 @@ function create(expected,valid){
   const open=list.filter(e=>!done.data.some(t=>t.evento_id===e.id)),lines=[];
   if(/fech|encerr/.test(s))lines.push('Agenda concluída '+(list.length-open.length)+' de '+list.length+' · '+todo.length+' missões abertas.');
   lines.push('Compromissos em aberto',...open.map(e=>agenda[list.indexOf(e)]));
+  if(can('money')&&S.storage.getItem('dia-ocultar')!=='1'){
+   const bills=await rows('agenda_financeira','id,membro_id,criado_por,escopo,eh_privado,tipo_evento,status,pago',q=>q.eq('data_vencimento',today));
+   const due=bills.filter(t=>visible(t)&&t.tipo_evento==='conta_pagar'&&!t.pago&&t.status==='pendente');
+   if(due.length)lines.push('Contas a vencer hoje · '+due.length);
+  }
   const active=todo.filter(m=>!m.data_limite||m.data_limite<=today||m.recorrente);
   const top=active.slice(0,s.includes('leve')?1:3);
+  for(const item of active)if(+item.prioridade===1&&!top.includes(item))top.push(item);
   lines.push('Prioridades por prazo e urgência',...top.map(task));
   if(active.length>top.length)lines.push('Mais '+(active.length-top.length)+' em aberto. '+active.slice(top.length).filter(m=>m.prioridade===1).length+' urgentes.');
   const time=t=>+t.slice(0,2)*60+(+t.slice(3,5)),now=new Date(),delay=+(s.match(/atrasei (\d+)/)?.[1]||0);
@@ -181,8 +191,9 @@ function create(expected,valid){
    end=Math.max(end,e.horario_fim?time(e.horario_fim):at+30);cursor=Math.max(cursor,end);
   }
   if(!slot&&cursor+minutes<=1440)slot=hour(cursor);
+  if(open.some(t=>!t.horario_inicio))lines.push('Há eventos sem horário. Confirme sua disponibilidade.');
   if(minutes>0&&minutes<=720)lines.push(slot?'Janela de '+minutes+' min às '+slot+(top.length?' · sugestão: '+top[0].titulo:''):'Sem janela desse tamanho hoje.','Estimativa com 30 min por evento sem término. Confira a duração das missões. Horários fixos preservados.');
-  return {source:'Meu Dia · '+br(today),text:lines.join('\n'),screen:'missoes',tasks:top};
+  return {source:'Meu Dia · '+br(today),text:lines.join('\n'),screen:'missoes',tasks:top.slice(0,8),slot,minutes};
  }
  async function save(d,confirmDuplicate){
   const type=d.type;
