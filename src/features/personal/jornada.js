@@ -745,5 +745,15 @@
         })
         .catch(() => limpar());
   }, 15000);
-  window.SuiriJornada = { sessao, abrir: (qual) => abrir(qual).catch(falha), atualizar, limpar };
+  async function resumoIA(){
+    if(!adulto())throw Error('Abra seu perfil adulto.');
+    const d=await api('ver');
+    const inicio=segunda(d.hoje);
+    const resumo=(de,ate)=>{
+      const r=recorte(d,'todos',de,ate);
+      return fmt(de)+' a '+fmt(ate)+' · '+r.casa.length+' em casa · '+r.trabalho.length+' no trabalho · '+duracao(r.segundos);
+    };
+    return resumo(inicio,d.hoje)+'\n'+resumo(dia(inicio,-7),dia(d.hoje,-7))+'\nComparação parcial até o mesmo dia da semana, conforme os dados sincronizados.';
+  }
+  window.SuiriJornada = { resumoIA, sessao, abrir: (qual) => abrir(qual).catch(falha), atualizar, limpar };
 })();

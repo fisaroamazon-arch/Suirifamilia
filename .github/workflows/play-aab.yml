@@ -47,6 +47,7 @@ jobs:
           node tests/mural-play.cjs
           node tests/rotina-nativa-play.cjs
           node tests/assistente-30.cjs
+          node tests/assistente-31.cjs --dom
       - uses: actions/cache@v4
         with:
           path: |
@@ -125,7 +126,7 @@ jobs:
           grep -aFq 'Suíri Organizador Pessoal' "$RUNNER_TEMP/manifest"
           grep -aFq 'com.google.firebase.MESSAGING_EVENT' "$RUNNER_TEMP/manifest"
           grep -aFq 'SuiriPush' "$RUNNER_TEMP/dex"
-          for item in index.html mulher.html homem.html src/features/men/espaco-masculino.js src/features/women/radar.js src/ui/tom-masculino.js styles/espacos-29.css src/data/dicas-e-curadoria.js styles/pages/flora.css src/features/women/ciclo.js src/ui/cores-ciclo.js styles/cores-ciclo.css src/features/assistant/assistente-suiri.js styles/assistente-suiri.css; do
+          for item in src/features/assistant/motor.js src/features/assistant/registros.js src/features/assistant/pedidos.js index.html mulher.html homem.html src/features/men/espaco-masculino.js src/features/women/radar.js src/ui/tom-masculino.js styles/espacos-29.css src/data/dicas-e-curadoria.js styles/pages/flora.css src/features/women/ciclo.js src/ui/cores-ciclo.js styles/cores-ciclo.css src/features/assistant/assistente-suiri.js styles/assistente-suiri.css; do
             unzip -p dist/*.aab "base/assets/interface29/$item" | cmp - "$item"
           done
           if unzip -Z1 dist/*.aab | grep -Ei 'medicamentos|anticoncep'; then exit 1; fi
@@ -145,5 +146,5 @@ jobs:
         with:
           name: Suiri-Organizador-Pessoal-1.0.31-IA-INTERNO-AAB
           path: dist/*
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: error

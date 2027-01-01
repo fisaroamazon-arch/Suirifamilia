@@ -1,1 +1,24 @@
-.sai-launch{margin:8px auto 12px;width:100%;border:1px solid #7863b7;font-weight:750}.sai-modal{max-height:min(90dvh,850px);overflow:auto;display:flex;flex-direction:column;gap:10px}.sai-modal [hidden],.sai-launch[hidden],#suiri-ai-settings[hidden]{display:none!important}.sai-info,.sai-answer,.sai-modal details{padding:12px;border:1px solid rgba(125,125,145,.28);border-radius:14px}.sai-info{font-size:12px;line-height:1.5}.sai-answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;min-height:40px}.sai-answer:empty{display:none}.sai-modal textarea{width:100%;box-sizing:border-box;resize:vertical}.sai-modal summary{font-weight:700;cursor:pointer}.sai-modal details p{margin:8px 0}.sai-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.sai-quick button{border-radius:12px;padding:9px;border:1px solid rgba(125,125,145,.35);background:transparent;color:inherit}.sai-model{padding:10px 0;border-bottom:1px solid rgba(125,125,145,.20)}.sai-model small,.sai-vision small{display:block;color:var(--texto-suave,inherit)}.sai-vision{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.sai-vision article{border:1px solid rgba(125,125,145,.3);border-radius:12px;padding:10px;overflow-wrap:anywhere}.sai-vision img{width:34px;height:34px;display:block;margin-bottom:6px}.sai-vision strong{display:block}.sai-vision p{font-size:12px}
+.sai-launch{width:100%;margin:8px auto 12px;display:flex;align-items:center;gap:9px;font-weight:750;padding:10px 14px;border:1px solid #9984dd77;background:linear-gradient(110deg,#9370e622,#20c9aa19);color:inherit}
+.sai-launch span{background:#7051c9;color:white;display:grid;place-items:center;border-radius:50%;width:30px;height:30px}
+.sai-launch small{margin-left:auto;max-width:48%;font-weight:600;line-height:1.3}
+.sai-modal [hidden],.sai-launch[hidden],#suiri-ai-settings[hidden]{display:none!important}
+#modal-suiri-ai .sai-modal{box-sizing:border-box;display:block;max-height:min(92dvh,900px);max-width:600px;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px max(28px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;text-align:left;line-height:1.45}
+.sai-modal>*{margin:9px 0;overflow-wrap:anywhere}.sai-modal .modal-header{display:flex;justify-content:space-between;align-items:center}
+.sai-kicker,#sai-source{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--cor-primaria,inherit)}
+.sai-modal h3,.sai-modal p{margin:3px 0 8px}.sai-modal p,.sai-modal label{font-size:14px}
+.sai-modal details,.sai-compose,.sai-modal article,#sai-preview,#sai-result{padding:12px;border-radius:16px;border:1px solid #9086aa55}
+.sai-compose{background:linear-gradient(115deg,#946fe518,#0fbbab0c)}.sai-modal summary{font-weight:700;cursor:pointer;min-height:32px;align-content:center}
+.sai-modal input:not([type=checkbox]),.sai-modal textarea,.sai-modal select{width:100%;min-width:0;box-sizing:border-box;resize:vertical;min-height:40px;margin:3px 0 8px;font:inherit;font-size:16px;padding:9px;color:inherit;border:1px solid #9185ac66;background:#9494ae0d;border-radius:10px}
+.sai-modal option{color:#1e2032;background:white}.sai-modal #suiri-ai-input{background:none;border:0;margin:0}
+.sai-row,.sai-check{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.sai-check{flex-wrap:nowrap;margin:10px 0}.sai-check input{flex:none;width:20px;height:20px;accent-color:#6c4bd0}
+.sai-row>*{flex:1 1 auto}.sai-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.sai-modal button{min-height:42px;cursor:pointer;font-size:13px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.sai-modal button:not(.btn-principal){color:inherit;background:#8571c316;border:1px solid #9987c538;border-radius:12px;padding:8px}
+.sai-modal button:disabled{opacity:.6;cursor:default}.sai-modal button:focus-visible,.sai-modal textarea:focus-visible{outline:2px solid #8972e8}
+#sai-result{background:#1cb9970b}#suiri-ai-answer,#sai-state,#suiri-ai-status{white-space:pre-line;overflow-wrap:anywhere}
+#sai-state,#sai-hint,#suiri-ai-status,.sai-modal details p{font-size:13px}
+.sai-modal article{margin:9px 0}.sai-modal article[data-saved]{background:#10b98115;border-color:#10b98160}
+.sai-modal article label{display:block}.sai-modal article .sai-check{display:flex;margin:0 0 8px;font-weight:800}
+#sai-photo{display:block;width:100%;max-height:260px;object-fit:contain;margin-bottom:8px}
+#sai-examples button,#sai-more button{margin:4px 4px 4px 0;text-align:left}
+#suiri-ai-review{width:100%;position:sticky;bottom:0;z-index:2}

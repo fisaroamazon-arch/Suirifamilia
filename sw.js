@@ -1,11 +1,17 @@
 /* Suíri Organizador Pessoal 7.0: somente arquivos públicos, nunca respostas autenticadas. */
-const CACHE='suiri-family-pessoal-v29';
+const CACHE='suiri-family-pessoal-v31';
 const SHELL=[
+  "./styles/assistente-suiri.css?v=31",
+  "./src/features/assistant/pedidos.js?v=31",
+  "./src/features/assistant/registros.js?v=31",
+  "./src/features/assistant/motor.js?v=31",
+  "./src/features/assistant/assistente-suiri.js?v=31",
+
   "./src/ui/tom-masculino.js?v=29", "./styles/espacos-29.css?v=29",
   "./styles/cores-ciclo.css?v=28", "./src/ui/cores-ciclo.js?v=28",
   "./styles/conformidade-play.css?v=dcf8ddd5f3e0",
   "./src/ui/rotina-nativa.js?v=9b99e85d7751",
-  "./src/ui/painel-dia.js?v=28",
+  "./src/ui/painel-dia.js?v=31",
   "./styles/painel-dia.css?v=28",
   "./src/ui/idiomas.js?v=c50b18637430",
   "./src/core/conta.js?v=0ab69214dd7b",
@@ -13,7 +19,7 @@ const SHELL=[
   "./src/ui/rotina.js?v=29",
   "./styles/visual-v77.css?v=8b8e37948a3b",
   "./src/features/personal/jornada-familia.js?v=a71bd0a8ee00",
-  "./src/features/personal/jornada.js?v=513f9fffd613",
+  "./src/features/personal/jornada.js?v=31",
   "./src/features/personal/jornada-metricas.js?v=89181f578425",
   "./styles/jornada.css?v=5f2b2a6de7cb",
   "./src/features/finances/graficos.js?v=8cb87b1b9873",

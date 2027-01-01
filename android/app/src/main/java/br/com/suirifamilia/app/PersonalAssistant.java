@@ -38,7 +38,7 @@ final class PersonalAssistant {
         if(!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))return;
         WebViewCompat.addWebMessageListener(view,"SuiriLocal",Collections.singleton(origin),
             (web,message,source,mainFrame,reply)->{
-                if(!mainFrame||!origin.equals(source.toString())||!owner.assistantAllowed())return;
+                if(!mainFrame||!(origin.equals(source.toString())||(origin+"/").equals(source.toString()))||!owner.assistantAllowed())return;
                 String id="";
                 try{
                     String data=message.getData();

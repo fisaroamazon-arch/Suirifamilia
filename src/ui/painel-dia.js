@@ -35,6 +35,7 @@ function ciclo(dia,rows,manual){
  return {atual,total,fase};
 }
 if(typeof module!=='undefined'){module.exports={resumo,ciclo};return}
+S.resumoPessoal=resumo;
 const $=id=>document.getElementById(id),root=$('meu-painel'),dlg=$('bloco-pessoal');
 if(!root)return;
 const dono=()=>{const p=window.perfilAtual;return p&&p.id===window.usuarioAtual?.id&&!p.eh_kids&&!window.modoKidsAtivo&&!['kids','dependente'].includes(p.papel)?p.id:null};

@@ -50,7 +50,7 @@
 <link rel="stylesheet" href="styles/conformidade-play.css?v=dcf8ddd5f3e0">
 <link rel="stylesheet" href="styles/cores-ciclo.css?v=28">
 <script src="src/ui/cores-ciclo.js?v=28"></script>
-<link rel="stylesheet" href="styles/assistente-suiri.css?v=30">
+<link rel="stylesheet" href="styles/assistente-suiri.css?v=31">
 </head>
 <body>
 
@@ -185,7 +185,7 @@
 
                 <!-- MÓDULO 1: MISSÕES -->
                 <section id="secao-inicio" class="secao-conteudo-app">
-<button hidden id="suiri-ai-launch" class="btn-secundario sai-launch" type="button">✦ Assistente Suíri</button>
+<button hidden id="suiri-ai-launch" class="btn-secundario sai-launch" type="button"><span aria-hidden="true">✦</span> Assistente Suíri <small id="sai-tip"></small></button>
                     <section class="rotina-dia" aria-labelledby="rotina-data">
                         <div class="atalho-missoes"><h2>Meu dia</h2><button type="button" onclick="navegarParaTela('missoes')">Missões do dia →</button></div>
                         <section id="dia-aberto" class="dia-grupo">
@@ -760,7 +760,7 @@
         </div>
         <p>O Suíri Organizador Pessoal usa seus dados para manter a conta e organizar a rotina. As permissões do lar definem quem pode ver as informações compartilhadas.</p>
         <p>Adultos podem entrar com o Google ou vincular uma conta. O Supabase autentica o acesso e armazena os dados. No Android, o Firebase usa um identificador de instalação e um código de entrega para entregar notificações autorizadas.</p>
-        <p>Ao usar o Cupom IA, a imagem enviada é processada pelo Google Gemini. Alguns recursos guardam dados no aparelho.</p>
+        <p>O assistente local processa texto e imagem no aparelho. A voz online opcional pode enviar áudio ao serviço Android. O leitor separado Cupom IA pede permissão para enviar a foto ao Google Gemini. Alguns recursos guardam dados no aparelho.</p>
         <p><a href="https://suiri.com.br/privacidade/familia/" style="color:inherit;text-decoration:underline;font-weight:700">Ler a Política de Privacidade completa</a></p>
         <button type="button" class="btn-principal" onclick="Suiri.closeModal('modal-aviso-privacidade')">Entendi</button>
     </div>
@@ -1895,7 +1895,7 @@
 <script src="src/ui/ajustes-v76.js?v=2ef30fba93dc"></script>
     <script src="src/features/personal/jornada-metricas.js?v=89181f578425"></script>
     <script src="src/features/personal/jornada-familia.js?v=a71bd0a8ee00"></script>
-    <script src="src/features/personal/jornada.js?v=513f9fffd613"></script>
+    <script src="src/features/personal/jornada.js?v=31"></script>
 <script src="src/ui/rotina.js?v=29"></script>
 <dialog id="bloco-pessoal" aria-labelledby="notas-titulo">
  <div class="dia-flex"><strong id="notas-titulo">Notas pessoais</strong><button id="fechar-notas">Fechar</button></div>
@@ -1906,39 +1906,57 @@
  <input type="search" id="busca-nota" aria-label="Buscar notas" placeholder="Buscar notas">
  <div id="lista-notas"></div>
 </dialog>
-<script src="src/ui/painel-dia.js?v=28"></script>
+<script src="src/ui/painel-dia.js?v=31"></script>
 <script src="src/ui/rotina-nativa.js?v=9b99e85d7751"></script>
 <div id="modal-suiri-ai" class="modal-overlay modal-overlay-bottom oculto" style="z-index:1000010">
-<div class="modal-conteudo modal-bottom-sheet sai-modal">
-  <div class="modal-header"><h3>Assistente Suíri</h3><button type="button" id="suiri-ai-close" aria-label="Fechar assistente">✕</button></div>
-  <p class="sai-info">Piloto: consultas diretas e rascunhos. Motor Liquid AI ainda não instalado. Nenhuma pergunta é enviada à IA na nuvem.</p>
-  <label for="suiri-ai-input">Como posso ajudar?</label><textarea id="suiri-ai-input" rows="2" maxlength="300" placeholder="Ex.: quais são minhas tarefas?"></textarea>
-  <div class="sai-quick">
-    <button type="button" data-suiri-ai-example="agenda hoje">Agenda hoje</button>
-    <button type="button" data-suiri-ai-example="minhas tarefas">Missões</button>
-    <button type="button" data-suiri-ai-example="lista de compras">Mercado</button>
-    <button type="button" data-suiri-ai-example="quanto gastei este mês">Finanças</button>
+ <div class="modal-conteudo modal-bottom-sheet sai-modal" role="dialog" aria-modal="true" aria-labelledby="sai-title">
+  <div class="modal-header"><div><small class="sai-kicker">MEU DIA</small><h3 id="sai-title">Assistente Suíri</h3></div><button type="button" id="suiri-ai-close" aria-label="Fechar assistente">✕</button></div>
+  <button id="sai-share" hidden>Revisar conteúdo compartilhado</button>
+  <div class="sai-compose">
+   <textarea id="suiri-ai-input" rows="3" maxlength="3000" aria-label="Seu pedido" placeholder="Paguei 42,90 no mercado e amanhã tenho dentista às 15h"></textarea>
+   <div class="sai-row"><button id="sai-mic">Falar</button><button id="sai-pic">Foto</button><button class="btn-principal" id="suiri-ai-ask">Organizar →</button></div>
   </div>
-  <button type="button" class="btn-principal" id="suiri-ai-ask">Consultar ou preparar rascunho</button>
-  <p id="suiri-ai-answer" class="sai-answer" role="status" aria-live="polite"></p>
-  <button hidden type="button" id="suiri-ai-review" class="btn-principal">Abrir formulário para conferir</button>
-  <details><summary>Modelos e recursos do aparelho</summary>
-    <p id="suiri-ai-status" role="status">Aguardando informações do aparelho.</p>
-    <button id="suiri-ai-device" class="btn-secundario" type="button">Verificar aparelho</button>
-    <p class="suiri-hint">Os tamanhos abaixo são estimativas. Downloads, troca de modelo e reserva econômica serão liberados após integração real dos pacotes.</p>
-    <div id="suiri-ai-models"></div>
+  <div id="sai-hint" role="status"></div>
+  <div id="sai-preview" hidden>
+   <img id="sai-photo" alt="Prévia da foto escolhida">
+   <div class="sai-row"><button id="sai-ocr">Ler texto local</button><button id="sai-vision">Usar Vision</button><button id="sai-forget">Remover foto</button></div>
+   <label>Leitura para conferir<textarea id="sai-transcript" rows="4" maxlength="8500"></textarea></label>
+   <div class="sai-row"><button id="sai-receipt">Revisar despesa</button><button id="sai-doc">Revisar aviso</button><button id="sai-match">Conferir lista</button></div>
+  </div>
+  <div id="sai-result" hidden>
+   <strong id="sai-source"></strong>
+   <p id="suiri-ai-answer" aria-live="polite"></p>
+   <div id="sai-more"></div>
+   <div class="sai-row"><button id="sai-speak">Ouvir resposta</button><button id="sai-report" hidden>Denunciar resposta</button></div>
+  </div>
+  <div id="sai-cards"></div>
+  <button id="suiri-ai-review" class="btn-principal" hidden>Confirmar selecionados</button>
+  <div id="sai-state" role="status"></div>
+  <div class="sai-quick">
+   <button data-q="Organize meu dia">Organizar o dia</button><button data-q="Quanto gastei este mês?">Meus gastos</button>
+   <button data-q="Lista de compras">Lista da casa</button><button data-q="Minha agenda da semana">Ver semana</button>
+  </div>
+  <details id="sai-library"><summary>Explorar o assistente</summary><div id="sai-examples"></div></details>
+  <details id="sai-settings"><summary>Modelos, voz e preferências</summary>
+   <p id="suiri-ai-status"></p>
+   <label>Modelo de texto<select id="sai-mode"><option value="auto">Automático</option><option value="essential">Essencial</option><option value="advanced">Avançado</option><option value="off">Somente regras</option></select></label>
+   <div id="suiri-ai-models"></div>
+   <button id="sai-stop">Interromper operação</button>
+   <label class="sai-check"><input type="checkbox" id="sai-online"> Autorizar voz online nesta sessão. O serviço Android poderá receber o áudio.</label>
+   <label class="sai-check"><input type="checkbox" id="sai-auto"> Mostrar sugestões de manhã e à noite no Meu Dia</label>
+   <label class="sai-check"><input type="checkbox" id="sai-light"> Priorizar uma rotina leve</label>
+   <button id="sai-reset">Esquecer preferências e conversa</button>
+   <p>O histórico da conversa dura até fechar ou trocar de perfil. Só as preferências ficam neste aparelho. Consultas e gravações usam a conta no Supabase. As fotos deste painel são processadas localmente no Android. O leitor Gemini separado pede autorização.</p>
   </details>
-  <details><summary>O que a Vision poderá fazer</summary>
-    <p class="suiri-hint">Exemplos ilustrativos, não resultados de reconhecimento da Vision.</p>
-    <div class="sai-vision">
-    <article><img src="assets/icons-modern/icone-mercado.svg" alt=""><strong>Cupons fiscais</strong><small>Produtos, preços e estabelecimento.</small><p>Ex.: Arroz · R$ 25,90</p></article>
-    <article><img src="assets/icons-modern/icone-calendario.svg" alt=""><strong>Contas e boletos</strong><small>Valor e vencimento.</small><p>Ex.: Energia · 15/01</p></article>
-    <article><img src="assets/icons-modern/icones-missao.svg" alt=""><strong>Anotações fotografadas</strong><small>Listas e rascunhos de tarefas.</small><p>Ex.: Comprar leite</p></article>
-    <article><img src="assets/icons-modern/icone-financas.svg" alt=""><strong>Documentos e relatórios</strong><small>Leitura de tabelas e dados.</small><p>Ex.: Total de despesas</p></article>
-    </div>
-    <button type="button" class="btn-secundario" id="suiri-ai-receipt">Abrir leitor de cupom existente (Gemini, com consentimento)</button>
-  </details>
-</div></div>
-<script src="src/features/assistant/assistente-suiri.js?v=30"></script>
+  <div class="sai-row"><button id="sai-nfce">NFC-e · XML ou QR</button><button id="suiri-ai-receipt">Cupom online · Gemini</button></div>
+  <input type="file" accept="image/jpeg,image/png,image/webp" id="sai-file" hidden>
+ </div>
+</div>
+<script src="src/data/dicas-e-curadoria.js?v=29"></script>
+<script src="src/features/assistant/pedidos.js?v=31"></script>
+<script src="src/features/assistant/registros.js?v=31"></script>
+<script src="src/features/assistant/motor.js?v=31"></script>
+<script src="src/features/assistant/assistente-suiri.js?v=31"></script>
+
 </body>
 </html>
