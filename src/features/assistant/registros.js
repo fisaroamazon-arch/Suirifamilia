@@ -178,9 +178,9 @@ function create(expected,valid){
   const top=active.slice(0,s.includes('leve')?1:3);
   for(const item of active)if(+item.prioridade===1&&!top.includes(item))top.push(item);
   lines.push('Prioridades por prazo e urgência',...top.map(task));
-  if(active.length>top.length)lines.push('Mais '+(active.length-top.length)+' em aberto. '+active.slice(top.length).filter(m=>m.prioridade===1).length+' urgentes.');
+  if(active.length>top.length)lines.push('Mais '+(active.length-top.length)+' em aberto.');
   const time=t=>+t.slice(0,2)*60+(+t.slice(3,5)),now=new Date(),delay=+(s.match(/atrasei (\d+)/)?.[1]||0);
-  const minutes=+(s.match(/(\d+) minutos/)?.[1]||30);
+  const minutes=+(s.replace(/atrasei \d+ minutos?/,'').match(/(\d+) minutos/)?.[1]||30);
   let cursor=now.getHours()*60+now.getMinutes()+delay;
   const hour=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
   let slot='',end=0;

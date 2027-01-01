@@ -11,6 +11,21 @@ for(const [template,kind] of [
  const s=template+' '+day;assert.equal(parse(s).kind,kind,s);n++;
 }
 assert.equal(n,120);
+for(const [text,cents] of [['50 centavos',50],['vinte centavos',20],['mil e duzentos reais',120000],['dois mil e vinte reais e cinco centavos',202005],['10 reais e 5 centavos',1005],['R$ 42,90',4290],['1 real',100],['um real e um centavo',101],['R$ 2.300,67',230067]]){
+ assert.equal(parse('Gastei '+text+' no mercado').items[0].cents,cents,text);
+}
+assert.equal(parse('Comprei 2 leites por 8,50').items[0].cents,850);
+assert.equal(parse('Comprei 2 leites por 8,50').items[0].title,'2 leites');
+assert.throws(()=>P.amount('2 e 5'));
+assert.deepEqual(parse('comprar pão, avisar a família e pagar a luz sexta').items.map(x=>x.type),['item','recado','tarefa']);
+assert.deepEqual(parse('Dois leites, um quilo de arroz e café').items.map(x=>x.qty),[2,1,1]);
+assert.equal(parse('Hoje quero uma rotina leve').kind,'day');
+assert.equal(parse('Organizar o dia').kind,'day');
+assert.equal(parse('Pagar luz sexta').items[0].payment,true);
+assert.equal(P.amount('2 mil reais'),200000);
+assert.equal(P.amount('2 mil e 300 reais'),230000);
+assert.throws(()=>P.amount('2 mil e duzentos reais'));
+assert.equal(parse('Paguei 1,50 de café em 02/12/2026').items[0].title,'café');
 assert.equal(parse('Coloque na lista arroz').items[0].title,'arroz');
 assert.equal(parse('Tenho R$ 150 para a compra').kind,'shopping');
 assert.equal(parse('Compare meus gastos de novembro').from,'2026-11-01');

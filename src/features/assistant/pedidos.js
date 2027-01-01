@@ -74,25 +74,50 @@ function cent(str){
  if(!/^\d{1,8}([.,]\d{1,2})?$/.test(raw))throw Error('Confira o valor em reais.');
  return Math.round(Number(raw.replace(',','.'))*100);
 }
-function amount(raw){
- const s=norm(raw).replace(/\d{1,2}\/\d{1,2}(\/\d{4})?/g,'').replace(/\d+\s*(?:vezes|x|parcelas)\b/g,'');
- const m=s.match(/(?:r\$\s*)(\d+(?:[.,]\d+)*)/)||s.match(/(\d+(?:[.,]\d+)*)\s*(?:reais|real)\b/)||s.match(/(\d+(?:[.,]\d+)*)/);
- if(!m){
-  const words={...numbers,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
-  const parse=part=>part.split(/\s+/).reduce((total,key)=>total+(Object.hasOwn(words,key)?words[key]:0),0);
-  const cash=s.match(/\b(.+?) (?:real|reais)(?: e (.+?) centavos)?\b/);
-  return cash?parse(cash[1])*100+parse(cash[2]||''):0;
+const numerals={...numbers,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
+function price(raw){
+ const s=norm(raw).replace(/\d{1,2}\/\d{1,2}(\/\d{4})?|\d+\s*(?:vezes|x|parcelas)\b/g,x=>' '.repeat(x.length));
+ if(/\b(?:milhoes|milhao|bilhao|bilhoes)\b/.test(s))throw Error('Digite o valor em números.');
+ const thousands=s.match(/\b(\d+(?:,\d+)?) mil\b(?: (?:e )?(\d{1,3})\b)?(?: reais)?(?: e (\d{1,2}) centavos?)?/);
+ if(thousands){
+  if(/\d|\bmil\b/.test(s.replace(thousands[0],''))||/^(?: e )?(?:[a-z]+ )*reais\b/.test(s.slice(thousands.index+thousands[0].length).trim()))throw Error('Use números para o total em reais.');
+  return {match:thousands,value:cent(thousands[1])*1000+Number(thousands[2]||0)*100+Number(thousands[3]||0)};
  }
- const cents=s.match(/ e (\d{1,2}) centavos/);
- return cent(m[1])+(cents&&!m[1].includes(',')?Number(cents[1]):0);
+ const word='(?:'+Object.keys(numerals).join('|')+'|mil|zero)';
+ const number='(?:\\d+(?:[.,]\\d+)*|'+word+'(?: (?:e )?'+word+')*)';
+ const read=value=>{
+  if(/^\d/.test(value))return cent(value);
+  const [before,after,...rest]=value.split(/\bmil\b/);
+  if(rest.length)throw Error('Confira o valor por extenso.');
+  const sum=part=>part.split(/\s+/).reduce((n,k)=>n+(numerals[k]||0),0);
+  return (after===undefined?sum(before):(sum(before)||1)*1000+sum(after))*100;
+ };
+ if(/\bmil (?:e )?\d/.test(s))throw Error('Digite o valor em números.');
+ const prices=Array.from(s.matchAll(new RegExp('(?:r\\$\\s*)?\\b('+number+') (reais|real|centavos?)\\b(?: e ('+number+') centavos?\\b)?','g')));
+ if(prices.length>1)throw Error('Informe um valor total por lançamento.');
+ const given=prices[0];
+ if(given){
+  if(/r\$|\bmil\b/.test(s.replace(given[0],'')))throw Error('Informe um valor total por lançamento.');
+  const part=read(given[1]),extra=given[3]?read(given[3])/100:0,onlyCents=given[2].startsWith('centavo');
+  if(!Number.isInteger(extra)||extra>99||extra&&part%100||onlyCents&&(extra||part%100))throw Error('Confira os centavos.');
+  return {value:onlyCents?part/100:part+extra,match:given};
+ }
+ if(/\bmil\b/.test(s))throw Error('Informe o valor em reais.');
+ const explicit=Array.from(s.matchAll(/(?:r\$\s*|\bpor\s+(?:r\$\s*)?)(\d+(?:[.,]\d+)*)/g));
+ const candidates=explicit.length?explicit:Array.from(s.matchAll(/\b(\d+(?:[.,]\d+)*)\b/g));
+ if(candidates.length>1)throw Error('Confira o total e informe apenas um valor com R$.');
+ const match=candidates[0];
+ if(!match||!explicit.length&&/^(?:\s*(?:kg|g|ml|litros?|unidades?)\b)/.test(s.slice(match.index+match[0].length)))return {value:0};
+ return {value:cent(match[1]),match};
 }
+function amount(raw){return price(raw).value;}
 function category(s){
  return [['Supermercado',/mercado|feira|padaria|hortifruti|arroz|leite/],['Transporte',/uber|combustivel|gasolina|posto|onibus/],['Alimentação',/lanche|restaurante|pizza|jantar|almoco|comida/],['Moradia',/aluguel|energia|condominio|agua|internet/],['Lazer',/passeio|cinema|viagem/],['Educação',/escola|livro|curso/],['Salário',/salario/]].find(x=>x[1].test(norm(s)))?.[0]||'';
 }
 function stripDates(s){
  return s.replace(/\b(?:para\s+|na\s+|no\s+|at[eé]\s+)?(?:depois de amanh[ãa]|amanh[ãa]|hoje|anteontem|ontem|segunda|ter[cç]a|quarta|quinta|sexta|s[áa]bado|domingo)(?:-feira)?/giu,' ')
  .replace(/(?:[aà]s\s+)(?:\d{1,2}(?:h|:)?(?:\d{2})?|uma|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze)(?:\s+horas)?(?:\s+da\s+(?:tarde|noite|manhã))?/giu,' ')
- .replace(/(?:dia\s+)?\d{1,2}\/\d{1,2}(?:\/\d{4})?|\b\d{1,2}(?:h|:)\d{0,2}\b/gu,' ').replace(/\s+/g,' ').trim();
+ .replace(/(?:em\s+)?(?:dia\s+)?\d{1,2}\/\d{1,2}(?:\/\d{4})?|\b\d{1,2}(?:h|:)\d{0,2}\b/gu,' ').replace(/\s+/g,' ').trim();
 }
 function products(raw){
  const clean=raw.replace(/^(?:colo(?:ca|que)|poe|põe|ponha|adicion(?:a|e|ar)|inclua|comprar|compre|anote)\s+(?:a[ií]\s+)?/iu,'')
@@ -104,25 +129,27 @@ function products(raw){
  });
 }
 function drafts(raw,today){
- const parts=raw.trim().replace(/^(?:su[ií]ri|por favor)[ ,]+/iu,'').split(/[\n;]+|(?:,\s*|\s+e\s+)(?=(?:eu\s+)?(?:paguei|gastei|comprei|recebi|ganhei|registre|adicion(?:a|e|ar)|colo(?:ca|que)|ponha|põe|agend(?:e|ar)|marque|crie|preciso|me lembre|lembrar|tenho|amanh[ãa]|hoje|avis[ae]|comprar)(?=\s|$))/iu);
+ const parts=raw.trim().replace(/^(?:su[ií]ri|por favor)[ ,]+/iu,'').split(/[\n;]+|(?:,\s*|\s+e\s+)(?=(?:eu\s+)?(?:paguei|gastei|comprei|recebi|ganhei|registre|adicion(?:a|e|ar)|colo(?:ca|que)|ponha|põe|agend(?:e|ar)|marque|crie|preciso|me lembre|lembrar|tenho|amanh[ãa]|hoje|avis(?:ar|e|a)|pagar|comprar)(?=\s|$))/iu);
  const list=[];
  for(let p of parts){
   p=p.trim().replace(/^eu\s+/i,'').replace(/[.!]$/,'').trim();if(!p)continue;
   const s=norm(p);
-  if(/^(?:avise|avisar|recado|escreva um recado)\b/.test(s)){
-   list.push({type:'recado',title:p.replace(/^(?:avise|avisar|recado|escreva um recado)\s*(?:a fam[ií]lia\s*)?(?:que\s*)?:?\s*/iu,'')});
+  if(/^(?:avise|avisa|avisar|recado|escreva um recado)\b/.test(s)){
+   list.push({type:'recado',title:p.replace(/^(?:avise|avisa|avisar|recado|escreva um recado)\s*(?:a fam[ií]lia\s*)?(?:que\s*)?:?\s*/iu,'')});
   }else if(/^(?:paguei|gastei|comprei|recebi|ganhei|vendi|custou|despesa|receita)\b|^(?:registr(?:a|e|ar)|crie|adicione) (?:uma? )?(?:despesa|receita|gasto|entrada|saida)/.test(s)){
    const base=typeof root.interpretarLancamentoPorVoz==='function'?root.interpretarLancamentoPorVoz(p):null;
    const income=/^(recebi|ganhei|vendi)|\b(receita|entrada)\b/.test(s);
-   let title=stripDates(p).replace(/^(?:(?:registr(?:a|e|ar)|crie|adicione) (?:uma? )?)?(paguei|gastei|comprei|recebi|ganhei|vendi|custou|despesa|receita|gasto|entrada|sa[ií]da)\s*[:\-]?\s*/iu,'')
-    .replace(/(?:R\$\s*)?\d+(?:[.,]\d+)*(?:\s+reais?)?(?:\s+e\s+\d+\s+centavos)?/iu,'').trim().replace(/^(?:(?:no|na|de|do|da|em|com|por|para)\s+)+|\s+por$/gi,'').trim();
-   list.push({type:income?'receita':'despesa',title:/^(de|do|da|por)$/i.test(title)?'':title,date:dateOf(s,today,true)||today,cents:amount(p),category:category(s)||base?.categoria||'Geral'});
+   const payment=price(p),hit=payment.match;
+   const rest=hit?p.slice(0,hit.index)+' '+p.slice(hit.index+hit[0].length):p;
+   let title=stripDates(rest.trim()).replace(/^(?:(?:registr(?:a|e|ar)|crie|adicione) (?:uma? )?)?(paguei|gastei|comprei|recebi|ganhei|vendi|custou|despesa|receita|gasto|entrada|sa[ií]da)\s*[:\-]?\s*/iu,'')
+    .trim().replace(/^(?:(?:no|na|de|do|da|em|com|por|para)\s+)+|\s+por$/gi,'').trim();
+   list.push({type:income?'receita':'despesa',title:/^(de|do|da|por)$/i.test(title)?'':title,date:dateOf(s,today,true)||today,cents:payment.value,category:category(s)||base?.categoria||'Geral'});
   }else if(/^(?:agend(?:e|ar)|marque|marcar|tenho|compromisso|evento)\b|^(?:crie|adicione|registre) (?:um )?(?:compromisso|evento)|^(amanha|hoje|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b.*(?:tenho| as |\d+h)/.test(s)){
    const title=stripDates(p).replace(/^(?:(?:agend(?:e|ar)|marque|marcar|tenho|crie|adicione|registre)\s+)?(?:um\s+)?(?:compromisso|evento)?\s*[:\-]?\s*/i,'');
    list.push({type:'compromisso',title,date:dateOf(s,today),time:clock(s)});
   }else if(/^(?:crie|criar|adicion(?:a|e|ar)|registr(?:a|e|ar)) (?:uma? )?(?:missao|tarefa)|^(?:tarefa|missao|preciso|me lembre|lembrar|pagar)\b/.test(s)){
    const title=stripDates(p).replace(/^(?:(?:crie|criar|adicion(?:a|e|ar)|registr(?:a|e|ar)) (?:uma? )?)?(?:tarefa|miss[aã]o|preciso|me lembre|lembrar)\s*[:\-]?\s*(?:de\s+)?/iu,'');
-   list.push({type:'tarefa',title,date:dateOf(s,today),time:clock(s)});
+   list.push({type:'tarefa',title,date:dateOf(s,today),time:clock(s),payment:/^pagar\b/.test(s)});
   }else if(/^(?:colo(?:ca|que)|poe|ponha|adicion(?:a|e|ar)|inclua|comprar|compre|lista de compras:)/.test(s))list.push(...products(p));
   else if(parts.length>1)list.push({type:'revisar',title:p});
  }
@@ -131,11 +158,14 @@ function drafts(raw,today){
 }
 function parse(raw,today,previous){
  let s=norm(raw).replace(/^(?:suiri|por favor)[ ,]+/,'');
+ if(/^(?:\d+|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)\s+\D/.test(s)&&/,(?!\d)| e /.test(s)&&!/\b(?:reais?|centavos?|horas?|minutos?|paguei|agende|gastei|recebi|amanha|hoje|por|avisar|pagar)\b|r\$|\n/.test(s)){
+  const items=products(raw);if(items.length>1&&items.length<=20)return {kind:'draft',items:items.map(item=>({...item,uncertain:true})),s};
+ }
  if(previous&&/^e (?:ontem|hoje|amanha|n[ao] |[oa] |semana|mes|anteontem)/.test(s))s=previous.kind+' '+s.slice(2);
  const is=(r)=>r.test(s);
  if(is(/^(?:simul|posso comprar|se eu |quanto sobra|quanto vai sobrar|projet)/))return {kind:'sim',s};
  if(is(/compar.*(?:kg|ml|grama|litro|\dg\b)|\d+\s*(?:kg|g|ml|l)\b.*\d+\s*(?:kg|g|ml|l)\b/))return {kind:'unit',s};
- if(is(/^(?:organize meu dia|planeje meu dia|meu dia|resumo do dia|bom dia|agenda do dia|o que (?:eu )?tenho (?:para )?hoje|prioridades|rotina leve|encerr[ae]|fech[ae]|me atrasei|reorganize|tempo livre|tenho (?:meia hora|\d+ minutos))/))return {kind:'day',s};
+ if(is(/^(?:organiz[ae]r? (?:o |meu )dia|planeje meu dia|hoje quero uma rotina leve|meu dia|resumo do dia|bom dia|agenda do dia|o que (?:eu )?tenho (?:para )?hoje|prioridades|rotina leve|encerr[ae]|fech[ae]|me atrasei|reorganize|tempo livre|tenho (?:meia hora|\d+ minutos))/))return {kind:'day',s};
  if(is(/^(?:rotina (?:kids|das criancas)|rodizio|divida as tarefas|jornada|minha jornada|resumo da jornada|casa e trabalho|resuma o mural|mural|minhas notas|procure nas notas|buscar nas notas|meus cofres|metas anuais|espaco pessoal|calistenia|estoico|atleta|meu ciclo|meu acervo)/)){
   const kind=is(/notas/)?'notes':is(/rodizio|divida/)?'rotation':is(/kids|criancas/)?'kids':is(/mural/)?'wall':is(/cofre|metas/)?'goals':is(/jornada|trabalho/)?'journey':'personal';return {kind,s};
  }

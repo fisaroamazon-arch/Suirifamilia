@@ -73,23 +73,34 @@ function field(parent,label,value,type='text'){
 const labels={despesa:'Despesa · pessoal',receita:'Entrada · pessoal',item:'Mercado · lista da casa',tarefa:'Missão · pessoal',compromisso:'Agenda · pessoal',recado:'Recado · toda a família'};
 function card(row){
  const node=el('article'),head=el('label'),check=el('input'),fields=el('div'),note=el('small');
- head.className='sai-check';check.type='checkbox';check.checked=row.type!=='revisar'&&!row.kids&&row.type!=='recado'&&!row.uncertain;
+ head.className='sai-check';check.type='checkbox';check.checked=row.type!=='revisar'&&!row.kids&&row.type!=='recado'&&!row.uncertain&&!row.payment;
  head.append(check,document.createTextNode(row.kids?'Missão · todos Kids':labels[row.type]||'Identifique este trecho'));
  node.append(head,fields,note);
  const id=crypto.randomUUID();
+ if(row.payment){
+  note.textContent='É um lembrete ou você já pagou? Marque a missão se quiser apenas lembrar.';
+  action(fields,'Já paguei · revisar despesa',()=>{
+   try{
+    D.requireArea(w.perfilAtual,'despesa');
+    const title=row.title.replace(/^pagar\s+/i,'');
+    card({type:'despesa',title,date:S.today(),cents:0,category:P.category(title)||'Geral',uncertain:true});
+    node.remove();
+   }catch(e){set(e.message);}
+  });
+ }
  if(row.type==='revisar'){
   check.disabled=true;check.dataset.lock='1';
   fields.append(el('p',row.title));
   for(const type of ['tarefa','compromisso','item'])action(fields,labels[type],()=>{card({type,title:row.title});node.remove();});
  }else{
-  const title=field(fields,'Descrição',row.title);title.maxLength=180;
+  const title=field(fields,'Descrição',row.title);title.maxLength=180;if(row.type==='recado')title.placeholder='Escreva o recado para a família';
   let date,time,value,cat,qty,steps;
   if(!['item','recado'].includes(row.type))date=field(fields,'Data'+(row.type==='tarefa'?' (opcional)':''),row.date,'date');
   if(['tarefa','compromisso'].includes(row.type))time=field(fields,'Horário opcional',row.time,'time');
   if(['receita','despesa'].includes(row.type)){
    value=field(fields,'Valor em R$',row.cents?(row.cents/100).toFixed(2).replace('.',','):'');value.inputMode='decimal';
    cat=field(fields,'Categoria',row.category||'Geral');
-   if(row.uncertain)note.textContent='Valor incerto. Confira a imagem e informe o total pago.';
+   if(row.uncertain)note.textContent='Confira o valor, a descrição e a data antes de confirmar.';
   }
   if(row.type==='item'){qty=field(fields,'Quantidade',row.qty||1,'number');qty.step='0.01';qty.min='0.01';}
   if(row.type==='tarefa')steps=field(fields,'Passos · um por linha',row.steps||'','area');
