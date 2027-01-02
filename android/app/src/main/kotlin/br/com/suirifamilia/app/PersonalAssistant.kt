@@ -96,8 +96,8 @@ internal class PersonalAssistant(private val owner: MainActivity, view: WebView)
                 JSONObject().put("text", text)
             }
             "ocr" -> return image(reply, id, null, q.getString("image"))
-            "status" -> engine.value.status().put("voice", voice.status())
-            "ask" -> engine.value.ask(model, q.optString("prompt"), q.optString("image"), job)
+            "status" -> status(q)
+            "ask" -> engine.value.ask(q.optString("mode", model), q.optString("prompt"), q.optString("image"), job, q.optBoolean("complex"))
             "download" -> engine.value.fetch(model, job, q.optBoolean("metered"))
             "play" -> engine.value.retryPack()
             "remove" -> engine.value.remove(model)
@@ -169,6 +169,7 @@ internal class PersonalAssistant(private val owner: MainActivity, view: WebView)
         return requireNotNull(BitmapFactory.decodeByteArray(data, 0, data.size, options))
     }
 
+    fun status(selection: JSONObject? = null): JSONObject = engine.value.status(selection).put("voice", voice.status())
     fun permission(ok: Boolean) = voice.permissionResult(ok)
     fun stop() {
         epoch++

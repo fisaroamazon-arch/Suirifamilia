@@ -1,140 +1,189 @@
 package br.com.suirifamilia.app
 
-import android.app.Dialog
 import android.speech.tts.TextToSpeech
-import android.view.Gravity
 import android.view.View
 import android.webkit.WebView
-import android.widget.*
+import androidx.lifecycle.lifecycleScope
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import org.json.*
 import java.util.Locale
-import kotlin.math.roundToInt
 
-internal class NativePanels(
-    private val owner: MainActivity,
-    private val web: WebView,
-    private val content: FrameLayout,
-    private val locked: () -> Boolean
-) {
-    private var offline: LinearLayout? = null
-    private var dialog: Dialog? = null
-    private lateinit var rows: LinearLayout
-    private var section = "missoes"
+/** As telas vivem só nesta Activity. Nenhum conteúdo pessoal vai para o estado salvo pelo Android. */
+internal class NativePanels(private val owner: MainActivity, private val web: WebView) {
+    private val current = MutableStateFlow(PanelState())
+    val state = current.asStateFlow()
+    private var ui: PanelState
+        get() = current.value
+        set(value) {
+            current.value = value
+            // Uma sobreposição não deve disparar visibilitychange e apagar o rascunho do assistente.
+            web.visibility = if (value.locked || value.offline) View.INVISIBLE else View.VISIBLE
+            web.importantForAccessibility = if (value.covering) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            if (value.covering && web.hasFocus()) web.clearFocus()
+        }
+    private var failedPage: String? = null
     private var request = 0
+    private var timeout: Job? = null
     private var voice: TextToSpeech? = null
     private var ready = false
     private var textToRead: String? = null
     private var tourId = 0
+    val supported = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
 
-    private fun dp(n: Int) = (n * owner.resources.displayMetrics.density).roundToInt()
-    private fun vertical() = LinearLayout(owner).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(dp(16), dp(16), dp(16), dp(16))
-    }
-    private fun label(value: String, size: Int) = TextView(owner).apply {
-        text = value
-        textSize = size.toFloat()
-        setPadding(0, dp(8), 0, dp(8))
-    }
-    private fun action(value: String, work: () -> Unit) = Button(owner).apply {
-        text = value
-        isAllCaps = false
-        minHeight = dp(48)
-        setOnClickListener { work() }
-    }
-
-    fun lock(enabled: Boolean) {
-        if (enabled) closeRoutine()
-        offline?.visibility = if (enabled) View.INVISIBLE else View.VISIBLE
-    }
-
-    fun hideOffline(): Boolean {
-        val panel = offline ?: return false
-        content.removeView(panel)
-        offline = null
-        return true
-    }
-
-    fun showOffline(url: String) {
-        if (locked()) return
-        hideOffline()
-        offline = vertical().apply {
-            setBackgroundColor(0xfff7f3ff.toInt())
-            gravity = Gravity.CENTER
-            addView(label("Sem conexão com o Suíri", 24).apply { setTextColor(0xff241743.toInt()) })
-            addView(label("Confira a internet e tente novamente. Seus dados não foram apagados.", 16)
-                .apply { setTextColor(0xff241743.toInt()) })
-            addView(action("Tentar novamente") { hideOffline(); web.loadUrl(url) })
-        }
-        content.addView(offline, FrameLayout.LayoutParams(-1, -1))
-    }
-
-    fun closeRoutine() {
-        request++
-        dialog?.dismiss()
-        dialog = null
-    }
-
-    fun openRoutine() {
-        if (locked() || !isSite(web.url)) return
-        closeRoutine()
-        val root = vertical()
-        root.addView(label("Suíri · Rotina rápida", 24))
-        for ((key, title) in listOf("missoes" to "Missões", "mercado" to "Mercado", "agenda" to "Agenda")) {
-            root.addView(action(title) { section = key; load(null) })
-        }
-        rows = vertical()
-        val scroll = ScrollView(owner).apply { addView(rows) }
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(action("Voltar ao Suíri", ::closeRoutine))
-        dialog = Dialog(owner).apply {
-            setContentView(root)
-            show()
-            window?.setLayout(-1, -1)
-        }
-        load(null)
-    }
-
-    private fun load(id: String?) {
-        val ticket = ++request
-        rows.removeAllViews()
-        rows.addView(label("Carregando…", 16))
-        val quoted = id?.let(JSONObject::quote) ?: "null"
-        web.evaluateJavascript("window.SuiriRotinaNativa?.solicitar($ticket,${JSONObject.quote(section)},$quoted)") {
-            poll(ticket, 0)
-        }
-    }
-
-    private fun active(ticket: Int) = request == ticket && !locked() && dialog?.isShowing == true
-
-    private fun poll(ticket: Int, attempt: Int) {
-        if (!active(ticket)) return
-        web.evaluateJavascript("JSON.stringify(window.SuiriRotinaNativa?.resultado($ticket)||null)") { value ->
-            if (!active(ticket)) return@evaluateJavascript
-            val result = try {
-                val outer = JSONTokener(value).nextValue()
-                (if (outer is String) JSONTokener(outer).nextValue() else outer) as? JSONObject
-            } catch (_: Exception) { null }
-            if (result == null && attempt < 40) {
-                web.postDelayed({ poll(ticket, attempt + 1) }, 300)
-                return@evaluateJavascript
-            }
-            rows.removeAllViews()
-            val items = result?.optJSONArray("itens")
-            when {
-                result == null -> rows.addView(label("Não foi possível carregar. Tente novamente.", 16))
-                result.has("erro") -> rows.addView(label(result.optString("erro"), 16))
-                items == null || items.length() == 0 -> rows.addView(label("Nenhum item para exibir.", 16))
-                else -> for (i in 0 until minOf(50, items.length())) {
-                    val row = items.optJSONObject(i) ?: continue
-                    val id = row.optString("id")
-                    rows.addView(label(row.optString("titulo"), 18))
-                    if (row.optBoolean("acao")) rows.addView(action(row.optString("botao", "Confirmar")) { load(id) })
+    init {
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(web, "SuiriCompose", setOf(ORIGIN)) { _, msg, origin, main, reply ->
+                if (!main || origin.toString().removeSuffix("/") != ORIGIN || !owner.assistantAllowed() ||
+                    ui.locked || ui.offline) return@addWebMessageListener
+                receive(msg.data) { response ->
+                    if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
+                        reply.postMessage(response)
                 }
             }
         }
     }
 
+    private fun receive(raw: String?, reply: (String) -> Unit) {
+        if (!owner.assistantAllowed() || ui.locked || ui.offline || raw == null) return
+        try {
+            require(raw.length <= 300_000)
+            val data = JSONObject(raw)
+            when (data.optString("type")) {
+                "shell" -> {
+                    val shell = Shell.parse(data)
+                    val previous = ui
+                    ui = previous.update(shell)
+                    if (previous.routine != null && ui.routine == null) cancel(previous.routine)
+                    reply(JSONObject().put("sessao", shell.session)
+                        .put("ativa", shell.tabs.isNotEmpty()).toString())
+                }
+                "routine" -> {
+                    val old = ui.routine ?: return
+                    val next = old.receive(ui.shell, data)
+                    if (old !== next) {
+                        timeout?.cancel()
+                        ui = ui.copy(routine = next)
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            clearSession()
+        }
+    }
+
+    // WebView sem listener mantém a barra HTML. O aviso de prontidão não leva dados na URL.
+    fun readLegacy() {
+        if (supported || !owner.assistantAllowed()) return
+        web.evaluateJavascript("window.SuiriRotinaNativa?.retirar?.()") { result ->
+            if (!owner.assistantAllowed() || result == null || result.length > 320_000) return@evaluateJavascript
+            val queue = try { JSONArray(result) } catch (_: JSONException) { return@evaluateJavascript }
+            for (i in 0 until minOf(2, queue.length())) receive(queue.optJSONObject(i)?.toString()) { }
+        }
+    }
+
+    fun sync() {
+        if (owner.assistantAllowed() && !ui.offline)
+            web.evaluateJavascript("window.SuiriRotinaNativa?.sincronizar?.()", null)
+    }
+
+    fun lock(enabled: Boolean) {
+        if (enabled) clearSession()
+        ui = ui.copy(locked = enabled)
+        if (!enabled) sync()
+    }
+
+    fun clearSession() {
+        cancel(ui.routine)
+        ui = PanelState(locked = ui.locked, offline = ui.offline)
+    }
+
+    fun hideOffline(): Boolean {
+        if (!ui.offline) return false
+        failedPage = null
+        ui = ui.copy(offline = false)
+        return true
+    }
+
+    fun showOffline(url: String) {
+        if (!isSite(url)) return
+        clearSession()
+        failedPage = url
+        ui = ui.copy(offline = true)
+    }
+
+    fun retry() {
+        val page = failedPage ?: return
+        if (!ui.locked && hideOffline()) web.loadUrl(page)
+    }
+
+    private fun cancel(routine: Routine?) {
+        timeout?.cancel()
+        if (routine != null && isSite(web.url) && !owner.isDestroyed)
+            web.evaluateJavascript("window.SuiriRotinaNativa?.cancelar?.(" + routine.ticket + ")", null)
+    }
+
+    fun closeRoutine() {
+        cancel(ui.routine)
+        ui = ui.copy(routine = null, diagnostics = false)
+    }
+
+    fun back(): Boolean {
+        if (ui.diagnostics) ui = ui.copy(diagnostics = false)
+        else if (ui.routine != null) closeRoutine()
+        else return false
+        return true
+    }
+
+    fun openRoutine() {
+        val section = ui.shell.sections.firstOrNull()
+        if (section == null || !owner.assistantAllowed()) {
+            owner.message("Entre no seu perfil pessoal e confira o acesso à rotina.")
+            sync()
+        } else load(section)
+    }
+
+    fun deviceReport() = owner.deviceReport()
+
+    fun diagnostic() {
+        if (owner.assistantAllowed() && ui.shell.session.isNotEmpty()) ui = ui.copy(diagnostics = true)
+    }
+
+    fun navigate(page: String) {
+        val shell = ui.shell
+        val permit = shell.tabs.any { it.page == page }
+        if (!permit || !owner.assistantAllowed()) return
+        closeRoutine()
+        web.evaluateJavascript("window.SuiriRotinaNativa?.ir?.('${shell.session}','$page')", null)
+    }
+
+    fun load(section: Section, action: TaskRow? = null) {
+        val shell = ui.shell
+        val previous = ui.routine
+        if (shell.session.isBlank() || section !in shell.sections || !owner.assistantAllowed() ||
+            previous?.writing == true || ui.diagnostics) return
+        if (action != null && (previous == null || previous.loading || previous.section != section ||
+                action.action == null || action !in previous.rows)) return
+        cancel(previous)
+        val next = Routine(shell.session, ++request, section, writing = action != null)
+        ui = ui.copy(routine = next)
+        val item = action?.let { JSONObject.quote(it.id) } ?: "null"
+        val args = "'${shell.session}',$request,'${section.key}',$item,${action?.done == true}"
+        web.evaluateJavascript("window.SuiriRotinaNativa?.pedir?.($args)", null)
+        timeout = owner.lifecycleScope.launch {
+            delay(20_000)
+            if (ui.routine === next) {
+                ui = ui.copy(routine = next.failed())
+                cancel(next)
+            }
+        }
+    }
     fun readTour() {
         val ticket = ++tourId
         val page = web.url ?: return

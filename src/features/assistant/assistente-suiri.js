@@ -156,9 +156,9 @@ function hintFor(){
  }catch{hint.textContent='Confira os dados do pedido.';}
 }
 const progress=d=>set(d.phase==='downloading'?'Baixando · '+Math.round(100*d.progress/Math.max(1,d.total))+'%':'Processando no aparelho…');
-async function status(){
+async function status(selection={}){
  if(!M.available)return null;
- const token=epoch,d=await M.call('status');
+ const token=epoch,d=await M.call('status',selection);
  if(token!==epoch||!valid())return null;
  device=d;return d;
 }
@@ -237,13 +237,14 @@ $('sai-test').onclick=()=>perform(async(db,ok)=>{
 const unsafe=t=>/(?:\b(?:suicid\w*|porn\w*|nudez|erotico|abuso sexual|violencia sexual|assassin\w*|explosiv\w*|automutil\w*|diagnostico|dosagem|prescrev\w*|medicamento\w*|tratamento\w*|anticoncep\w*|doacao|hackear|fraudar|senha|token)\b|<\|)/.test(P.norm(t));
 async function generate(prompt,ok,image='',complex=true){
  if(!M.available)throw Error('Para gerar texto e interpretar imagens, use o aplicativo Android. No site, use os atalhos de organização.');
- const d=await status();if(!ok())return;
- const mode=$('sai-mode').value,model=M.choose(d,mode,!!image,complex);
+ const mode=$('sai-mode').value;
+ const d=await status({mode,visual:!!image,complex});if(!ok())return;
+ const model=d?.choice??M.choose(d,mode,!!image,complex);
  if(!model){settings.open=true;throw Error(d?.reason||'Confira se o modelo está ativo e instalado em Modelos, voz e preferências.');}
  if(model==='essential'&&complex)throw Error('Para criar um plano, ative o Avançado. O Essencial fica reservado a pedidos curtos.');
  if(unsafe(prompt))throw Error('Use um pedido de organização da rotina, sem dados sensíveis.');
  set('Preparando resposta no aparelho…');
- const r=await M.job('ask',{model,prompt:prompt.slice(0,2950),image},progress);
+ const r=await M.job('ask',{model,mode,complex,prompt:prompt.slice(0,2950),image},progress);
  if(!ok())return;
  if(unsafe(r.answer))throw Error('A resposta foi ocultada pelo filtro de conteúdo.');
  return r.answer.trim();

@@ -12,7 +12,7 @@ function key(){
 }
 function requireArea(p,type){
  const k=scopes[type];
- if(k&&!permit(p,k))throw Error('Módulo desativado para este perfil.');
+ if((k&&!permit(p,k))||(type==='agenda'&&(!permit(p,'agenda')||!permit(p,'calendario'))))throw Error('Módulo desativado para este perfil.');
  if((k==='gastos'||type==='sim')&&S.storage.getItem('dia-ocultar')==='1')throw Error('Valores ocultos. Reative a exibição no Meu Dia para consultar finanças.');
 }
 function create(expected,valid){

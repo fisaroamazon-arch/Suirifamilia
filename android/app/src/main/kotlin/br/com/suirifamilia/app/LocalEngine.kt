@@ -40,12 +40,19 @@ internal class LocalEngine(context: Context) {
         return false
     }
 
-    fun status(): JSONObject {
+    private fun route(state: JSONObject, mode: String, image: Boolean, complex: Boolean): String =
+        ModelRouter.choose(mode, image, complex, !enabled || state.optBoolean("paused"), state.optBoolean("economic")) { id ->
+            store.model(id)?.let { it.fits(state) && store.installed(it) } == true
+        }
+
+    fun status(selection: JSONObject? = null): JSONObject {
         try {
             val state = device.metrics()
             store.refresh()
             if (busy.get() && (state.optBoolean("paused") ||
                 (state.optBoolean("economic") && active != "essential" && phase == "generating"))) cancel()
+            if (selection?.has("mode") == true) state.put("choice",
+                route(state, selection.optString("mode"), selection.optBoolean("visual"), selection.optBoolean("complex")))
             val list = JSONArray()
             for (model in store.models) {
                 list.put(JSONObject().put("id", model.id).put("label", model.label).put("bytes", model.bytes)
@@ -158,7 +165,7 @@ internal class LocalEngine(context: Context) {
         }
     }
 
-    fun ask(preferred: String, prompt: String, encoded: String, job: String): Boolean {
+    fun ask(preferred: String, prompt: String, encoded: String, job: String, complex: Boolean): Boolean {
         if (prompt.isBlank() || prompt.length > 3500 || encoded.length > 6_800_000) return reject("Entrada vazia ou acima do limite.")
         if (!enabled) return reject(requireNotNull(detail))
         if (store.catalogError.isNotEmpty()) return reject(store.catalogError)
@@ -168,14 +175,9 @@ internal class LocalEngine(context: Context) {
         val visual = encoded.isNotEmpty()
         val eco = state.optBoolean("economic")
         if (visual && eco) return reject("Vision pausado no modo econômico: " + state.optString("reason"))
-        val advanced = store.model("advanced")
-        val id = when {
-            visual -> "vision"
-            eco -> "essential"
-            preferred != "auto" -> preferred
-            advanced != null && store.installed(advanced) && advanced.fits(state) -> "advanced"
-            else -> "essential"
-        }
+        val id = route(state, if (visual && preferred == "vision") "auto" else preferred, visual, complex)
+        if (id.isEmpty()) return reject("Nenhum modelo instalado e compatível com este pedido neste momento.")
+        if (id == "essential" && complex) return reject("Aguarde condições para usar o Avançado ou faça um pedido mais curto.")
         val model = store.model(id) ?: return reject("Modelo inválido.")
         if (!visual && id == "vision") return reject("Escolha um modelo de texto.")
         if (!store.installed(model)) return reject("Modelo ${model.label} não instalado. Abra Configurações da IA e baixe ou retome a entrega.")

@@ -613,6 +613,7 @@ window.aplicarRegrasPerfilKidsOuAdulto = function(inicializando = false) {
 
     const ehKids = window.perfilAtual.eh_kids === true || window.perfilAtual.papel === 'dependente';
     window.modoKidsAtivo = ehKids;
+    window.SuiriRotinaNativa?.sincronizar?.();
     window.SuiriJornada?.sessao();
     window.SuiriRotina?.perfil();
     window.SuiriPainel?.perfil();
@@ -790,6 +791,7 @@ window.fazerLogoff = async function() {
     try{if(cliente)Suiri.check(await cliente.auth.signOut());}
     catch(error){Suiri.notifyError(error);return;}
     window.usuarioAtual=null;window.perfilAtual=null;window.familiaAtualId=null;
+    window.SuiriRotinaNativa?.sincronizar?.();
     for(const k of ['suiri_perfil_ativo','suiri_familia_ativa','suiri_membros_ativos','suiri_ultimo_perfil','suiri_usuario_id'])localStorage.removeItem(k);
     // Dados pessoais e filas pertencem ao usuário e não são reenviados por outra conta.
     if (window.SuiriAlertasAndroid) window.SuiriAndroid('clear-alerts');
@@ -810,6 +812,7 @@ window.verificarSessao = async function() {
         if(error)throw error;
         if(!data?.session?.user){
             window.usuarioAtual=null;window.perfilAtual=null;window.familiaAtualId=null;
+            window.SuiriRotinaNativa?.sincronizar?.();
             window.SuiriAlertasAndroid?.sincronizarPerfil();
             document.getElementById('tela-app')?.classList.add('oculto');
             document.getElementById('barra-navegacao-principal')?.classList.add('oculto');
@@ -954,6 +957,7 @@ window.solicitarExclusaoPropriaConta = async function() {
         window.usuarioAtual = null;
         window.perfilAtual = null;
         window.familiaAtualId = null;
+        window.SuiriRotinaNativa?.sincronizar?.();
 
         window.mostrarToast("Conta e dados eliminados com sucesso.");
         setTimeout(() => {
@@ -980,6 +984,7 @@ if(cliente?.auth?.onAuthStateChange)cliente.auth.onAuthStateChange((event,sessio
     if(event==='SIGNED_OUT'){
         window.SuiriPainel?.limpar();
         window.usuarioAtual=null;window.perfilAtual=null;window.familiaAtualId=null;
+        window.SuiriRotinaNativa?.sincronizar?.();
         for(const k of ['suiri_perfil_ativo','suiri_familia_ativa','suiri_membros_ativos'])localStorage.removeItem(k);
         document.getElementById('tela-app')?.classList.add('oculto');
         document.getElementById('tela-login')?.classList.remove('oculto');

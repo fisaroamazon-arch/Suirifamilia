@@ -532,7 +532,7 @@ window.adicionarItemMercado = () => Suiri.once('adicionar-item-mercado', async (
 window.carregarItensMercado = async function() {
     const cli = obterClienteSupabase();
     const familia = window.familiaAtualId;
-    if (!familia || !cli) return;
+    if (!familia || !cli) return false;
     const usuario = obterUsuarioId();
     const versao = ++versaoCargaMercado;
     const atual = () => versao === versaoCargaMercado && familia === window.familiaAtualId && usuario === obterUsuarioId();
@@ -542,17 +542,17 @@ window.carregarItensMercado = async function() {
     let semConexao = !navigator.onLine;
     if (!semConexao) {
         await offline?.sincronizar().catch(() => {});
-        if (!atual()) return;
+        if (!atual()) return false;
         const { data: itens, error, status } = await cli.from('itens_mercado')
             .select('*').eq('familia_id', familia).order('criado_em', { ascending: false });
-        if (!atual()) return;
+        if (!atual()) return false;
         semConexao = !navigator.onLine || status === 0;
-        if (error && !semConexao) { Suiri.notifyError(error); return; }
+        if (error && !semConexao) { Suiri.notifyError(error); return false; }
         if (!error) {
             const catalogo = await consultarCatalogoMercado(tabela =>
                 cli.from(tabela).select('nome_produto, ultimo_preco, preco_medio').eq('familia_id', familia)
             );
-            if (!atual()) return;
+            if (!atual()) return false;
             const precos = new Map(catalogo.map(item => [item.nome_produto?.toLowerCase(), item]));
             snapshot = (itens || []).filter(it => !it.suiri_finalizada).map(it => {
                 const ref = precos.get(it.nome_item?.toLowerCase());
@@ -561,12 +561,13 @@ window.carregarItensMercado = async function() {
         }
     }
     lista = offline ? await offline.lista(snapshot, semConexao) : snapshot;
-    if (!atual() || !lista) return;
+    if (!atual() || !lista) return false;
     window.itensMercadoAtual = lista;
     const seletor = document.getElementById('filtro-categoria-mercado');
     const categorias = [...new Set(window.itensMercadoAtual.map(categoriaItemMercado))].sort(comparadorMercado.compare);
     preencherCategoriasMercado(seletor, categorias, seletor?.value);
     window.renderizarItensMercado();
+    return true;
 };
 
 window.renderizarListaMercado = function() {

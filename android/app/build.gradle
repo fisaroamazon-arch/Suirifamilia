@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 def signingFile = System.getenv('SUIRI_ANDROID_KEYSTORE')
@@ -8,6 +9,8 @@ def signingFile = System.getenv('SUIRI_ANDROID_KEYSTORE')
 android {
     namespace 'br.com.suirifamilia.app'
     compileSdk 36
+    buildFeatures { compose = true }
+    testOptions { unitTests.includeAndroidResources = true }
     if (findProject(':suiri_essencial')) assetPacks = [':suiri_essencial']
 
     defaultConfig {
@@ -45,8 +48,19 @@ android {
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
     implementation 'com.google.android.play:asset-delivery:2.3.0'
-    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation platform('androidx.compose:compose-bom:2025.10.01')
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core:1.7.8'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.9.4'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    testImplementation 'org.json:json:20250517'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'com.google.mlkit:text-recognition:16.0.1'
     implementation platform('com.google.firebase:firebase-bom:34.6.0')

@@ -2,6 +2,7 @@ package br.com.suirifamilia.app
 
 import android.Manifest
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -51,7 +52,6 @@ class MainActivity : ComponentActivity() {
     private lateinit var sheets: NativePanels
     private lateinit var exports: DocumentExport
     private lateinit var content: FrameLayout
-    private lateinit var unlock: Button
     private var locked = false
     private var prompting = false
     private var foreground = false
@@ -62,6 +62,8 @@ class MainActivity : ComponentActivity() {
     private var previousFlags = 0
     private var gallery: ValueCallback<Array<Uri>>? = null
     private var camera: PermissionRequest? = null
+
+    internal fun deviceReport() = DeviceAdvisor.read(assistant.status())
 
     internal fun assistantAllowed(): Boolean {
         if (locked || !foreground || isFinishing || isDestroyed) return false
@@ -90,6 +92,7 @@ class MainActivity : ComponentActivity() {
         val version = try { packageManager.getPackageInfo(packageName, 0).versionName }
             catch (_: PackageManager.NameNotFoundException) { null }
         if (version != null && version.matches(Regex("[0-9]{1,8}([.][0-9]{1,8}){2}"))) append(" SuiriFamiliaVersao/$version")
+        append(if (sheets.supported) " SuiriCompose/1" else " SuiriRotinaCompat/1")
         append(" SuiriPlay/1 SuiriRotinaNativa/1 SuiriInterfaceLocal/1")
     }
 
@@ -100,7 +103,7 @@ class MainActivity : ComponentActivity() {
         assistant = PersonalAssistant(this, web)
         assistant.receive(intent)
         alerts = Alerts(this, web)
-        sheets = NativePanels(this, web, content) { locked }
+        sheets = NativePanels(this, web)
         exports = DocumentExport(this, web)
         with(web.settings) {
             javaScriptEnabled = true
@@ -108,10 +111,13 @@ class MainActivity : ComponentActivity() {
             allowFileAccess = false
             userAgentString += features()
         }
-        ServiceWorkerController.getInstance().setServiceWorkerClient(LocalAssets(applicationContext.assets))
+        try {
+            ServiceWorkerController.getInstance().setServiceWorkerClient(LocalAssets(applicationContext.assets))
+        } catch (_: UnsupportedOperationException) {
+            // O cliente de navegação também intercepta os arquivos locais sem Service Worker.
+        }
         web.webViewClient = Navigation()
         web.webChromeClient = Media()
-        content.addView(web, FrameLayout.LayoutParams(-1, -1))
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
             content.setOnApplyWindowInsetsListener { view, insets ->
@@ -125,12 +131,14 @@ class MainActivity : ComponentActivity() {
                     .setInsetsIgnoringVisibility(system, Insets.NONE).setDisplayCutout(null).build()
             }
         }
-        unlock = Button(this).apply {
-            text = "Desbloquear Suíri"
-            setOnClickListener { if (Build.VERSION.SDK_INT >= 30) authenticateDevice(false) }
-        }
-        content.addView(unlock, FrameLayout.LayoutParams(-1, -1))
         setLocked(deviceLock())
+        content.addView(ComposeView(this).apply {
+            setContent {
+                PersonalApp(web, sheets) {
+                    if (Build.VERSION.SDK_INT >= 30) authenticateDevice(false)
+                }
+            }
+        }, FrameLayout.LayoutParams(-1, -1))
         setContentView(content)
         onBackPressedDispatcher.addCallback(this, backCallback)
         content.requestApplyInsets()
@@ -144,10 +152,14 @@ class MainActivity : ComponentActivity() {
         override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
             pageGeneration++
             assistant.stop()
-            sheets.closeRoutine()
+            sheets.clearSession()
             sheets.hideOffline()
             pianoScreen(false)
             pianoOpen = false
+        }
+
+        override fun onPageFinished(view: WebView, url: String?) {
+            if (isSite(url)) sheets.sync()
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -179,6 +191,8 @@ class MainActivity : ComponentActivity() {
                     if (!locked && isSite(web.url)) web.evaluateJavascript("window.suiriAiDevice?.($data)", null)
                 } catch (_: Exception) { message("Não foi possível medir os recursos do aparelho.") }
             }
+            "rotina-estado" -> sheets.readLegacy()
+            "diagnostico" -> if (gesture && !locked) sheets.diagnostic()
             "rotina" -> if (gesture && !locked) sheets.openRoutine()
             "download-update" -> message("Atualize o aplicativo pela Google Play.")
             "voice" -> if (has(Manifest.permission.RECORD_AUDIO)) startVoice()
@@ -330,8 +344,6 @@ class MainActivity : ComponentActivity() {
     private fun setLocked(value: Boolean) {
         locked = value
         sheets.lock(value)
-        web.visibility = if (value) View.INVISIBLE else View.VISIBLE
-        unlock.visibility = if (value) View.VISIBLE else View.GONE
     }
 
     @androidx.annotation.RequiresApi(30)
@@ -367,10 +379,12 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         foreground = true
         SuiriPush.foreground = true
+        sheets.sync()
         if (locked && Build.VERSION.SDK_INT >= 30) authenticateDevice(false)
     }
 
     override fun onStop() {
+        sheets.clearSession()
         if (deviceLock()) setLocked(true)
         assistant.stop()
         super.onStop()
@@ -408,6 +422,7 @@ class MainActivity : ComponentActivity() {
         val generation = pageGeneration
         when {
             locked -> systemBack()
+            sheets.back() -> Unit
             pianoOpen -> web.evaluateJavascript("(() => { const menu = document.getElementById('piano-configuracoes'); " +
                 "if (menu?.open) menu.close(); else GerenciadorArcade.voltarAcao(); })()", null)
             sheets.hideOffline() -> if (web.canGoBack()) web.goBack() else web.loadUrl(SITE)
