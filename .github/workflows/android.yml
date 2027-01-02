@@ -29,19 +29,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Preparar Android SDK 35
-        shell: bash
-        run: |
-          sdk="$RUNNER_TEMP/suiri-android-sdk"
-          mkdir -p "$sdk/platforms" "$sdk/build-tools"
-          curl --fail --silent --show-error --location --retry 3 https://dl.google.com/android/repository/platform-35_r02.zip -o "$sdk/platform.zip"
-          curl --fail --silent --show-error --location --retry 3 https://dl.google.com/android/repository/build-tools_r35_linux.zip -o "$sdk/build-tools.zip"
-          echo "0bb560a90a7a2cbd0dd8348224d518b638fe7949  $sdk/platform.zip" | sha1sum --check
-          echo "2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc  $sdk/build-tools.zip" | sha1sum --check
-          unzip -q "$sdk/platform.zip" -d "$sdk/platforms"
-          unzip -q "$sdk/build-tools.zip" -d "$sdk/build-tools"
-          mv "$sdk/build-tools/android-15" "$sdk/build-tools/35.0.0"
-          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.13'
       - name: Compilar e assinar
         shell: bash
         env:

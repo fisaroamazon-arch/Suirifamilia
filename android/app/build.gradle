@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
 def signingFile = System.getenv('SUIRI_ANDROID_KEYSTORE')
@@ -43,7 +44,9 @@ android {
 }
 
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
     implementation 'com.google.android.play:asset-delivery:2.3.0'
+    implementation 'androidx.activity:activity:1.10.1'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'com.google.mlkit:text-recognition:16.0.1'
     implementation platform('com.google.firebase:firebase-bom:34.6.0')
@@ -64,3 +67,17 @@ def bundleWeb = tasks.register('bundleWeb', Sync) {
 }
 android.sourceSets.main.assets.srcDir(webDir)
 tasks.named('preBuild').configure { dependsOn bundleWeb }
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
+    }
+}
+
+// A verificação JNI depende dos arquivos externos de cada execução.
+tasks.withType(Test).configureEach {
+    if (System.getenv('SUIRI_SMOKE_LIB') != null || System.getenv('SUIRI_SMOKE_MODEL') != null) {
+        outputs.upToDateWhen { false }
+        outputs.doNotCacheIf('Inferência com modelo local') { true }
+        testLogging.showStandardStreams = true
+    }
+}

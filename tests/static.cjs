@@ -1,7 +1,9 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto'),assert=require('node:assert/strict');
 const {JSDOM}=require('jsdom');
 const root=process.cwd(),errors=[];let units=0,refs=0;
-const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(x=>x.name==='node_modules'||x.name==='.test-results'?[]:x.isDirectory()?walk(path.join(dir,x.name)):[path.join(dir,x.name)]);
+// A cópia gerada pelo Gradle usa a rede para mídia. Verificar as referências no site de origem.
+const generated=new Set(['android/build','android/app/build','android/.gradle','android/.kotlin'].map(d=>path.resolve(root,d)));
+const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(x=>x.name==='node_modules'||x.name==='.test-results'||generated.has(path.join(dir,x.name))?[]:x.isDirectory()?walk(path.join(dir,x.name)):[path.join(dir,x.name)]);
 const check=(ref,base)=>{if(!ref||/^(https?:|data:|blob:|#)/.test(ref)||ref.includes('${'))return;assert(fs.statSync(path.resolve(base,ref.split('?')[0].split('#')[0])).isFile(),ref);refs++;};
 for(const file of walk(root)){
  if(file.endsWith('.js')){new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});units++;}

@@ -69,9 +69,9 @@ jobs:
           cmake --build "$RUNNER_TEMP/ia-host" --target suiri_ai --parallel 4
 
           fi
-          mkdir -p "$RUNNER_TEMP/smoke"
-          javac -d "$RUNNER_TEMP/smoke" android/ia/smoke/LocalAi.java
-          java -cp "$RUNNER_TEMP/smoke" br.com.suirifamilia.app.LocalAi "$RUNNER_TEMP/ia-host/libsuiri_ai.so" "$base/suiri_essencial/src/main/assets/LFM2.5-350M-QAD-Q4_0.gguf"
+          SUIRI_SMOKE_LIB="$RUNNER_TEMP/ia-host/libsuiri_ai.so" \
+          SUIRI_SMOKE_MODEL="$base/suiri_essencial/src/main/assets/LFM2.5-350M-QAD-Q4_0.gguf" \
+            gradle -p android --no-daemon --console=plain :app:testDebugUnitTest
           if [[ ! -f "$base/app/src/main/jniLibs/arm64-v8a/libsuiri_ai.so" ]]; then
           ndk="$(find /usr/local/lib/android/sdk/ndk -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           test -f "$ndk/build/cmake/android.toolchain.cmake"
